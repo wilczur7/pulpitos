@@ -148,6 +148,7 @@ svg.ico{display:block;flex:none}
 @keyframes winOut{to{opacity:0;transform:scale(.95)}}
 .win.active{border-color:rgba(var(--accent-rgb),.5);box-shadow:0 28px 84px rgba(0,0,0,.62),0 0 0 1px rgba(var(--accent-rgb),.18)}
 .win.max{left:0!important;top:0!important;width:100vw!important;height:calc(100vh - var(--tb))!important;border-radius:0}
+.win.max .tbar{height:32px}.win.max .wbody{inset:32px 0 0}.win.max .titlebar{height:32px}.win.max .win-body{inset:32px 0 0}.win.max .wb{height:28px;width:38px}
 .win.hidden{display:none}
 .win.dragging .win-body,.win.resizing .win-body{pointer-events:none}
 .win.fixed .rz,.win.fixed .maxb{display:none}
@@ -1354,7 +1355,7 @@ function setCloudOnly(v) {
     state.settings.drive.autoLoginLock = true;
   } else {
     state.settings.drive.autoLoginLock = false;
-  }try{clearIdentity()}catch(e){}
+  }
   saveNow();
   updateCloudFrame();
   bus.emit('settings', { drive: true });
@@ -4025,7 +4026,7 @@ else if (rootOf(S.cwd) === 'Z' && cloudOk() && scopeLimited()) banner =
 else if (rootOf(S.cwd) === 'Z' && Drive.mode === 'google' && !cloudOk()) banner =
       '<div class="info-banner">' + gl('cloud', 16) + 'Dysk Google nie jest połączony. <button class="mini-btn" id="expConnect">Połącz konto…</button></div>';
 
-    main.innerHTML = banner;(function(){try{if(S.cwd==='pc'||isTrash())return;var aud=arr.filter(function(n){return n.type!=='folder'&&/^audio\//.test(n.mime||mimeOf(n.name))});if(!aud.length)return;var b=h('div','info-banner',gl('music',16)+'Znaleziono muzykę ('+aud.length+'). <button class="mini-btn" id="plGo">'+gl('play',12)+' Odtwórz playlistę</button>');main.insertBefore(b,main.firstChild);var g=$('#plGo',b);if(g)g.onclick=function(){playFolderPlaylist(S.cwd)};}catch(e){}})();
+    main.innerHTML = banner;
     const nb = $('#newBat', main), nu = $('#newUrl', main), ec = $('#expConnect', main);
 const om = $('#openMu', main), ov = $('#openVi', main), op = $('#openPh', main);
 if (om) om.onclick = () => openMusic();
@@ -4193,7 +4194,7 @@ Drag.finish(ev.clientX, ev.clientY);
   $('.b-ref', root).onclick = () => { if (rootOf(S.cwd) === 'Z' && cloudOk()) Drive.sync(true); renderAll(); };
   search.oninput = () => { S.q = search.value.trim().toLowerCase(); renderMain(); };
 
-  main.onclick = e => {if(main.__selGuard&&Date.now()-main.__selGuard<400)return;if(main.__selGuard&&Date.now()-main.__selGuard<400)return;
+  main.onclick = e => {if(main.__selGuard&&Date.now()-main.__selGuard<400)return;
     if (e.target === main || e.target.classList.contains('grid-view') || e.target.classList.contains('list-view')) {
       S.sel.clear();
       $$('[data-id]', main).forEach(x => x.classList.remove('selected'));
@@ -4261,7 +4262,7 @@ Drag.finish(ev.clientX, ev.clientY);
     };
     const up = () => {
       main.onpointermove = main.onpointerup = main.onpointercancel = null;
-      box.remove();if(moved)main.__selGuard=Date.now();if(moved)main.__selGuard=Date.now();
+      box.remove();if(moved)main.__selGuard=Date.now();
     };
     main.onpointermove = move;
     main.onpointerup = main.onpointercancel = up;
@@ -5892,7 +5893,6 @@ function isSysVisible(id) {
   const n = state.nodes[id];
   return !!n && !n.trashed && n.parent === DESK;
 }
-function cleanAppName(name){return String(name||'').replace(/^.*[\\/]/,'').replace(/~[^~]{1,40}~/g,' ').replace(/\.html?$/i,'').replace(/\s+/g,' ').trim()||'Aplikacja'}
 function addAppDesktopShortcut(appId) {
   const d = appDesc(appId);
   if (!d) { toast('Aplikacja nie istnieje.', { type: 'warn' }); return null; }
@@ -5906,7 +5906,7 @@ function addAppDesktopShortcut(appId) {
     .filter(n => n.type === 'appshortcut' && n.app === key && !n.trashed && n.parent === DESK)[0];
   if (ex) { toast('Skrót tej aplikacji jest już na pulpicie.', { timeout: 2200 }); return ex; }
   const n = {
-    id: uid(), type: 'appshortcut', app: key, name:uniqueName(DESK,cleanAppName(d.name)), parent: DESK,
+    id: uid(), type: 'appshortcut', app: key, name: uniqueName(DESK, d.name), parent: DESK,
     origin: 'local', created: Date.now(), modified: Date.now(), pos: findFreeCell()
   };
   state.nodes[n.id] = n;
@@ -5964,7 +5964,7 @@ async function deleteApp(appId, o) {
       nodes: nodes.map(n => n.id), appdata: ad ? ad.id : null
     };
   }
-  state.appTombstones[id] = Date.now();try{markAppDeleted(a)}catch(e){}
+  state.appTombstones[id] = Date.now();
   if (a.driveId) state.driveTombstones[a.driveId] = Date.now();
 
   const ids = nodes.map(n => n.id).concat(ad ? [ad.id] : []);
@@ -5992,7 +5992,7 @@ function restoreApp(id) {
   const a = rec.app;
   state.apps[id] = a;
   delete state.appTrash[id];
-  delete state.appTombstones[id];try{delete state.appTombNames[appFileName(a.name).toLowerCase()]}catch(e){}
+  delete state.appTombstones[id];
   if (a.driveId && state.driveTombstones) delete state.driveTombstones[a.driveId];
   restoreNodes((rec.nodes || []).concat(rec.appdata ? [rec.appdata] : []), true);
   if (a.htmlKey && !a.html) {
@@ -6464,7 +6464,7 @@ async function bridgeCall(m, p, ctx) {
       const code = await sh.batch(String(p.script || ''), { name: p.name || 'inline.bat' });
       return { exitCode: code, output: lines };
     }
-    case 'app.state': {try{var __r=appStateGuard(p,ctx);if(__r)return __r}catch(e){}
+    case 'app.state': {
       const dir = appDataDir(ctx.app.id);
       const key = String(p.key || 'state').replace(/[\\/:*?"<>|]/g, '_');
       const ex = children(dir).filter(n => n.type === 'text' && n.name === key + '.json')[0];
@@ -7027,7 +7027,7 @@ const q = "name='PulpitOS' and '" + root + "' in parents and mimeType='applicati
       const seen = new Set(files.map(f => f.id));
 
       for (const f of files) {
-        if(appDeleted(f))continue;
+        if (state.driveTombstones && state.driveTombstones[f.id]) continue;
         const rts = Date.parse(f.modifiedTime) || 0;
         const pid = f.appProperties && f.appProperties.pulpitosAppId;
         let a = Object.keys(state.apps).map(k => state.apps[k]).filter(x => x.driveId === f.id)[0];
@@ -7135,7 +7135,7 @@ const q = "name='PulpitOS' and '" + root + "' in parents and mimeType='applicati
     return JSON.stringify({
       v: 7, ts: Date.now(), settings: settings, nodes: nodes, appsMeta: appsMeta,
       appMeta: state.appMeta, appTrash: appTrash,
-      appTombstones: state.appTombstones, driveTombstones: state.driveTombstones,appTombNames:state.appTombNames||{},
+      appTombstones: state.appTombstones, driveTombstones: state.driveTombstones,
       tombstones: state.tombstones, recent: state.recent, browser: state.browser,
       sysIcons: SYSICONS.map(x => {
         const n = state.nodes[x.id];
@@ -7164,7 +7164,7 @@ clientId: s.drive.clientId, connected: s.drive.connected,
 
       state.tombstones = Object.assign({}, state.tombstones, d.tombstones || {});
       state.appTombstones = Object.assign({}, state.appTombstones, d.appTombstones || {});
-      state.driveTombstones = Object.assign({}, state.driveTombstones, d.driveTombstones || {});state.appTombNames=Object.assign({},state.appTombNames||{},d.appTombNames||{});
+      state.driveTombstones = Object.assign({}, state.driveTombstones, d.driveTombstones || {});
       state.appMeta = Object.assign({}, state.appMeta, d.appMeta || {});
       for (const k in (d.appTrash || {})) if (!state.appTrash[k]) state.appTrash[k] = d.appTrash[k];
 
@@ -7446,7 +7446,7 @@ if (Date.now() - Drive.lastSync < (state.settings.drive.fullInterval || 5) * 600
 /* ============================================================
    23. Tryb chmurowy i reset fabryczny
    ============================================================ */
-async function purgeLocal() {try{clearIdentity()}catch(e){}
+async function purgeLocal() {
   for (const k in state.nodes) if (state.nodes[k].blobKey) await Blobs.del(state.nodes[k].blobKey);
   for (const id in state.apps) if (state.apps[id].htmlKey) await Blobs.del(state.apps[id].htmlKey);
   for (const id in (state.appTrash || {})) {
@@ -7497,7 +7497,7 @@ async function factoryReset() {
   w.classList.add('on');
   $('#wipeMsg').textContent = 'Usuwanie danych lokalnych…';
   try { if (Drive.token && window.google) google.accounts.oauth2.revoke(Drive.token, () => {}); } catch (e) {}
-  try{if(Drive&&Drive.token&&window.google&&google.accounts.oauth2)google.accounts.oauth2.revoke(Drive.token,function(){});try{clearIdentity()}catch(e){}LS.clearAll(); } catch (e) {}
+  try { LS.clearAll(); } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
   await Blobs.wipe();
   await delay(250);
@@ -8126,7 +8126,7 @@ render();
       '<button class="btn" id="bkExp">' + gl('download', 13) + ' Eksport konfiguracji (.json)</button></div>' +
       '<div class="set-card"><h3 style="color:var(--danger)">' + gl('alert', 15) + 'Strefa niebezpieczna</h3>' +
       '<div class="hint">Reset usuwa wszystkie lokalne pliki, aplikacje, konfigurację, tapetę, motyw, skróty oraz przypięcia paska zadań.</div>' +
-      '<div class="set-row"><button class="btn danger" id="sysReset">' + gl('trash', 13) + ' Przywróć stan fabryczny…</button>'+'<button class="btn danger" id="sysWipeDrive" style="margin-left:8px">'+gl('trash',13)+' Usuń dane z Dysku Google…</button></div></div>';
+      '<div class="set-row"><button class="btn danger" id="sysReset">' + gl('trash', 13) + ' Przywróć stan fabryczny…</button></div></div>';
 
     const est = $('#stEst', pane);
     if (navigator.storage && navigator.storage.estimate) {
@@ -8145,7 +8145,7 @@ render();
     $('#openSys', pane).onclick = () => openExplorer(DIRS.system);
     $('#bkExp', pane).onclick = () =>
       download(new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' }), 'pulpitos-konfiguracja.json');
-    $('#sysReset', pane).onclick = () => factoryReset();;$('#sysWipeDrive',pane).onclick=function(){wipeDriveData()};
+    $('#sysReset', pane).onclick = () => factoryReset();
   }
 
   win.cleanup.push(
@@ -8207,7 +8207,7 @@ function renderStart() {
     '<input id="stSearch" placeholder="Szukaj aplikacji, plików, ustawień…"></div>' +
     '<div class="start-scroll" id="stScroll"></div>' +
     '<div class="start-foot">' + avatarHTML(32) +
-'<span class="who" id="stProfile" role="button" tabindex="0" style="cursor:pointer" data-tip="Szybkie akcje profilu">' + esc(userName()) + (cloudOnly() ? '<small>Tryb chmurowy</small>' : '') + '</span>' +
+'<span class="who">' + esc(userName()) + (cloudOnly() ? '<small>Tryb chmurowy</small>' : '') + '</span>' +
     '<button class="foot-btn" id="stSettings" data-tip="Ustawienia">' + gl('sliders', 18) + '</button>' +
     '<button class="foot-btn" id="stPower" data-tip="Zasilanie">' + gl('power', 18) + '</button></div>';
 
@@ -8286,13 +8286,12 @@ function renderStart() {
     if (e.key === 'Enter') { const f = $('.st-row,.st-tile', scroll); if (f) f.click(); }
   };
   $('#stSettings').onclick = () => { closeStart(); openSettings(); };
-(function(){var w=$('#stProfile');if(!w)return;w.onclick=function(e){e.stopPropagation();profileQuickPanel()};w.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();profileQuickPanel()}}})();
   $('#stPower').onclick = e => {
     e.stopPropagation();
     const r = e.currentTarget.getBoundingClientRect();
     openMenu([
       { label: 'Uruchom ponownie', icon: 'refresh', action: () => { closeStart(); shutdownScreen('restart'); } },
-      {label:'Wyloguj',icon:'lock',action:function(){closeStart();logout()}},{ label: 'Zamknij', icon: 'power', action: () => { closeStart(); shutdownScreen('off'); } }
+      { label: 'Zamknij', icon: 'power', action: () => { closeStart(); shutdownScreen('off'); } }
     ], r.left - 150, r.top - 92);
   };
 }
@@ -9391,7 +9390,7 @@ n.pos = { c: clamp(p.c, 0, G.cols - 1), r: clamp(p.r, 0, G.rows - 1) };
         state.settings.drive.autoLoginLock = true;
       } else {
         state.settings.drive.autoLoginLock = false;
-      }try{clearIdentity()}catch(e){}
+      }
 
       for (const id in state.apps) {
         const a = state.apps[id];
@@ -9506,18 +9505,18 @@ updAcctChip();
   })();
 })();
 
-/* === PULPITOS STORE v3 === */
+/* === PULPITOS STORE v2 === */
 (function(){
 'use strict';
 var CSS=`
 .shop{display:flex;flex-direction:column;height:100%;background:linear-gradient(165deg,#141d33,#0a1020);color:#eef5ff;font-size:13px}
 .shop-bar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
-.shop-inp{background:rgba(8,13,25,.6);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#eef5ff;padding:7px 11px;font:inherit;font-size:12.5px;outline:0;width:210px}
+.shop-inp{background:rgba(8,13,25,.6);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#eef5ff;padding:7px 11px;font:inherit;font-size:12.5px;outline:0;width:190px}
 .shop-inp:focus{border-color:#4cc2ff}
-.shop-btn{padding:7px 15px;border-radius:9px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#eef5ff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.shop-btn{padding:7px 15px;border-radius:9px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#eef5ff;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .shop-btn:hover{background:rgba(255,255,255,.18)}.shop-btn:disabled{opacity:.5}
 .shop-btn.p{background:linear-gradient(135deg,#4cc2ff,#7c5cff);border-color:transparent;color:#06111e}
-.shop-mini{font-size:11.5px;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#9caac1;cursor:pointer;font-family:inherit}
+.shop-mini{font-size:11.5px;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#9caac1;cursor:pointer}
 .shop-mini:hover{background:rgba(255,255,255,.17);color:#eef5ff}
 .shop-src{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(76,194,255,.16);border:1px solid rgba(76,194,255,.35);color:#4cc2ff}
 .shop-mid{flex:1;display:flex;min-height:0}
@@ -9530,58 +9529,59 @@ var CSS=`
 .shop-card{display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px}
 .shop-card:hover{border-color:rgba(76,194,255,.45)}
 .shop-h{display:flex;gap:11px;align-items:flex-start}.shop-h .t{flex:1;min-width:0}
-.shop-h b{font-size:13.5px;display:block}.shop-h i{font-style:normal;font-size:11px;color:#9caac1;display:block;margin-top:2px}
+.shop-h b{font-size:13.5px;display:block}.shop-h i{font-style:normal;font-size:11px;color:#9caac1;display:block;margin-top:2px;word-break:break-all}
 .shop-tags{display:flex;gap:5px;flex-wrap:wrap}
 .shop-tag{font-size:10px;padding:1px 7px;border-radius:6px;background:rgba(124,92,255,.2);color:#b9a6ff}
 .shop-tag.ok{background:rgba(87,217,119,.18);color:#57d977}.shop-tag.up{background:rgba(255,200,61,.18);color:#ffc83d}
 .shop-d{font-size:11.8px;color:#9caac1;line-height:1.5;flex:1}
 .shop-a{display:flex;gap:6px;flex-wrap:wrap}
-.shop-empty{padding:44px 20px;text-align:center;color:#6a798f;line-height:1.7}
+.shop-foot{flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:11px;color:#6a798f;background:rgba(8,13,25,.35);border-top:1px solid rgba(255,255,255,.1)}
+.shop-empty{padding:40px 20px;text-align:center;color:#6a798f;line-height:1.7}
 .shop-empty b{display:block;color:#ff5d6c;margin-bottom:8px;font-size:14px}
-@media(max-width:760px){.shop-side{display:none}.shop-inp{width:140px}}`;
-var CFG={owner:'wilczur7',repo:'pulpitos',branch:'main',dir:'store'};
-function urls(){return{
-pages:'https://'+CFG.owner+'.github.io/'+CFG.repo+'/'+CFG.dir+'/',
-raw:'https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+CFG.branch+'/'+CFG.dir+'/',
-api:'https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo+'/contents/'+CFG.dir+'?ref='+CFG.branch}}
+@media(max-width:760px){.shop-side{display:none}.shop-inp{width:130px}}`;
+function cfg(){var s=state.settings;
+s.store=Object.assign({owner:'wilczur7',repo:'pulpitos',branch:'main',dir:'store',src:'auto'},s.store||{});return s.store}
+function urls(c){return{
+pages:'https://'+c.owner+'.github.io/'+c.repo+'/'+c.dir+'/',
+raw:'https://raw.githubusercontent.com/'+c.owner+'/'+c.repo+'/'+c.branch+'/'+c.dir+'/',
+api:'https://api.github.com/repos/'+c.owner+'/'+c.repo+'/contents/'+c.dir+'?ref='+c.branch}}
 function bust(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+Date.now()}
 function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app'}
-/* ~Kategoria~ to WYŁĄCZNIE metadana do sortowania — nigdy nie trafia do nazwy */
+/* KATEGORIE: znacznik ~Nazwa kategorii~ w nazwie pliku (może być kilka) */
 function parseName(fn){
 var base=String(fn).replace(/^.*\//,'').replace(/\.html?$/i,''),cats=[],m,re=/~([^~]{1,40})~/g;
 while((m=re.exec(base))){var t=m[1].trim();if(t&&cats.indexOf(t)<0)cats.push(t)}
 var name=base.replace(/~[^~]{1,40}~/g,' ').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
-return{name:name||base||'Aplikacja',cats:cats.length?cats:['Bez kategorii'],id:slug(name||base)}}
-function clean(s){return parseName(String(s||'')).name}
+return{name:name||base,cats:cats.length?cats:['Bez kategorii'],id:slug(name||base)}}
 function norm(x,base){
 var fn=String(x.file||x.name||'').replace(/^.*\//,''),p=parseName(fn),
 cats=x.categories||(x.category?[x.category]:null)||p.cats;
 if(typeof cats==='string')cats=[cats];
-var nm=(x.name&&String(x.name)!==fn)?clean(x.name):p.name;
-return{id:String(x.id||p.id),file:fn,name:nm||p.name,cats:cats,
+return{id:String(x.id||p.id),file:fn,name:x.name||p.name,cats:cats,
 desc:x.desc||x.description||'',version:String(x.version||(x.sha||'').slice(0,7)||'1.0'),
 size:x.size!=null?+x.size:null,icon:x.icon||null,iconData:x.iconData||null,
 url:x.url||x.download_url||(base+fn),win:x.win||{}}}
 async function fetchList(){
-var u=urls(),errs=[];
-var bases=[u.pages,u.raw];
+var c=cfg(),u=urls(c),errs=[];
+if(c.src!=='api'){
+var bases=c.src==='raw'?[u.raw]:c.src==='pages'?[u.pages]:[u.pages,u.raw];
 for(var i=0;i<bases.length;i++){try{
 var r=await fetch(bust(bases[i]+'index.json'),{cache:'no-store'});
 if(!r.ok)throw new Error('HTTP '+r.status);
 var j=await r.json(),arr=Array.isArray(j)?j:(j.apps||j.items||[]);
 if(!arr.length)throw new Error('pusty manifest');
 return{src:bases[i]===u.pages?'GitHub Pages':'raw.githubusercontent',items:arr.map(function(x){return norm(x,bases[i])})}
-}catch(e){errs.push(e.message)}}
+}catch(e){errs.push(e.message)}}}
 var r2=await fetch(u.api,{headers:{Accept:'application/vnd.github+json'}});
 if(r2.status===403&&r2.headers.get('x-ratelimit-remaining')==='0')
-throw new Error('Limit GitHub API (60/h) wyczerpany. Spróbuj za chwilę.');
-if(!r2.ok)throw new Error('GitHub HTTP '+r2.status);
+throw new Error('Limit GitHub API (60/h). Dodaj store/index.json albo przełącz źródło na Pages.');
+if(!r2.ok)throw new Error('GitHub API HTTP '+r2.status+(errs.length?' ('+errs.join('; ')+')':''));
 var j2=await r2.json();
 return{src:'GitHub API',items:(Array.isArray(j2)?j2:[])
 .filter(function(f){return f.type==='file'&&/\.html?$/i.test(f.name)})
 .map(function(f){return norm(f,u.raw)})}}
 async function fetchHtml(it){
-var u=urls(),cand=[it.url,u.pages+it.file,u.raw+it.file];
+var c=cfg(),u=urls(c),cand=[it.url,u.pages+it.file,u.raw+it.file];
 for(var i=0;i<cand.length;i++){try{
 var r=await fetch(bust(cand[i]),{cache:'no-store'});
 if(r.ok){var t=await r.text();if(t&&t.indexOf('<')>=0)return t}}catch(e){}}
@@ -9589,24 +9589,24 @@ throw new Error('Nie pobrano pliku '+it.file)}
 function meta(html,it){
 var m=/<!--\s*pulpitos\s*:\s*(\{[\s\S]*?\})\s*-->/.exec(html);
 if(m){try{var j=JSON.parse(m[1]);
-if(j.name)it.name=clean(j.name);if(j.desc)it.desc=j.desc;if(j.version)it.version=String(j.version);
+if(j.name)it.name=j.name;if(j.desc)it.desc=j.desc;if(j.version)it.version=String(j.version);
 if(j.icon)it.icon=j.icon;if(j.win)it.win=j.win;
 if(j.category||j.categories){var cc=j.categories||[j.category];it.cats=typeof cc==='string'?[cc]:cc}
 }catch(e){}}return it}
 function installed(it){var A=state.apps;for(var k in A)if(A[k].storeId===it.id)return A[k];return null}
 async function install(it){
 var html=await fetchHtml(it);meta(html,it);
-var nm=clean(it.name),lim=limitBytes('code');
+var lim=limitBytes('code');
 if(lim&&html.length>lim)throw new Error('Plik za duży (limit '+fmtSize(lim)+').');
 var ex=installed(it);
-if(!await confirmDlg((ex?'Zaktualizować':'Zainstalować')+' „'+nm+'”?\n\nKategorie: '+it.cats.join(', ')+
-'\n\nAplikacja działa w izolowanej ramce, ale otrzymuje dostęp do API PulpitOS (pliki, skróty). Instaluj tylko zaufane aplikacje.',
+if(!await confirmDlg((ex?'Zaktualizować':'Zainstalować')+' „'+it.name+'”?\n\nKategorie: '+it.cats.join(', ')+
+'\nPlik: '+it.file+'\n\nAplikacja działa w izolowanej ramce, ale otrzymuje dostęp do API PulpitOS (pliki, skróty). Instaluj tylko zaufane aplikacje.',
 {title:'Sklep z aplikacjami',okLabel:ex?'Aktualizuj':'Zainstaluj',icon:'appadd'}))return null;
 var a=ex;
-if(a){a.html=html;a.name=nm;a.storeVersion=it.version;a.storeCats=it.cats;a.modified=Date.now();
+if(a){a.html=html;a.name=it.name;a.storeVersion=it.version;a.storeCats=it.cats;a.modified=Date.now();
 if(it.win&&it.win.w)a.win=Object.assign({},a.win,it.win)}
 else{var id=uid();
-a={id:id,name:nm,html:html,created:Date.now(),modified:Date.now(),icon:null,
+a={id:id,name:it.name,html:html,created:Date.now(),modified:Date.now(),icon:null,
 iconPreset:it.icon&&ICO[it.icon]?it.icon:'apphtml',win:Object.assign({w:560,h:620},it.win||{}),
 noSync:false,storeId:it.id,storeVersion:it.version,storeCats:it.cats,storeFile:it.file};
 state.apps[id]=a}
@@ -9622,8 +9622,11 @@ function build(win){
 var items=[],cat='*',q='',src='',err='';
 var root=h('div','shop',
 '<div class="shop-bar"><button class="shop-btn p rf">'+gl('refresh',13)+' Odśwież</button>'+
-'<input class="shop-inp sq" placeholder="Szukaj aplikacji…"><span class="shop-src">…</span></div>'+
-'<div class="shop-mid"><div class="shop-side"></div><div class="shop-main"></div></div>');
+'<input class="shop-inp sq" placeholder="Szukaj aplikacji…"><span class="shop-src">…</span>'+
+'<span style="flex:1"></span><button class="shop-mini cf">'+gl('sliders',12)+' Katalog</button></div>'+
+'<div class="shop-mid"><div class="shop-side"></div><div class="shop-main"></div></div>'+
+'<div class="shop-foot">'+gl('shield',12)+
+' Tylko odczyt • bez logowania i tokenu • PulpitOS nie zapisuje nic w repozytorium. Kategorie: znacznik ~Nazwa~ w nazwie pliku.</div>');
 win.body.append(root);
 var side=$('.shop-side',root),main=$('.shop-main',root),
 sq=$('.sq',root),badge=$('.shop-src',root);
@@ -9640,7 +9643,7 @@ function card(x){var a=installed(x),up=a&&a.storeVersion!==x.version;
 return '<div class="shop-card"><div class="shop-h">'+
 (x.iconData?'<img src="'+esc(x.iconData)+'" width="38" height="38" style="border-radius:22%">':
 svgIco(x.icon&&ICO[x.icon]?x.icon:'apphtml',38))+
-'<div class="t"><b>'+esc(x.name)+'</b><i>'+esc(x.version)+
+'<div class="t"><b>'+esc(x.name)+'</b><i>'+esc(x.file)+' • '+esc(x.version)+
 (x.size!=null?' • '+fmtSize(x.size):'')+'</i></div></div>'+
 '<div class="shop-tags">'+x.cats.map(function(c){return '<span class="shop-tag">'+esc(c)+'</span>'}).join('')+
 (a?'<span class="shop-tag '+(up?'up':'ok')+'">'+(up?'aktualizacja':'zainstalowana')+'</span>':'')+'</div>'+
@@ -9661,291 +9664,200 @@ $$('[data-sc]',main).forEach(function(b){b.onclick=function(){
 if(typeof addAppDesktopShortcut==='function')addAppDesktopShortcut('custom:'+b.dataset.sc)}});
 $$('[data-dl]',main).forEach(function(b){b.onclick=async function(){
 var x=items.filter(function(y){return y.id===b.dataset.dl})[0];if(!x)return;
-try{download(new Blob([await fetchHtml(x)],{type:'text/html'}),clean(x.name)+'.html')}
+try{download(new Blob([await fetchHtml(x)],{type:'text/html'}),x.file)}
 catch(e){toast(e.message,{type:'error'})}}});
-var rt=$('.rt',main);if(rt)rt.onclick=load}
+var rt=$('.rt',main);if(rt)rt.onclick=load;
+var cf=$('.cf2',main);if(cf)cf.onclick=settings}
 function paint(){paintSide();badge.textContent=src||'…';var arr=visible();
 if(err)main.innerHTML='<div class="shop-empty"><b>Nie udało się pobrać katalogu</b>'+esc(err)+
-'<div style="margin-top:14px"><button class="shop-btn p rt">Spróbuj ponownie</button></div></div>';
+'<div style="margin-top:14px"><button class="shop-btn p rt">Spróbuj ponownie</button> '+
+'<button class="shop-btn cf2">Ustawienia katalogu</button></div></div>';
 else if(!arr.length)main.innerHTML='<div class="shop-empty">'+(items.length?
-'Brak wyników w tej kategorii.':'Brak aplikacji w katalogu.')+'</div>';
+'Brak wyników w tej kategorii.':'Katalog jest pusty.<br>Wrzuć pliki .html do folderu store/ w repozytorium.<br>'+
+'Kategorię nadasz nazwą pliku, np. <b>~Gry~Snake.html</b>')+'</div>';
 else main.innerHTML='<div class="shop-grid">'+arr.map(card).join('')+'</div>';
 bind()}
 async function load(){err='';src='wczytywanie…';paint();
 try{var r=await fetchList();items=r.items;src=r.src+' • '+items.length}
 catch(e){items=[];err=e.message;src='błąd'}paint()}
+function settings(){var c=cfg(),body=h('div');
+body.innerHTML='<div style="font-size:12px;color:#9caac1;margin-bottom:10px">Katalog jest publiczny i tylko do odczytu. PulpitOS nie wysyła tam niczego i nie używa tokenu.</div>'+
+'<div style="display:flex;gap:6px;margin-bottom:8px"><input class="shop-inp" id="so" style="flex:1" placeholder="właściciel"><input class="shop-inp" id="sr" style="flex:1" placeholder="repozytorium"></div>'+
+'<div style="display:flex;gap:6px;margin-bottom:8px"><input class="shop-inp" id="sb" style="flex:1" placeholder="gałąź"><input class="shop-inp" id="sd" style="flex:1" placeholder="folder"></div>'+
+'<select class="shop-inp" id="ss" style="width:100%"><option value="auto">Automatycznie (Pages → raw → API)</option><option value="pages">GitHub Pages (bez limitów)</option><option value="raw">raw.githubusercontent.com</option><option value="api">GitHub API (limit 60/h)</option></select>'+
+'<div style="font-size:11.5px;color:#6a798f;margin-top:12px;line-height:1.7">Kategorie nadajesz nazwą pliku:<br><b>~Gry~Snake.html</b> → kategoria „Gry”, nazwa „Snake”.<br>Kilka kategorii: <b>~Gry~~Arcade~Snake.html</b>.<br>Bez znacznika → „Bez kategorii”.<br>Opcjonalnie w pliku: <code>&lt;!-- pulpitos:{"desc":"…","version":"1.2"} --&gt;</code></div>';
+$('#so',body).value=c.owner;$('#sr',body).value=c.repo;
+$('#sb',body).value=c.branch;$('#sd',body).value=c.dir;$('#ss',body).value=c.src;
+dlg({title:'Katalog aplikacji',icon:'appadd',body:body,width:540,
+buttons:[{label:'Anuluj'},{label:'Zapisz',primary:true,onClick:function(){
+c.owner=$('#so',body).value.trim()||c.owner;c.repo=$('#sr',body).value.trim()||c.repo;
+c.branch=$('#sb',body).value.trim()||c.branch;
+c.dir=$('#sd',body).value.trim().replace(/^\/|\/$/g,'')||c.dir;
+c.src=$('#ss',body).value;save();load()}}]})}
 $('.rf',root).onclick=load;
+$('.cf',root).onclick=settings;
 sq.oninput=function(){q=this.value.trim().toLowerCase();paint()};
 win.api={refresh:load};load()}
-function ready(fn){var t=0;(function w(){
-try{if(state&&state.nodes&&state.apps)return fn()}catch(e){}
-if(t++>240)return;setTimeout(w,50)})()}
 ICO.store='<rect x="5" y="5" width="38" height="38" rx="10" fill="url(#gA)"/><path d="M15 19h18l-2.2 12H17.2z" fill="#06111e" opacity=".82"/><path d="M19.5 19v-3.5a4.5 4.5 0 0 1 9 0V19" stroke="#06111e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-(function(){var id='pulpitos-store-css',o=document.getElementById(id);
-if(o){o.textContent=CSS;return}
+(function(){var id='pulpitos-store-css';if(document.getElementById(id))return;
 var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)})();
 (function(){var d={id:'store',name:'Sklep z aplikacjami',icon:'store',
-desc:'Katalog aplikacji PulpitOS',win:{w:960,h:660,minW:460,minH:360},
-run:function(){open()},actions:[{label:'Odśwież katalog',icon:'refresh',run:function(w){if(w&&w.api)w.api.refresh()}}]};
+desc:'Publiczny katalog aplikacji z GitHuba — kategorie ~Nazwa~',
+win:{w:960,h:660,minW:460,minH:360},run:function(){open()},
+actions:[{label:'Odśwież katalog',icon:'refresh',run:function(w){if(w&&w.api)w.api.refresh()}}]};
 var A=BUILTIN,hit=false;
 for(var i=0;i<A.length;i++)if(A[i].id==='store'){A[i]=d;hit=true;break}
 if(!hit)A.push(d)})();
-/* jednorazowe oczyszczenie nazw zapisanych przez wcześniejsze wersje */
-ready(function(){
-var ch=0,S=state,C=cleanAppName;
-for(var k in S.apps){var a=S.apps[k],nn=C(a.name);if(nn&&nn!==a.name){a.name=nn;ch++}}
-Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];
-if(n.type==='appshortcut'){var n2=C(n.name);if(n2&&n2!==n.name){n.name=n2;ch++}}
-else if(n.type==='app'&&S.apps[n.app]){var want=appFileName(S.apps[n.app].name);
-if(n.name!==want){n.name=want;ch++}}});
-try{tbSync();if(ch){save();renderDesktop()}}catch(e){}});
-window.__pulpitosStore={v:3,open:open};
-})();
-/* === /PULPITOS STORE v3 === */
-/* === PULPITOS 1.16 === */
-(function(){
-'use strict';
-var CSS=`
-.plst{display:flex;flex-direction:column;height:100%;background:linear-gradient(165deg,#151f38,#0a1020);color:#eef5ff}
-.plst-h{flex:none;display:flex;gap:13px;align-items:center;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
-.plst-art{width:64px;height:64px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#7c5cff,#ff4cb8)}
-.plst-t{flex:1;min-width:0}
-.plst-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plst-t i{font-style:normal;font-size:11.5px;color:#9caac1;display:block;margin-top:2px}
-.plst-seek{flex:none;display:flex;align-items:center;gap:9px;padding:0 16px 8px;font-family:Consolas,monospace;font-size:11px;color:#9caac1}
-.plst-seek input{flex:1}
-.plst-c{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px 12px;flex-wrap:wrap}
-.plst-b{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#eef5ff;cursor:pointer}
-.plst-b:hover{background:rgba(255,255,255,.18)}
-.plst-b.on{background:rgba(76,194,255,.26);border-color:rgba(76,194,255,.55);color:#4cc2ff}
-.plst-b.big{width:52px;height:52px;background:linear-gradient(135deg,#4cc2ff,#7c5cff);color:#06111e;border:0}
-.plst-l{flex:1;overflow-y:auto;padding:6px 10px 12px;border-top:1px solid rgba(255,255,255,.1)}
-.plst-r{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:9px;text-align:left;font-size:12.5px;color:#9caac1;background:none;border:0;cursor:pointer;font-family:inherit}
-.plst-r:hover{background:rgba(255,255,255,.09)}
-.plst-r.on{background:rgba(76,194,255,.2);color:#eef5ff}
-.plst-r .n{width:22px;text-align:right;font-family:Consolas,monospace;font-size:11px;color:#6a798f}
-.plst-r .t{flex:1;min-width:0}
-.plst-r b{display:block;font-weight:600;color:#eef5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plst-r i{font-style:normal;font-size:10.5px}
-.plst-empty{padding:34px 18px;text-align:center;color:#6a798f}
-`;
-function S(){return state}
-function ready(fn){var t=0;(function w(){
-try{if(S()&&S().nodes&&S().settings)return fn()}catch(e){}
-if(t++>240)return;setTimeout(w,50)})()}
-
-/* ---- tożsamość lokalna ---- */
-clearIdentity=function(){
-var s=S();if(!s||!s.settings)return;
-s.settings.account={name:'',override:false,avatar:null,google:{name:'',email:'',picture:''}};
-if(s.settings.drive){s.settings.drive.lastEmail='';s.settings.drive.connected=false;s.settings.drive.autoLogin=false}
-var D=Drive;
-if(D){D.token=null;D.expiry=0;D.info=null;D.tc=null;D.rootId=null;D._silentTried=false;D.grantedScope='';
-if(D.setSt)try{D.setSt(s.settings.drive&&s.settings.drive.mode==='google'?'idle':'demo')}catch(e){}}
 try{tbSync()}catch(e){}
-try{bus.emit('settings',{account:true})}catch(e){}};
-
-/* ---- appdata: trwały katalog + pewny odczyt ---- */
-function ensureAppDataDir(appId){
-var s=S(),D=DIRS,a=s.apps[appId];if(!a)return null;
-var all=function(){return Object.keys(s.nodes).map(function(k){return s.nodes[k]})};
-var n=all().filter(function(x){return x.type==='folder'&&x.app===appId&&x.parent===D.appdata&&!x.trashed})[0]
-||all().filter(function(x){return x.id==='appdata-'+appId&&x.type==='folder'})[0];
-if(!n){n={id:'appdata-'+appId,type:'folder',app:appId,name:uniqueName(D.appdata,a.name),
-iconPreset:'folderCode',parent:D.appdata,origin:'local',created:Date.now(),modified:Date.now()};
-s.nodes[n.id]=n;commit('appdata',n.id);return n.id}
-if(n.parent!==D.appdata||n.trashed){n.parent=D.appdata;delete n.trashed;commit('appdata',n.id)}
-return n.id}
-ensureAppDataDir=ensureAppDataDir;
-appStateGuard=function(p,ctx){
-var s=S(),appId=ctx&&ctx.app&&ctx.app.id;if(!appId||!s.apps[appId])return null;
-var dir=ensureAppDataDir(appId);if(!dir)return null;
-if(p&&p.value!==undefined)return null;
-var key=String((p&&p.key)||'state').replace(/[\\/:*?"<>|]/g,'_'),fn=key+'.json';
-var all=Object.keys(s.nodes).map(function(k){return s.nodes[k]});
-var hit=all.filter(function(n){return n.type==='text'&&n.name===fn&&n.parent===dir&&!n.trashed})[0]
-||all.filter(function(n){return n.type==='text'&&n.name===fn&&n.app===appId&&!n.trashed})[0];
-if(!hit){var stray=all.filter(function(n){return n.type==='text'&&n.name===fn&&!n.trashed&&
-(n.parent===DESK||n.parent===DIRS.documents||n.parent===DIRS.downloads)})[0];
-if(stray){stray.parent=dir;stray.app=appId;delete stray.pos;hit=stray;commit('appdata-repair',stray.id)}}
-var raw=hit?hit.content:null,json=null;
-if(raw!=null){try{json=JSON.parse(raw)}catch(e){}}
-return{value:raw,json:json,exists:!!hit,key:key}};
-
-/* ---- blokada przywracania usuniętych aplikacji ---- */
-markAppDeleted=function(a){
-var s=S();if(!s||!a)return;s.appTombNames=s.appTombNames||{};
-try{s.appTombNames[appFileName(a.name).toLowerCase()]=Date.now()}catch(e){}
-if(a.driveId){s.driveTombstones=s.driveTombstones||{};s.driveTombstones[a.driveId]=Date.now()}};
-appDeleted=function(f){
-var s=S();if(!s||!f)return false;
-var pid=f.appProperties&&f.appProperties.pulpitosAppId;
-if(s.driveTombstones&&s.driveTombstones[f.id])return true;
-if(pid&&s.appTombstones&&s.appTombstones[pid])return true;
-if(s.appTombNames&&s.appTombNames[String(f.name||'').toLowerCase()])return true;
-return false};
-
-/* ---- szybkie akcje profilu ---- */
-profileQuickPanel=function(){
-try{closeStart()}catch(e){}
-try{closePopups()}catch(e){}
-var s=S(),a=(s.settings&&s.settings.account)||{google:{}},g=a.google||{};
-var anchor=$('#acctChip')||$('#startBtn');
-if(!anchor)return;
-var p=openPopover(
-'<div class="poph">'+avatarHTML(30)+' '+esc(userName())+'</div>'+
-'<div class="popr"><span>Konto Google</span><b>'+esc(g.email||'nie połączono')+'</b></div>'+
-'<div class="popr"><span>Nazwa</span><b>'+(a.override?'własna':'z konta Google')+'</b></div>'+
-'<div class="popr"><span>Tryb chmurowy</span><b>'+(cloudOnly()?'włączony':'wyłączony')+'</b></div>'+
-'<div class="popr"><span>Auto-logowanie</span><b>'+(s.settings.drive.autoLogin?'włączone':'wyłączone')+'</b></div>'+
-'<div style="display:grid;gap:7px;margin-top:12px">'+
-'<button class="btn pri" id="pqSet">'+gl('user',13)+' Pełne ustawienia profilu</button>'+
-'<div style="display:flex;gap:7px"><button class="btn" id="pqSync" style="flex:1">'+gl('refresh',13)+' Synchronizuj</button>'+
-'<button class="btn" id="pqConn" style="flex:1">'+gl('cloud',13)+(g.email?' Rozłącz':' Połącz')+'</button></div>'+
-'<button class="btn dgr" id="pqOut">'+gl('lock',13)+' Wyloguj i zamknij system</button></div>',anchor,320);
-$('#pqSet',p).onclick=function(){closePopups();openSettings('account')};
-$('#pqSync',p).onclick=function(){closePopups();Drive.fullSync(true)};
-$('#pqConn',p).onclick=function(){closePopups();
-if(g.email)Drive.disconnect();else connectDialog()};
-$('#pqOut',p).onclick=function(){closePopups();logout()}};
-
-/* ---- wylogowanie ---- */
-logout=function(){
-confirmDlg('Wylogować i zamknąć system?\n\n'+
-'• dane zostaną zsynchronizowane, jeśli konto jest połączone\n'+
-'• lokalny profil, adres e-mail i pamięć podręczna zostaną usunięte\n'+
-'• sesja Google zostanie odwołana\n\n'+
-'Pliki na Dysku Google pozostaną nienaruszone.',
-{title:'Wyloguj',danger:true,okLabel:'Wyloguj i zamknij',icon:'lock'}).then(function(ok){
-if(!ok)return;
-var D=Drive;
-var fin=function(){
-try{if(D&&D.token&&window.google&&google.accounts.oauth2)google.accounts.oauth2.revoke(D.token,function(){})}catch(e){}
-try{clearIdentity()}catch(e){}
-Promise.resolve(purgeLocal()).then(function(){
-try{saveNow()}catch(e){}
-shutdownScreen('off')},function(){shutdownScreen('off')})};
-if(cloudOk()){
-Promise.resolve(cloudOnly()?cloudShutdownSync():D.fullSync(false)).then(fin,fin)}
-else fin()})};
-
-/* ---- usuwanie danych z Dysku Google ---- */
-wipeDriveData=function(){
-var D=Drive;
+window.__pulpitosStore={v:2,open:open};
+})();
+/* === /PULPITOS STORE v2 === */
+/* === P116 CORE === */
+function p116Acct(){try{return (typeof acct==='function'&&acct())||state.settings.account||{google:{}}}catch(e){return{google:{}}}}
+function p116Name(){try{return typeof userName==='function'?userName():'Użytkownik'}catch(e){return 'Użytkownik'}}
+function p116Av(s){try{return typeof avatarHTML==='function'?avatarHTML(s):''}catch(e){return ''}}
+function clearIdentity(){
+try{if(!state||!state.settings)return;
+state.settings.account={name:'',override:false,avatar:null,google:{name:'',email:'',picture:''}};
+if(state.settings.drive){state.settings.drive.lastEmail='';state.settings.drive.connected=false;state.settings.drive.autoLogin=false}
+if(typeof Drive!=='undefined'&&Drive){Drive.token=null;Drive.expiry=0;Drive.info=null;Drive.tc=null;Drive.rootId=null;Drive._silentTried=false;Drive.grantedScope=''}
+try{tbSync()}catch(e){}try{bus.emit('settings',{account:true})}catch(e){}}catch(e){}}
+function wipeDriveData(){
 if(!cloudOk()){toast('Najpierw połącz Dysk Google.',{type:'warn'});return}
-if(typeof D.req!=='function'){toast('Moduł Dysku Google nie jest wczytany.',{type:'warn'});return}
+if(!Drive.req){toast('Moduł Dysku Google nie jest wczytany.',{type:'warn'});return}
 var body=h('div');
-body.innerHTML='<div class="hint" style="margin-bottom:10px">Usuwany jest <b>wyłącznie folder PulpitOS</b> na Twoim Dysku Google. Pozostałe pliki na Dysku nie zostaną naruszone.</div>'+
-'<div class="hint" style="margin-bottom:10px">Zawartość folderu: kopia zapasowa C:, pulpitos-config.json, folder Aplikacje, tapeta.</div>'+
-'<label class="rr"><input type="checkbox" id="wdPerm">Usuń trwale (z pominięciem kosza Google)</label>'+
-'<div class="hint wn" style="margin-top:10px">Tej operacji nie można cofnąć z poziomu PulpitOS. Dane lokalne pozostają, dopóki ich nie wyczyścisz.</div>';
-dlg({title:'Usuń dane z Dysku Google',icon:'trash',body:body,width:520,
+body.innerHTML='<div class="hint" style="margin-bottom:10px">Usuwany jest <b>wyłącznie folder PulpitOS</b> na Twoim Dysku Google: kopia C:, pulpitos-config.json, folder Aplikacje, tapeta. Pozostałe pliki na Dysku nie zostaną naruszone.</div>'+
+'<label class="radio-row"><input type="checkbox" id="wdPerm">Usuń trwale (z pominięciem kosza Google)</label>'+
+'<div class="hint warn" style="margin-top:10px">Tej operacji nie można cofnąć z poziomu PulpitOS. Dane lokalne pozostają.</div>';
+dlg({title:'Usuń dane z Dysku Google',icon:'trash',body:body,width:520,persistent:true,
 buttons:[{label:'Anuluj'},{label:'Usuń dane z Drive',danger:true,keep:true,onClick:function(d){
 var perm=$('#wdPerm',body).checked;d.close();
 toast('Usuwanie folderu PulpitOS z Dysku Google…',{timeout:4000});
-D.ensureMirrorRoot().then(function(root){
-return perm
-?D.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'DELETE'})
-:D.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'PATCH',
-headers:{'Content-Type':'application/json'},body:'{"trashed":true}'})})
-.then(function(){
-try{D.mirrorRootId=null;D.appsFolderId=null;D.configFileId=null}catch(e){}
-var s=S();s.cfgHash=null;s.cfgPushedAt=0;
-save();bus.emit('drive');
-toast(perm?'Folder PulpitOS usunięty trwale z Dysku Google.':'Folder PulpitOS przeniesiony do kosza Google.',{type:'success',timeout:7000})})
-.catch(function(e){toast('Nie usunięto danych z Drive: '+e.message,{type:'error',timeout:9000})})}}]})};
-
-/* ---- playlista folderu ---- */
-folderAudio=function(dir){
-return children(dir).filter(function(n){
-return n.type!=='folder'&&/^audio\//.test(n.mime||mimeOf(n.name))})
-.sort(function(a,b){return a.name.localeCompare(b.name,'pl')})};
-playFolderPlaylist=function(dir){
-var list=folderAudio(dir);
-if(!list.length){toast('W tym folderze nie ma plików audio.',{type:'warn'});return}
-var folder=N(dir),fname=(folder&&folder.name)||'Folder';
-var win=createWindow(Object.assign({key:'plst:'+dir,appId:'plst',kind:'playlist',icon:'music',
-title:'Playlista — '+fname,onReuse:function(w){if(w.api)w.api.refresh()},
-build:function(w){buildPlaylist(w,dir,list,fname)}},
-winOpts('music',{width:660,height:540,minW:360,minH:320})));
-return win};
-function buildPlaylist(win,dir,list,fname){
-var idx=-1,url=null,shuffle=false,repeat=0;
-var audio=document.createElement('audio');
-audio.muted=!S().settings.sound;audio.volume=(S().settings.volume!=null?S().settings.volume:70)/100;
-if(Media)Media.audio=audio;
-var root=h('div','plst',
-'<div class="plst-h"><div class="plst-art">'+gl('music',26)+'</div>'+
-'<div class="plst-t"><b class="tt">Nic nie jest odtwarzane</b><i class="sub">'+esc(fname)+' • '+list.length+' utworów</i></div></div>'+
-'<div class="plst-seek"><span class="cur">0:00</span><input type="range" min="0" max="1000" value="0"><span class="dur">0:00</span></div>'+
-'<div class="plst-c"><button class="plst-b sh" data-tip="Losowo">'+gl('shuffle',16)+'</button>'+
-'<button class="plst-b pv" data-tip="Poprzedni">'+gl('prev',17)+'</button>'+
-'<button class="plst-b big pl" data-tip="Odtwórz / pauza">'+gl('play',20)+'</button>'+
-'<button class="plst-b nx" data-tip="Następny">'+gl('next',17)+'</button>'+
-'<button class="plst-b rp" data-tip="Powtarzaj">'+gl('repeat',16)+'</button>'+
-'<span style="display:flex;align-items:center;gap:6px;color:#9caac1">'+gl('vol',14)+
-'<input type="range" class="vol" min="0" max="100" value="'+(S().settings.volume!=null?S().settings.volume:70)+'" style="width:84px"></span></div>'+
-'<div class="plst-l"></div>');
-win.body.append(root);
-var T=$('.tt',root),SUB=$('.sub',root),cur=$('.cur',root),dur=$('.dur',root),
-seek=$('.plst-seek input',root),pl=$('.pl',root),L=$('.plst-l',root);
-function mmss(v){if(!isFinite(v)||v<0)v=0;return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
-function paintBtns(){$('.sh',root).classList.toggle('on',shuffle);
-$('.rp',root).classList.toggle('on',repeat>0);
-pl.innerHTML=gl(audio.paused?'play':'pause',20)}
-function paintList(){
-L.innerHTML=list.length?list.map(function(n,i){
-return '<button class="plst-r'+(i===idx?' on':'')+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+
-'<span class="t"><b>'+esc(n.name)+'</b><i>'+fmtSize(n.size)+'</i></span></button>'}).join('')
-:'<div class="plst-empty">Folder nie zawiera już plików audio.</div>';
-$$('.plst-r',L).forEach(function(b){b.onclick=function(){load(+b.dataset.i,true)}})}
-function load(i,auto){
-if(i<0||i>=list.length)return;idx=i;var n=list[i];
-nodeBlob(n).then(function(b){
-if(!b){toast('Brak danych: '+n.name,{type:'warn'});return}
-if(url)rmURL(url);
-url=mkURL(b);audio.src=url;
-T.textContent=n.name;SUB.textContent=fname+' • '+(i+1)+' z '+list.length;
-win.setTitle(n.name+' — Playlista');
-if(auto)audio.play().catch(function(){});
-paintList();paintBtns()})}
-function step(d){if(!list.length)return;
-if(shuffle){load(Math.floor(Math.random()*list.length),true);return}
-var i=idx+d;if(i>=list.length)i=0;if(i<0)i=list.length-1;load(i,true)}
-audio.ontimeupdate=function(){cur.textContent=mmss(audio.currentTime);dur.textContent=mmss(audio.duration);
-if(audio.duration)seek.value=Math.round(audio.currentTime/audio.duration*1000)};
-audio.onended=function(){if(repeat===2){audio.currentTime=0;audio.play()}
-else if(repeat===1||idx<list.length-1||shuffle)step(1);else paintBtns()};
-audio.onplay=paintBtns;audio.onpause=paintBtns;
-seek.oninput=function(){if(audio.duration)audio.currentTime=seek.value/1000*audio.duration};
-pl.onclick=function(){if(idx<0){load(0,true);return}audio.paused?audio.play():audio.pause()};
-$('.pv',root).onclick=function(){step(-1)};
-$('.nx',root).onclick=function(){step(1)};
-$('.sh',root).onclick=function(){shuffle=!shuffle;paintBtns()};
-$('.rp',root).onclick=function(){repeat=(repeat+1)%3;paintBtns()};
-$('.vol',root).oninput=function(){audio.volume=this.value/100};
-win.api={refresh:function(){list=folderAudio(dir);if(idx>=list.length)idx=-1;paintList()}};
-win.cleanup.push(function(){audio.pause();if(url)rmURL(url);
-if(Media&&Media.audio===audio)Media.audio=null});
-win.cleanup.push(bus.on('fs',function(){win.api.refresh()}));
-paintList();paintBtns();load(0,false)}
-
-/* ---- skróty do dokumentów prawnych + CSS ---- */
-ready(function(){
-var s=S(),D=DIRS,ch=false;
-[['doc-privacy','Prywatność — PulpitOS','https://wilczur7.github.io/pulpitos/privacy.html','shield'],
-['doc-terms','Regulamin — PulpitOS','https://wilczur7.github.io/pulpitos/terms.html','docs']]
-.forEach(function(t){
-if(s.nodes[t[0]]){if(s.nodes[t[0]].trashed){delete s.nodes[t[0]].trashed;s.nodes[t[0]].parent=D.documents;ch=true}return}
-s.nodes[t[0]]={id:t[0],type:'shortcut',name:t[1],parent:D.documents,origin:'local',
-target:{url:t[2]},mime:'text/uri-list',iconPreset:ICO[t[3]]?t[3]:'globe',
-created:Date.now(),modified:Date.now()};ch=true});
-if(ch)try{commit('docs-links')}catch(e){}
-var id='pulpitos-116-css',o=document.getElementById(id);
-if(o){o.textContent=CSS}else{var st=document.createElement('style');st.id=id;st.textContent=CSS;document.head.appendChild(st)}});
-window.__pulpitos116=true;
+Drive.ensureMirrorRoot().then(function(root){
+return perm?Drive.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'DELETE'})
+:Drive.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'})})
+.then(function(){try{Drive.mirrorRootId=null;Drive.appsFolderId=null;Drive.configFileId=null}catch(e){}
+state.cfgHash=null;state.cfgPushedAt=0;save();bus.emit('drive');
+toast(perm?'Folder PulpitOS usunięty trwale.':'Folder PulpitOS przeniesiony do kosza Google.',{type:'success',timeout:7000})})
+.catch(function(e){toast('Nie usunięto danych z Drive: '+e.message,{type:'error',timeout:9000})})}}]})}
+function profileQuickPanel(){
+try{closeStart()}catch(e){}try{closePopups()}catch(e){}
+var a=p116Acct(),g=a.google||{},anchor=$('#acctChip')||$('#startBtn');
+if(!anchor)return;
+var p=openPopover('<div class="pop-h">'+p116Av(30)+' '+esc(p116Name())+'</div>'+
+'<div class="pop-row"><span>Konto Google</span><b>'+esc(g.email||'nie połączono')+'</b></div>'+
+'<div class="pop-row"><span>Nazwa</span><b>'+(a.override?'własna':'z konta Google')+'</b></div>'+
+'<div class="pop-row"><span>Tryb chmurowy</span><b>'+(cloudOnly()?'włączony':'wyłączony')+'</b></div>'+
+'<div style="display:grid;gap:7px;margin-top:12px">'+
+'<button class="btn primary" id="pqSet">'+gl('user',13)+' Pełne ustawienia profilu</button>'+
+'<button class="btn" id="pqSync">'+gl('refresh',13)+' Synchronizuj teraz</button>'+
+'<button class="btn danger" id="pqOut">'+gl('lock',13)+' Wyloguj i zamknij system</button></div>',anchor,320);
+$('#pqSet',p).onclick=function(){closePopups();openSettings('account')};
+$('#pqSync',p).onclick=function(){closePopups();Drive.fullSync(true)};
+$('#pqOut',p).onclick=function(){closePopups();doLogout()}}
+function doLogout(){
+confirmDlg('Wylogować i zamknąć system?\n\n• dane zostaną zsynchronizowane, jeśli konto jest połączone\n• lokalny profil, adres e-mail i pamięć podręczna zostaną usunięte\n• sesja Google zostanie odwołana\n\nPliki na Dysku Google pozostaną nienaruszone.',
+{title:'Wyloguj',danger:true,okLabel:'Wyloguj i zamknij',icon:'lock'}).then(function(ok){
+if(!ok)return;
+var fin=function(){
+try{if(Drive.token&&window.google&&google.accounts.oauth2)google.accounts.oauth2.revoke(Drive.token,function(){})}catch(e){}
+clearIdentity();
+Promise.resolve(purgeLocal()).then(function(){try{saveNow()}catch(e){}shutdownScreen('off')},function(){shutdownScreen('off')})};
+if(cloudOk())Promise.resolve(cloudOnly()?cloudShutdownSync():Drive.fullSync(false)).then(fin,fin);else fin()})}
+/* --- nadpisania (bindingi w głównym scope — działają dla wywołań wewnętrznych) --- */
+(function(){
+if(typeof appDataDir==='function'){var _ad=appDataDir;
+appDataDir=function(appId){
+var had=Object.keys(state.nodes).some(function(k){var n=state.nodes[k];
+return n.type==='folder'&&n.app===appId&&n.parent===DIRS.appdata&&!n.trashed});
+var id=_ad(appId);if(id&&!had)commit('appdata',id);return id}}
+if(typeof bridgeCall==='function'){var _bc=bridgeCall;
+bridgeCall=function(m,p,ctx){
+if(m==='app.state'&&(!p||p.value===undefined)){
+try{var dir=appDataDir(ctx.app.id),
+key=String((p&&p.key)||'state').replace(/[\\/:*?"<>|]/g,'_'),
+ex=children(dir).filter(function(n){return n.type==='text'&&n.name===key+'.json'})[0],
+raw=ex?ex.content:null,ps=null;
+if(raw!=null){try{ps=JSON.parse(raw)}catch(e){}}
+return Promise.resolve({value:raw,json:ps,data:ps!=null?ps:raw,exists:!!ex,key:key})}catch(e){}}
+return _bc.apply(this,arguments)}}
+if(typeof dlg==='function'){var _dg=dlg;
+dlg=function(o){if(o&&o.buttons&&o.buttons.some(function(b){return b&&b.danger}))o.persistent=true;return _dg(o)}}
+if(typeof purgeLocal==='function'){var _pl=purgeLocal;
+purgeLocal=function(){try{clearIdentity()}catch(e){}return _pl.apply(this,arguments)}}
+if(typeof setCloudOnly==='function'){var _sc=setCloudOnly;
+setCloudOnly=function(v){var r=_sc.apply(this,arguments);if(!v)try{clearIdentity()}catch(e){}return r}}
+if(typeof factoryReset==='function'){var _fr=factoryReset;
+factoryReset=function(){try{if(Drive.token&&window.google&&google.accounts.oauth2)google.accounts.oauth2.revoke(Drive.token,function(){})}catch(e){}
+try{clearIdentity()}catch(e){}return _fr.apply(this,arguments)}}
 })();
-/* === /PULPITOS 1.16 === */
+/* --- środkowy przycisk myszy odrzuca powiadomienie (capture, niezależnie od handlerów) --- */
+['pointerdown','mousedown','auxclick','mouseup'].forEach(function(ev){
+document.addEventListener(ev,function(e){
+if(e.button!==1)return;
+var t=e.target&&e.target.closest?e.target.closest('.toast'):null;
+if(!t)return;
+e.preventDefault();e.stopPropagation();
+t.classList.add('out');setTimeout(function(){t.remove()},240);
+},true)});
+/* --- dekoracje UI przez obserwator DOM (nie ruszam funkcji wewnętrznych) --- */
+function p116WinOf(el){var w=null;try{windows.forEach(function(v){if(v.el===el)w=v})}catch(e){}return w}
+function p116Decorate(){
+try{
+var pw=$('#stPower');
+if(pw&&!pw.dataset.p116){pw.dataset.p116='1';
+pw.onclick=function(e){e.stopPropagation();var r=pw.getBoundingClientRect();
+openMenu([{label:'Wyloguj',icon:'lock',action:function(){closeStart();doLogout()}},
+{label:'Uruchom ponownie',icon:'refresh',action:function(){closeStart();shutdownScreen('restart')}},
+{label:'Zamknij',icon:'power',action:function(){closeStart();shutdownScreen('off')}}],r.left-160,r.top-130)}}
+var who=$('#start .who');
+if(who&&!who.dataset.p116){who.dataset.p116='1';who.style.cursor='pointer';
+who.title='Szybkie akcje profilu';
+who.onclick=function(e){e.stopPropagation();profileQuickPanel()}}
+var sr=$('#sysReset');
+if(sr&&!$('#sysWipeDrive')){var b=h('button','btn danger','' + gl('trash',13)+' Usuń dane z Dysku Google…');
+b.id='sysWipeDrive';b.style.marginLeft='8px';b.onclick=wipeDriveData;
+sr.parentNode.appendChild(b)}
+$$('.exp-cmd,.ecmd').forEach(function(cmd){
+if(cmd.dataset.p116==='1')return;
+var winEl=cmd.closest('.win'),w=p116WinOf(winEl);
+if(!w||!w.api||!w.api.cwd)return;
+var cwd=w.api.cwd();
+if(['pc','trash','C','Z'].indexOf(cwd)>=0)return;
+var aud=children(cwd).filter(function(n){return n.type!=='folder'&&/^audio\//.test(n.mime||mimeOf(n.name))});
+if(!aud.length)return;
+cmd.dataset.p116='1';
+var btn=h('button','cmd-btn cb',gl('music',15));
+btn.dataset.tip='Odtwórz playlistę tego folderu ('+aud.length+')';
+btn.onclick=function(){
+if(typeof openMusic==='function')openMusic(aud[0]);
+else openNode(aud[0]);
+toast('Playlista: '+aud.length+' utworów z „'+((N(cwd)||{}).name||'folder')+'”.',{type:'success',timeout:3000})};
+cmd.appendChild(btn)});
+}catch(e){}}
+var p116Raf=0;
+new MutationObserver(function(){if(p116Raf)return;
+p116Raf=requestAnimationFrame(function(){p116Raf=0;p116Decorate()})})
+.observe(document.body,{childList:true,subtree:true});
+/* --- skróty do dokumentów prawnych w folderze Strony WWW --- */
+(function(){
+function seed(){
+try{if(!state||!state.nodes||!DIRS.web)return;
+var made=false;
+[['url-privacy','Polityka prywatności — PulpitOS','https://wilczur7.github.io/pulpitos/privacy.html','shield'],
+['url-terms','Regulamin — PulpitOS','https://wilczur7.github.io/pulpitos/terms.html','docs']]
+.forEach(function(t){
+var n=state.nodes[t[0]];
+if(n){if(n.trashed||n.parent!==DIRS.web){delete n.trashed;n.parent=DIRS.web;made=true}return}
+state.nodes[t[0]]={id:t[0],type:'shortcut',name:t[1],parent:DIRS.web,origin:'local',
+target:{url:t[2]},mime:'text/uri-list',iconPreset:ICO[t[3]]?t[3]:'globe',
+created:Date.now(),modified:Date.now()};made=true});
+if(made){commit('docs-links');toast('Dodano skróty: Polityka prywatności i Regulamin (Strony WWW).',{type:'success',timeout:4000})}
+p116Decorate()}catch(e){}}
+if(state&&state.nodes)seed();else setTimeout(seed,1200);
+})();
+window.__p116=true;
+/* === /P116 CORE === */
 })();
 </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.16 — Web Desktop</title>
+<title>PulpitOS 1.16.1 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -715,6 +715,7 @@ details.help code{background:rgba(8,13,25,.8);padding:2px 7px;border-radius:5px;
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%234cc2ff'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='10' fill='url(%23a)'/%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='10' y='26' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='26' width='12' height='12' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -818,7 +819,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.16';
+const VER = '1.16.1';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -1869,7 +1870,7 @@ function dlg(o) {
   (o.buttons || [{ label: 'Zamknij', primary: true }]).forEach(b => {
     const btn = h('button', 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), esc(b.label));
     btn.onclick = async () => {
-      const r = b.onClick ? await b.onClick(api) : b.value;
+      const r = b.onClick ? await b.onClick(api) : undefined;
       if (r !== false && b.keep !== true) api.close(b.value);
     };
     if (b.primary) api.primaryBtn = btn;
@@ -1878,7 +1879,7 @@ function dlg(o) {
   if (!o.persistent) scrim.onpointerdown = e => { if (e.target === scrim) api.close(null); };
   box.onkeydown = e => {
     e.stopPropagation();
-    if (e.key === 'Escape' && !o.persistent) api.close(null);
+    if(e.key==='Escape')api.close(null);
     if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox]):not([type=radio])')) {
       e.preventDefault();
       if (api.primaryBtn) api.primaryBtn.click();
@@ -9858,6 +9859,35 @@ if(state&&state.nodes)seed();else setTimeout(seed,1200);
 })();
 window.__p116=true;
 /* === /P116 CORE === */
+/* === P1161 === */
+(function(){
+'use strict';
+function clean(s){return String(s==null?'':s).replace(/~[^~]{1,60}~/g,'').replace(/\s{2,}/g,' ').trim()}
+function tidy(){
+try{
+var f=document.querySelectorAll('.shop-foot');
+for(var i=0;i<f.length;i++)f[i].remove();
+var b=document.querySelectorAll('.shop-h b,.shop-card .t b');
+for(var j=0;j<b.length;j++){var t=b[j].textContent,c=clean(t);if(c&&c!==t)b[j].textContent=c}
+}catch(e){}}
+var raf=0;
+new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;tidy()})})
+.observe(document.body,{childList:true,subtree:true,characterData:true});
+function fixNames(){
+try{var S=state;if(!S||!S.apps||!S.nodes)return;var ch=false;
+for(var k in S.apps){var a=S.apps[k],n=clean(a.name);if(n&&n!==a.name){a.name=n;ch=true}}
+Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];
+if(n&&(n.type==='appshortcut'||n.type==='app')){var c=clean(n.name);if(c&&c!==n.name){n.name=c;ch=true}}});
+if(ch){save();renderDesktop();tbSync()}}catch(e){}}
+var _dl=download;
+download=function(blob,name){var n=String(name||''),c=clean(n);return _dl(blob,c||n)};
+function ready(fn){var t=0;(function w(){try{if(state&&state.nodes)return fn()}catch(e){}
+if(t++>240)return;setTimeout(w,50)})()}
+ready(function(){fixNames();tidy()});
+try{bus.on('apps',fixNames)}catch(e){}
+window.__p1161=true;
+})();
+/* === /P1161 === */
 })();
 </script>
 </body>

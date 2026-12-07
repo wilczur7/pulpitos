@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.16.1 — Web Desktop</title>
+<title>PulpitOS 1.17 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -714,6 +714,17 @@ details.help code{background:rgba(8,13,25,.8);padding:2px 7px;border-radius:5px;
   .be-side{width:100%;border-left:0;border-top:1px solid var(--stroke);max-height:40%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* P117 — okno zmaksymalizowane bez obwódki */
+.win.max,.win.max.active,.win.max.on,.win.active.max,.win.on.max{
+border-color:transparent!important;box-shadow:none!important;outline:none!important}
+/* P117 — wskaźnik chmury jako element paska zadań */
+#cloudBadge.p117tray{position:static!important;inset:auto!important;top:auto!important;
+right:auto!important;left:auto!important;z-index:auto!important;height:34px;padding:0 11px;
+border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.2px;backdrop-filter:none;
+display:none;align-items:center;gap:6px;flex:none}
+#cloudBadge.p117tray.on{display:inline-flex}
+#cloudBadge.p117tray:hover{background:rgba(76,194,255,.22)}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%234cc2ff'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='10' fill='url(%23a)'/%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='10' y='26' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='26' width='12' height='12' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 </head>
@@ -819,7 +830,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.16.1';
+const VER = '1.17';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -9506,213 +9517,6 @@ updAcctChip();
   })();
 })();
 
-/* === PULPITOS STORE v2 === */
-(function(){
-'use strict';
-var CSS=`
-.shop{display:flex;flex-direction:column;height:100%;background:linear-gradient(165deg,#141d33,#0a1020);color:#eef5ff;font-size:13px}
-.shop-bar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
-.shop-inp{background:rgba(8,13,25,.6);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#eef5ff;padding:7px 11px;font:inherit;font-size:12.5px;outline:0;width:190px}
-.shop-inp:focus{border-color:#4cc2ff}
-.shop-btn{padding:7px 15px;border-radius:9px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#eef5ff;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.shop-btn:hover{background:rgba(255,255,255,.18)}.shop-btn:disabled{opacity:.5}
-.shop-btn.p{background:linear-gradient(135deg,#4cc2ff,#7c5cff);border-color:transparent;color:#06111e}
-.shop-mini{font-size:11.5px;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#9caac1;cursor:pointer}
-.shop-mini:hover{background:rgba(255,255,255,.17);color:#eef5ff}
-.shop-src{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(76,194,255,.16);border:1px solid rgba(76,194,255,.35);color:#4cc2ff}
-.shop-mid{flex:1;display:flex;min-height:0}
-.shop-side{flex:none;width:196px;border-right:1px solid rgba(255,255,255,.1);padding:10px 8px;overflow-y:auto;background:rgba(8,13,25,.22)}
-.shop-cat{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:9px;font-size:12.3px;text-align:left;color:#c9d6ea;background:none;border:0;cursor:pointer;font-family:inherit}
-.shop-cat:hover{background:rgba(255,255,255,.1)}.shop-cat.on{background:rgba(76,194,255,.22);color:#fff;font-weight:650}
-.shop-cat .n{margin-left:auto;font-size:10px;background:rgba(76,194,255,.25);color:#4cc2ff;padding:1px 7px;border-radius:8px}
-.shop-main{flex:1;overflow-y:auto;padding:14px}
-.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}
-.shop-card{display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px}
-.shop-card:hover{border-color:rgba(76,194,255,.45)}
-.shop-h{display:flex;gap:11px;align-items:flex-start}.shop-h .t{flex:1;min-width:0}
-.shop-h b{font-size:13.5px;display:block}.shop-h i{font-style:normal;font-size:11px;color:#9caac1;display:block;margin-top:2px;word-break:break-all}
-.shop-tags{display:flex;gap:5px;flex-wrap:wrap}
-.shop-tag{font-size:10px;padding:1px 7px;border-radius:6px;background:rgba(124,92,255,.2);color:#b9a6ff}
-.shop-tag.ok{background:rgba(87,217,119,.18);color:#57d977}.shop-tag.up{background:rgba(255,200,61,.18);color:#ffc83d}
-.shop-d{font-size:11.8px;color:#9caac1;line-height:1.5;flex:1}
-.shop-a{display:flex;gap:6px;flex-wrap:wrap}
-.shop-foot{flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:11px;color:#6a798f;background:rgba(8,13,25,.35);border-top:1px solid rgba(255,255,255,.1)}
-.shop-empty{padding:40px 20px;text-align:center;color:#6a798f;line-height:1.7}
-.shop-empty b{display:block;color:#ff5d6c;margin-bottom:8px;font-size:14px}
-@media(max-width:760px){.shop-side{display:none}.shop-inp{width:130px}}`;
-function cfg(){var s=state.settings;
-s.store=Object.assign({owner:'wilczur7',repo:'pulpitos',branch:'main',dir:'store',src:'auto'},s.store||{});return s.store}
-function urls(c){return{
-pages:'https://'+c.owner+'.github.io/'+c.repo+'/'+c.dir+'/',
-raw:'https://raw.githubusercontent.com/'+c.owner+'/'+c.repo+'/'+c.branch+'/'+c.dir+'/',
-api:'https://api.github.com/repos/'+c.owner+'/'+c.repo+'/contents/'+c.dir+'?ref='+c.branch}}
-function bust(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+Date.now()}
-function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app'}
-/* KATEGORIE: znacznik ~Nazwa kategorii~ w nazwie pliku (może być kilka) */
-function parseName(fn){
-var base=String(fn).replace(/^.*\//,'').replace(/\.html?$/i,''),cats=[],m,re=/~([^~]{1,40})~/g;
-while((m=re.exec(base))){var t=m[1].trim();if(t&&cats.indexOf(t)<0)cats.push(t)}
-var name=base.replace(/~[^~]{1,40}~/g,' ').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
-return{name:name||base,cats:cats.length?cats:['Bez kategorii'],id:slug(name||base)}}
-function norm(x,base){
-var fn=String(x.file||x.name||'').replace(/^.*\//,''),p=parseName(fn),
-cats=x.categories||(x.category?[x.category]:null)||p.cats;
-if(typeof cats==='string')cats=[cats];
-return{id:String(x.id||p.id),file:fn,name:x.name||p.name,cats:cats,
-desc:x.desc||x.description||'',version:String(x.version||(x.sha||'').slice(0,7)||'1.0'),
-size:x.size!=null?+x.size:null,icon:x.icon||null,iconData:x.iconData||null,
-url:x.url||x.download_url||(base+fn),win:x.win||{}}}
-async function fetchList(){
-var c=cfg(),u=urls(c),errs=[];
-if(c.src!=='api'){
-var bases=c.src==='raw'?[u.raw]:c.src==='pages'?[u.pages]:[u.pages,u.raw];
-for(var i=0;i<bases.length;i++){try{
-var r=await fetch(bust(bases[i]+'index.json'),{cache:'no-store'});
-if(!r.ok)throw new Error('HTTP '+r.status);
-var j=await r.json(),arr=Array.isArray(j)?j:(j.apps||j.items||[]);
-if(!arr.length)throw new Error('pusty manifest');
-return{src:bases[i]===u.pages?'GitHub Pages':'raw.githubusercontent',items:arr.map(function(x){return norm(x,bases[i])})}
-}catch(e){errs.push(e.message)}}}
-var r2=await fetch(u.api,{headers:{Accept:'application/vnd.github+json'}});
-if(r2.status===403&&r2.headers.get('x-ratelimit-remaining')==='0')
-throw new Error('Limit GitHub API (60/h). Dodaj store/index.json albo przełącz źródło na Pages.');
-if(!r2.ok)throw new Error('GitHub API HTTP '+r2.status+(errs.length?' ('+errs.join('; ')+')':''));
-var j2=await r2.json();
-return{src:'GitHub API',items:(Array.isArray(j2)?j2:[])
-.filter(function(f){return f.type==='file'&&/\.html?$/i.test(f.name)})
-.map(function(f){return norm(f,u.raw)})}}
-async function fetchHtml(it){
-var c=cfg(),u=urls(c),cand=[it.url,u.pages+it.file,u.raw+it.file];
-for(var i=0;i<cand.length;i++){try{
-var r=await fetch(bust(cand[i]),{cache:'no-store'});
-if(r.ok){var t=await r.text();if(t&&t.indexOf('<')>=0)return t}}catch(e){}}
-throw new Error('Nie pobrano pliku '+it.file)}
-function meta(html,it){
-var m=/<!--\s*pulpitos\s*:\s*(\{[\s\S]*?\})\s*-->/.exec(html);
-if(m){try{var j=JSON.parse(m[1]);
-if(j.name)it.name=j.name;if(j.desc)it.desc=j.desc;if(j.version)it.version=String(j.version);
-if(j.icon)it.icon=j.icon;if(j.win)it.win=j.win;
-if(j.category||j.categories){var cc=j.categories||[j.category];it.cats=typeof cc==='string'?[cc]:cc}
-}catch(e){}}return it}
-function installed(it){var A=state.apps;for(var k in A)if(A[k].storeId===it.id)return A[k];return null}
-async function install(it){
-var html=await fetchHtml(it);meta(html,it);
-var lim=limitBytes('code');
-if(lim&&html.length>lim)throw new Error('Plik za duży (limit '+fmtSize(lim)+').');
-var ex=installed(it);
-if(!await confirmDlg((ex?'Zaktualizować':'Zainstalować')+' „'+it.name+'”?\n\nKategorie: '+it.cats.join(', ')+
-'\nPlik: '+it.file+'\n\nAplikacja działa w izolowanej ramce, ale otrzymuje dostęp do API PulpitOS (pliki, skróty). Instaluj tylko zaufane aplikacje.',
-{title:'Sklep z aplikacjami',okLabel:ex?'Aktualizuj':'Zainstaluj',icon:'appadd'}))return null;
-var a=ex;
-if(a){a.html=html;a.name=it.name;a.storeVersion=it.version;a.storeCats=it.cats;a.modified=Date.now();
-if(it.win&&it.win.w)a.win=Object.assign({},a.win,it.win)}
-else{var id=uid();
-a={id:id,name:it.name,html:html,created:Date.now(),modified:Date.now(),icon:null,
-iconPreset:it.icon&&ICO[it.icon]?it.icon:'apphtml',win:Object.assign({w:560,h:620},it.win||{}),
-noSync:false,storeId:it.id,storeVersion:it.version,storeCats:it.cats,storeFile:it.file};
-state.apps[id]=a}
-if(typeof stashAppCode==='function')await stashAppCode(a);
-if(typeof ensureAppNode==='function')ensureAppNode(a.id);
-save();bus.emit('apps');commit('store',a.id);
-if(!ex&&typeof addAppDesktopShortcut==='function')addAppDesktopShortcut('custom:'+a.id);
-return a}
-function open(){return createWindow(Object.assign({key:'store',appId:'store',kind:'store',
-icon:'store',title:'Sklep z aplikacjami',onReuse:function(w){if(w.api)w.api.refresh()},build:build},
-winOpts('store',{width:960,height:660,minW:460,minH:360})))}
-function build(win){
-var items=[],cat='*',q='',src='',err='';
-var root=h('div','shop',
-'<div class="shop-bar"><button class="shop-btn p rf">'+gl('refresh',13)+' Odśwież</button>'+
-'<input class="shop-inp sq" placeholder="Szukaj aplikacji…"><span class="shop-src">…</span>'+
-'<span style="flex:1"></span><button class="shop-mini cf">'+gl('sliders',12)+' Katalog</button></div>'+
-'<div class="shop-mid"><div class="shop-side"></div><div class="shop-main"></div></div>'+
-'<div class="shop-foot">'+gl('shield',12)+
-' Tylko odczyt • bez logowania i tokenu • PulpitOS nie zapisuje nic w repozytorium. Kategorie: znacznik ~Nazwa~ w nazwie pliku.</div>');
-win.body.append(root);
-var side=$('.shop-side',root),main=$('.shop-main',root),
-sq=$('.sq',root),badge=$('.shop-src',root);
-function counts(){var m={};items.forEach(function(x){x.cats.forEach(function(c){m[c]=(m[c]||0)+1})});return m}
-function paintSide(){var m=counts(),ks=Object.keys(m).sort(function(a,b){return a.localeCompare(b,'pl')});
-side.innerHTML='<button class="shop-cat'+(cat==='*'?' on':'')+'" data-c="*">Wszystkie<span class="n">'+items.length+'</span></button>'+
-ks.map(function(k){return '<button class="shop-cat'+(cat===k?' on':'')+'" data-c="'+esc(k)+'">'+
-esc(k)+'<span class="n">'+m[k]+'</span></button>'}).join('');
-$$('.shop-cat',side).forEach(function(b){b.onclick=function(){cat=b.dataset.c;paint()}})}
-function visible(){return items.filter(function(x){
-if(cat!=='*'&&x.cats.indexOf(cat)<0)return false;
-if(q&&(x.name+' '+x.desc+' '+x.cats.join(' ')).toLowerCase().indexOf(q)<0)return false;return true})}
-function card(x){var a=installed(x),up=a&&a.storeVersion!==x.version;
-return '<div class="shop-card"><div class="shop-h">'+
-(x.iconData?'<img src="'+esc(x.iconData)+'" width="38" height="38" style="border-radius:22%">':
-svgIco(x.icon&&ICO[x.icon]?x.icon:'apphtml',38))+
-'<div class="t"><b>'+esc(x.name)+'</b><i>'+esc(x.file)+' • '+esc(x.version)+
-(x.size!=null?' • '+fmtSize(x.size):'')+'</i></div></div>'+
-'<div class="shop-tags">'+x.cats.map(function(c){return '<span class="shop-tag">'+esc(c)+'</span>'}).join('')+
-(a?'<span class="shop-tag '+(up?'up':'ok')+'">'+(up?'aktualizacja':'zainstalowana')+'</span>':'')+'</div>'+
-'<div class="shop-d">'+esc(x.desc||'Aplikacja HTML dla PulpitOS.')+'</div>'+
-'<div class="shop-a"><button class="shop-btn p" data-in="'+esc(x.id)+'">'+
-(a?(up?'Aktualizuj':'Reinstaluj'):'Zainstaluj')+'</button>'+
-(a?'<button class="shop-mini" data-op="'+esc(a.id)+'">Otwórz</button>'+
-'<button class="shop-mini" data-sc="'+esc(a.id)+'">Skrót</button>':'')+
-'<button class="shop-mini" data-dl="'+esc(x.id)+'">Pobierz</button></div></div>'}
-function bind(){
-$$('[data-in]',main).forEach(function(b){b.onclick=async function(){
-var x=items.filter(function(y){return y.id===b.dataset.in})[0];if(!x)return;
-b.disabled=true;b.textContent='Pobieranie…';
-try{var a=await install(x);if(a)toast('Gotowe: '+a.name,{type:'success'})}
-catch(e){toast(e.message,{type:'error',timeout:8000})}paint()}});
-$$('[data-op]',main).forEach(function(b){b.onclick=function(){launchApp(b.dataset.op)}});
-$$('[data-sc]',main).forEach(function(b){b.onclick=function(){
-if(typeof addAppDesktopShortcut==='function')addAppDesktopShortcut('custom:'+b.dataset.sc)}});
-$$('[data-dl]',main).forEach(function(b){b.onclick=async function(){
-var x=items.filter(function(y){return y.id===b.dataset.dl})[0];if(!x)return;
-try{download(new Blob([await fetchHtml(x)],{type:'text/html'}),x.file)}
-catch(e){toast(e.message,{type:'error'})}}});
-var rt=$('.rt',main);if(rt)rt.onclick=load;
-var cf=$('.cf2',main);if(cf)cf.onclick=settings}
-function paint(){paintSide();badge.textContent=src||'…';var arr=visible();
-if(err)main.innerHTML='<div class="shop-empty"><b>Nie udało się pobrać katalogu</b>'+esc(err)+
-'<div style="margin-top:14px"><button class="shop-btn p rt">Spróbuj ponownie</button> '+
-'<button class="shop-btn cf2">Ustawienia katalogu</button></div></div>';
-else if(!arr.length)main.innerHTML='<div class="shop-empty">'+(items.length?
-'Brak wyników w tej kategorii.':'Katalog jest pusty.<br>Wrzuć pliki .html do folderu store/ w repozytorium.<br>'+
-'Kategorię nadasz nazwą pliku, np. <b>~Gry~Snake.html</b>')+'</div>';
-else main.innerHTML='<div class="shop-grid">'+arr.map(card).join('')+'</div>';
-bind()}
-async function load(){err='';src='wczytywanie…';paint();
-try{var r=await fetchList();items=r.items;src=r.src+' • '+items.length}
-catch(e){items=[];err=e.message;src='błąd'}paint()}
-function settings(){var c=cfg(),body=h('div');
-body.innerHTML='<div style="font-size:12px;color:#9caac1;margin-bottom:10px">Katalog jest publiczny i tylko do odczytu. PulpitOS nie wysyła tam niczego i nie używa tokenu.</div>'+
-'<div style="display:flex;gap:6px;margin-bottom:8px"><input class="shop-inp" id="so" style="flex:1" placeholder="właściciel"><input class="shop-inp" id="sr" style="flex:1" placeholder="repozytorium"></div>'+
-'<div style="display:flex;gap:6px;margin-bottom:8px"><input class="shop-inp" id="sb" style="flex:1" placeholder="gałąź"><input class="shop-inp" id="sd" style="flex:1" placeholder="folder"></div>'+
-'<select class="shop-inp" id="ss" style="width:100%"><option value="auto">Automatycznie (Pages → raw → API)</option><option value="pages">GitHub Pages (bez limitów)</option><option value="raw">raw.githubusercontent.com</option><option value="api">GitHub API (limit 60/h)</option></select>'+
-'<div style="font-size:11.5px;color:#6a798f;margin-top:12px;line-height:1.7">Kategorie nadajesz nazwą pliku:<br><b>~Gry~Snake.html</b> → kategoria „Gry”, nazwa „Snake”.<br>Kilka kategorii: <b>~Gry~~Arcade~Snake.html</b>.<br>Bez znacznika → „Bez kategorii”.<br>Opcjonalnie w pliku: <code>&lt;!-- pulpitos:{"desc":"…","version":"1.2"} --&gt;</code></div>';
-$('#so',body).value=c.owner;$('#sr',body).value=c.repo;
-$('#sb',body).value=c.branch;$('#sd',body).value=c.dir;$('#ss',body).value=c.src;
-dlg({title:'Katalog aplikacji',icon:'appadd',body:body,width:540,
-buttons:[{label:'Anuluj'},{label:'Zapisz',primary:true,onClick:function(){
-c.owner=$('#so',body).value.trim()||c.owner;c.repo=$('#sr',body).value.trim()||c.repo;
-c.branch=$('#sb',body).value.trim()||c.branch;
-c.dir=$('#sd',body).value.trim().replace(/^\/|\/$/g,'')||c.dir;
-c.src=$('#ss',body).value;save();load()}}]})}
-$('.rf',root).onclick=load;
-$('.cf',root).onclick=settings;
-sq.oninput=function(){q=this.value.trim().toLowerCase();paint()};
-win.api={refresh:load};load()}
-ICO.store='<rect x="5" y="5" width="38" height="38" rx="10" fill="url(#gA)"/><path d="M15 19h18l-2.2 12H17.2z" fill="#06111e" opacity=".82"/><path d="M19.5 19v-3.5a4.5 4.5 0 0 1 9 0V19" stroke="#06111e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-(function(){var id='pulpitos-store-css';if(document.getElementById(id))return;
-var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)})();
-(function(){var d={id:'store',name:'Sklep z aplikacjami',icon:'store',
-desc:'Publiczny katalog aplikacji z GitHuba — kategorie ~Nazwa~',
-win:{w:960,h:660,minW:460,minH:360},run:function(){open()},
-actions:[{label:'Odśwież katalog',icon:'refresh',run:function(w){if(w&&w.api)w.api.refresh()}}]};
-var A=BUILTIN,hit=false;
-for(var i=0;i<A.length;i++)if(A[i].id==='store'){A[i]=d;hit=true;break}
-if(!hit)A.push(d)})();
-try{tbSync()}catch(e){}
-window.__pulpitosStore={v:2,open:open};
-})();
-/* === /PULPITOS STORE v2 === */
 /* === P116 CORE === */
 function p116Acct(){try{return (typeof acct==='function'&&acct())||state.settings.account||{google:{}}}catch(e){return{google:{}}}}
 function p116Name(){try{return typeof userName==='function'?userName():'Użytkownik'}catch(e){return 'Użytkownik'}}
@@ -9888,6 +9692,330 @@ try{bus.on('apps',fixNames)}catch(e){}
 window.__p1161=true;
 })();
 /* === /P1161 === */
+/* === P117 === */
+(function(){
+'use strict';
+var CFG={owner:'wilczur7',repo:'pulpitos',branch:'main',dir:'store'};
+var CSS=`
+.s117{display:flex;flex-direction:column;height:100%;background:linear-gradient(165deg,#141d33,#0a1020);color:#eef5ff;font-size:13px}
+.s117bar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+.s117inp{background:rgba(8,13,25,.6);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#eef5ff;padding:7px 11px;font:inherit;font-size:12.5px;outline:0;width:200px}
+.s117inp:focus{border-color:#4cc2ff}
+.s117btn{padding:7px 15px;border-radius:9px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#eef5ff;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.s117btn:hover{background:rgba(255,255,255,.18)}.s117btn:disabled{opacity:.5;cursor:default}
+.s117btn.p{background:linear-gradient(135deg,#4cc2ff,#7c5cff);border-color:transparent;color:#06111e}
+.s117mini{font-size:11.5px;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#9caac1;cursor:pointer;font-family:inherit}
+.s117mini:hover{background:rgba(255,255,255,.17);color:#eef5ff}
+.s117src{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(76,194,255,.16);border:1px solid rgba(76,194,255,.35);color:#4cc2ff}
+.s117upd{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(255,200,61,.18);border:1px solid rgba(255,200,61,.4);color:#ffc83d;font-weight:700}
+.s117mid{flex:1;display:flex;min-height:0}
+.s117side{flex:none;width:194px;border-right:1px solid rgba(255,255,255,.1);padding:10px 8px;overflow-y:auto;background:rgba(8,13,25,.22)}
+.s117cat{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:9px;font-size:12.3px;text-align:left;color:#c9d6ea;background:none;border:0;cursor:pointer;font-family:inherit}
+.s117cat:hover{background:rgba(255,255,255,.1)}.s117cat.on{background:rgba(76,194,255,.22);color:#fff;font-weight:650}
+.s117cat .n{margin-left:auto;font-size:10px;background:rgba(76,194,255,.25);color:#4cc2ff;padding:1px 7px;border-radius:8px}
+.s117main{flex:1;overflow-y:auto;padding:14px}
+.s117grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.s117card{display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px}
+.s117card:hover{border-color:rgba(76,194,255,.45)}
+.s117card.up{border-color:rgba(255,200,61,.45)}
+.s117h{display:flex;gap:11px;align-items:flex-start}.s117h .t{flex:1;min-width:0}
+.s117h b{font-size:13.5px;display:block;word-break:break-word}
+.s117h i{font-style:normal;font-size:11px;color:#9caac1;display:block;margin-top:2px}
+.s117h img{border-radius:22%;object-fit:cover;flex:none}
+.s117tags{display:flex;gap:5px;flex-wrap:wrap}
+.s117tag{font-size:10px;padding:1px 7px;border-radius:6px;background:rgba(124,92,255,.2);color:#b9a6ff}
+.s117tag.ok{background:rgba(87,217,119,.18);color:#57d977}
+.s117tag.up{background:rgba(255,200,61,.2);color:#ffc83d;font-weight:700}
+.s117d{font-size:11.8px;color:#9caac1;line-height:1.55;flex:1;word-break:break-word}
+.s117a{display:flex;gap:6px;flex-wrap:wrap}
+.s117empty{padding:44px 20px;text-align:center;color:#6a798f;line-height:1.7}
+.s117empty b{display:block;color:#ff5d6c;margin-bottom:8px;font-size:14px}
+.s117meta{font-size:11px;color:#6a798f;line-height:1.6;background:rgba(8,13,25,.5);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:9px 11px;font-family:Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+@media(max-width:760px){.s117side{display:none}.s117inp{width:130px}}`;
+function U(){return{
+pages:'https://'+CFG.owner+'.github.io/'+CFG.repo+'/'+CFG.dir+'/',
+raw:'https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+CFG.branch+'/'+CFG.dir+'/',
+api:'https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo+'/contents/'+CFG.dir+'?ref='+CFG.branch}}
+function bust(x){return x+(x.indexOf('?')<0?'?t=':'&t=')+Date.now()}
+function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app'}
+function strip(s){return String(s==null?'':s).replace(/~[^~]{1,40}~/g,'').replace(/\.html?$/i,'').replace(/\s{2,}/g,' ').trim()}
+function parse(fn){
+var b=String(fn).replace(/^.*\//,'').replace(/\.html?$/i,''),c=[],m,r=/~([^~]{1,40})~/g;
+while((m=r.exec(b))){var t=m[1].trim();if(t&&c.indexOf(t)<0)c.push(t)}
+var n=b.replace(/~[^~]{1,40}~/g,' ').replace(/\s{2,}/g,' ').trim();
+return{name:n||b||'Aplikacja',cats:c.length?c:['Bez kategorii'],id:slug(n||b)}}
+/* ── BLOK METADANYCH ── */
+function meta(txt){
+var m=/<!--\s*PULPITOS-META([\s\S]*?)\/PULPITOS-META\s*-->/i.exec(txt),raw=m?m[1]:null;
+if(!raw){var m2=/<!--\s*pulpitos\s*:\s*(\{[\s\S]*?\})\s*-->/i.exec(txt);raw=m2?m2[1]:null}
+if(!raw)return null;
+raw=raw.trim();
+try{return JSON.parse(raw)}catch(e){}
+try{var o={};raw.split(/\r?\n/).forEach(function(l){
+var i=l.indexOf(':');if(i>0){var k=l.slice(0,i).trim(),v=l.slice(i+1).trim();
+if(k){if(k==='win'){try{o.win=JSON.parse(v)}catch(e2){}}else o[k]=v}}});
+return Object.keys(o).length?o:null}catch(e){return null}}
+function norm(x,base){
+var fn=String(x.file||x.name||'').replace(/^.*\//,''),p=parse(fn),
+c=x.categories||(x.category?[x.category]:null)||p.cats;
+if(typeof c==='string')c=[c];
+var nm=(x.name&&String(x.name)!==fn)?strip(x.name):p.name;
+return{id:String(x.id||p.id),file:fn,name:nm||p.name,cats:c,
+desc:x.desc||x.description||'',version:String(x.version||''),sha:x.sha||'',
+size:x.size!=null?+x.size:null,icon:x.icon||null,
+iconData:x.iconData||(/^data:/.test(String(x.icon||''))?x.icon:null),
+url:x.url||x.download_url||(base+fn),win:x.win||{},hasMeta:!!(x.desc||x.icon)}}
+function tfetch(url,ms){
+try{var c=new AbortController(),t=setTimeout(function(){try{c.abort()}catch(e){}},ms||9000);
+return fetch(url,{cache:'no-store',signal:c.signal}).then(function(r){clearTimeout(t);return r},
+function(e){clearTimeout(t);throw e})}catch(e){return fetch(url,{cache:'no-store'})}}
+async function list(quick){
+var u=U(),errs=[],bases=[u.pages,u.raw];
+for(var i=0;i<bases.length;i++){try{
+var r=await tfetch(bust(bases[i]+'index.json'),quick?6000:11000);
+if(!r.ok)throw new Error('HTTP '+r.status);
+var j=await r.json(),a=Array.isArray(j)?j:(j.apps||j.items||[]);
+if(!a.length)throw new Error('pusty manifest');
+return{src:bases[i]===u.pages?'Pages':'raw',items:a.map(function(x){return norm(x,bases[i])})}
+}catch(e){errs.push(e.message)}}
+var r2=await tfetch(u.api,quick?6000:11000);
+if(!r2.ok)throw new Error('GitHub HTTP '+r2.status);
+var j2=await r2.json();
+return{src:'API',items:(Array.isArray(j2)?j2:[])
+.filter(function(f){return f.type==='file'&&/\.html?$/i.test(f.name)})
+.map(function(f){return norm(f,u.raw)})}}
+async function html(it){
+var u=U(),cand=[it.url,u.pages+it.file,u.raw+it.file];
+for(var i=0;i<cand.length;i++){try{
+var r=await tfetch(bust(cand[i]),12000);
+if(r.ok){var t=await r.text();if(t&&t.indexOf('<')>=0)return t}}catch(e){}}
+throw new Error('Nie pobrano pliku '+it.file)}
+function installed(it){var A=state.apps;for(var k in A)if(A[k]&&A[k].storeId===it.id)return A[k];return null}
+function needsUp(x,a){
+if(!a)return false;
+if(x.sha&&a.storeSha)return x.sha!==a.storeSha;
+if(x.version&&a.storeVersion)return x.version!==a.storeVersion;
+return false}
+/* ── pamięć metadanych + kolejka (max 3 równolegle) ── */
+var MC={};try{MC=JSON.parse(LS.get('p117.meta')||'{}')||{}}catch(e){MC={}}
+function mkey(it){return it.file+':'+(it.sha||it.version||'')}
+function mcSave(){try{LS.set('p117.meta',JSON.stringify(MC))}catch(e){}}
+var Q=[],ACT=0,CARDS={};
+function apply(it,rec){
+if(!rec)return;
+if(rec.name)it.name=strip(rec.name)||it.name;
+if(rec.desc)it.desc=rec.desc;
+if(rec.version)it.version=String(rec.version);
+if(rec.iconData)it.iconData=rec.iconData;
+else if(rec.icon)it.icon=rec.icon;
+if(rec.win&&rec.win.w)it.win=rec.win;
+it.hasMeta=true;
+var el=CARDS[it.id];
+if(el&&el.isConnected){el.innerHTML=cardHTML(it);el.classList.toggle('up',!!(installed(it)&&needsUp(it,installed(it))))}}
+function pump(){
+while(ACT<3&&Q.length){
+var it=Q.shift();ACT++;
+(function(x){html(x).then(function(t){
+var m=meta(t)||{},rec={name:m.name||x.name,desc:m.desc||m.description||'',
+version:String(m.version||x.version||''),icon:m.icon||null,
+iconData:m.iconData||(/^data:/.test(String(m.icon||''))?m.icon:null),win:m.win||null};
+MC[mkey(x)]=rec;mcSave();apply(x,rec);
+}).catch(function(){}).then(function(){ACT--;pump()})})(it)}}
+function want(it){
+var k=mkey(it);
+if(MC[k]){apply(it,MC[k]);return}
+if(it.hasMeta)return;
+if(Q.indexOf(it)<0)Q.push(it);
+pump()}
+/* ── instalacja / aktualizacja ── */
+async function install(it){
+var t=await html(it),m=meta(t)||{},
+nm=strip(m.name||it.name)||it.name,
+desc=m.desc||m.description||it.desc||'',
+ver=String(m.version||it.version||''),
+iconData=m.iconData||(/^data:/.test(String(m.icon||''))?m.icon:null),
+preset=(!iconData&&m.icon&&ICO[m.icon])?m.icon:null,
+wn=(m.win&&m.win.w)?m.win:null,
+ex=installed(it);
+var body=h('div');
+body.innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">'+
+(iconData?'<img src="'+esc(iconData)+'" width="44" height="44" style="border-radius:22%">':
+svgIco(preset||'apphtml',44))+
+'<div style="flex:1;min-width:0"><b style="font-size:14.5px;display:block">'+esc(nm)+'</b>'+
+'<span class="hint">'+esc(ver||'wersja nieokreślona')+' • '+esc(it.cats.join(', '))+'</span></div></div>'+
+'<div class="hint" style="margin-bottom:12px">'+esc(desc||'Aplikacja nie zawiera opisu.')+'</div>'+
+(ex?'<div class="hint" style="margin-bottom:10px">Aktualizacja zachowa identyfikator aplikacji i jej zapisane dane (appdata).</div>':
+'<label class="radio-row"><input type="checkbox" id="i117sc" checked>Utwórz skrót na pulpicie</label>')+
+'<label class="radio-row"><input type="checkbox" id="i117run">Uruchom po '+(ex?'aktualizacji':'instalacji')+'</label>';
+var opts={sc:!ex,run:false};
+var api=dlg({title:ex?'Aktualizacja aplikacji':'Instalacja aplikacji',icon:'appadd',body:body,width:490,
+buttons:[{label:'Anuluj',value:false},{label:ex?'Aktualizuj':'Zainstaluj',primary:true,keep:true,
+onClick:function(a){
+var sc=$('#i117sc',body),rn=$('#i117run',body);
+opts.sc=sc?sc.checked:false;opts.run=rn?rn.checked:false;a.close(true)}}]});
+if((await api.closedP)!==true)return null;
+var a=ex;
+if(a){
+a.html=t;a.name=nm;a.modified=Date.now();
+a.storeVersion=ver;if(it.sha)a.storeSha=it.sha;
+a.storeDesc=desc;a.storeCats=it.cats;a.storeFile=it.file;
+if(iconData){a.icon=iconData;a.iconPreset=null}
+else if(preset){a.icon=null;a.iconPreset=preset}
+if(wn)a.win=Object.assign({},a.win||{},wn);
+}else{
+var id=uid();
+a={id:id,name:nm,html:t,created:Date.now(),modified:Date.now(),
+icon:iconData||null,iconPreset:preset||'apphtml',win:wn||{w:560,h:620},noSync:false,
+storeId:it.id,storeVersion:ver,storeSha:it.sha||'',storeDesc:desc,storeCats:it.cats,storeFile:it.file};
+state.apps[id]=a}
+if(typeof stashAppCode==='function')await stashAppCode(a);
+if(typeof ensureAppNode==='function')ensureAppNode(a.id);
+save();bus.emit('apps');commit('store',a.id);
+if(!ex&&opts.sc&&typeof addAppDesktopShortcut==='function')addAppDesktopShortcut('custom:'+a.id);
+try{windows.forEach(function(w){if(w.key==='app:'+a.id){
+var fr=w.body.querySelector('iframe');if(fr)fr.srcdoc=a.html;w.setTitle(a.name)}})}catch(e){}
+try{renderDesktop();tbSync()}catch(e){}
+if(opts.run&&typeof launchApp==='function')launchApp(a.id);
+return a}
+/* ── UI sklepu ── */
+function cardHTML(x){
+var a=installed(x),up=a&&needsUp(x,a);
+var ico=x.iconData?'<img src="'+esc(x.iconData)+'" width="40" height="40" alt="">':
+svgIco(x.icon&&ICO[x.icon]?x.icon:'apphtml',40);
+return '<div class="s117h">'+ico+'<div class="t"><b>'+esc(x.name)+'</b><i>'+
+esc(x.version||'—')+(x.size!=null?' • '+fmtSize(x.size):'')+'</i></div></div>'+
+'<div class="s117tags">'+x.cats.map(function(c){return '<span class="s117tag">'+esc(c)+'</span>'}).join('')+
+(a?'<span class="s117tag '+(up?'up':'ok')+'">'+(up?'aktualizacja':'zainstalowana')+'</span>':'')+'</div>'+
+'<div class="s117d">'+esc(x.desc||'Brak opisu — dodaj blok PULPITOS-META w pliku aplikacji.')+'</div>'+
+'<div class="s117a"><button class="s117btn p" data-in="'+esc(x.id)+'">'+
+(a?(up?'Aktualizuj':'Reinstaluj'):'Zainstaluj')+'</button>'+
+(a?'<button class="s117mini" data-op="'+esc(a.id)+'">Otwórz</button>':'')+
+'<button class="s117mini" data-dl="'+esc(x.id)+'">Pobierz</button></div>'}
+function open(){
+return createWindow(Object.assign({key:'store',appId:'store',kind:'store',icon:'store',
+title:'Sklep z aplikacjami',onReuse:function(w){if(w.api)w.api.refresh()},build:build},
+winOpts('store',{width:980,height:660,minW:460,minH:360})))}
+function build(win){
+var items=[],cat='*',q='',src='',err='',upd=0;
+var root=h('div','s117',
+'<div class="s117bar"><button class="s117btn p rf">'+gl('refresh',13)+' Odśwież</button>'+
+'<input class="s117inp sq" placeholder="Szukaj aplikacji…"><span class="s117src">…</span>'+
+'<span class="s117upd" style="display:none"></span></div>'+
+'<div class="s117mid"><div class="s117side"></div><div class="s117main"></div></div>');
+win.body.append(root);
+var side=$('.s117side',root),main=$('.s117main',root),
+sq=$('.sq',root),badge=$('.s117src',root),ub=$('.s117upd',root);
+CARDS={};
+function counts(){var m={};items.forEach(function(x){x.cats.forEach(function(c){m[c]=(m[c]||0)+1})});return m}
+function vis(){return items.filter(function(x){
+if(cat!=='*'&&x.cats.indexOf(cat)<0)return false;
+if(q&&(x.name+' '+x.desc+' '+x.cats.join(' ')).toLowerCase().indexOf(q)<0)return false;
+return true})}
+function paintSide(){
+var m=counts(),ks=Object.keys(m).sort(function(a,b){return a.localeCompare(b,'pl')});
+side.innerHTML='<button class="s117cat'+(cat==='*'?' on':'')+'" data-c="*">Wszystkie<span class="n">'+items.length+'</span></button>'+
+ks.map(function(k){return '<button class="s117cat'+(cat===k?' on':'')+'" data-c="'+esc(k)+'">'+
+esc(k)+'<span class="n">'+m[k]+'</span></button>'}).join('')}
+function paint(){
+paintSide();badge.textContent=src||'…';
+upd=items.filter(function(x){var a=installed(x);return a&&needsUp(x,a)}).length;
+ub.style.display=upd?'':'none';ub.textContent=upd?(upd+' do aktualizacji'):'';
+var arr=vis();CARDS={};
+if(err){main.innerHTML='<div class="s117empty"><b>Nie udało się pobrać katalogu</b>'+esc(err)+
+'<div style="margin-top:14px"><button class="s117btn p rt">Spróbuj ponownie</button></div></div>';return}
+if(!arr.length){main.innerHTML='<div class="s117empty">'+(items.length?'Brak wyników w tej kategorii.':
+'Katalog jest pusty.<br>Wrzuć pliki .html do folderu store/ w repozytorium.')+'</div>';return}
+main.innerHTML='<div class="s117grid">'+arr.map(function(x){
+var a=installed(x),u=a&&needsUp(x,a);
+return '<div class="s117card'+(u?' up':'')+'" data-card="'+esc(x.id)+'">'+cardHTML(x)+'</div>'}).join('')+'</div>';
+$$('[data-card]',main).forEach(function(el){
+var id=el.dataset.card,x=items.filter(function(y){return y.id===id})[0];
+if(!x)return;CARDS[id]=el;want(x)})}
+async function load(){err='';src='wczytywanie…';paint();
+try{var r=await list(false);items=r.items;src=r.src+' • '+items.length}
+catch(e){items=[];err=e.message;src='błąd'}paint()}
+side.onclick=function(e){var b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;paint()};
+main.onclick=async function(e){
+var rt=e.target.closest('.rt');if(rt){load();return}
+var b=e.target.closest('[data-in],[data-op],[data-dl]');if(!b)return;
+if(b.dataset.op){launchApp(b.dataset.op);return}
+var id=b.dataset.in||b.dataset.dl,x=items.filter(function(y){return y.id===id})[0];
+if(!x)return;
+if(b.dataset.dl){
+try{var t=await html(x);download(new Blob([t],{type:'text/html'}),strip(x.name)+'.html')}
+catch(er){toast(er.message,{type:'error'})}return}
+b.disabled=true;var old=b.textContent;b.textContent='Pobieranie…';
+try{var a=await install(x);if(a)toast('Gotowe: '+a.name,{type:'success'})}
+catch(er){toast(er.message,{type:'error',timeout:8000})}
+b.disabled=false;b.textContent=old;paint()};
+sq.oninput=function(){q=this.value.trim().toLowerCase();paint()};
+$('.rf',root).onclick=load;
+win.api={refresh:load,updates:function(){return upd}};
+win.cleanup.push(bus.on('apps',function(){paint()}));
+load()}
+/* ── ciche sprawdzanie aktualizacji przy starcie ── */
+var CHK=false;
+function background(){
+if(CHK)return;CHK=true;
+try{
+if(navigator.onLine===false)return;
+var A=state.apps,has=false;
+for(var k in A)if(A[k]&&A[k].storeId){has=true;break}
+if(!has)return;
+var last=+(LS.get('p117.chk')||0);
+if(Date.now()-last<60000)return;
+LS.set('p117.chk',String(Date.now()));
+var run=function(){
+list(true).then(function(r){
+var n=0,names=[];
+r.items.forEach(function(x){var a=installed(x);if(a&&needsUp(x,a)){n++;names.push(x.name)}});
+if(n)toast('Dostępne aktualizacje aplikacji: '+n+' ('+names.slice(0,3).join(', ')+(n>3?'…':'')+').',
+{type:'info',timeout:11000,action:{label:'Otwórz sklep',fn:open}});
+}).catch(function(){})};
+if(window.requestIdleCallback)requestIdleCallback(run,{timeout:25000});
+else setTimeout(run,14000);
+}catch(e){}}
+/* ── wskaźnik trybu chmurowego na pasku zadań ── */
+function cloudBadge(){
+try{
+var b=document.getElementById('cloudBadge'),
+tray=document.querySelector('.tb-tray')||document.querySelector('.tray');
+if(!b||!tray)return;
+if(b.parentNode!==tray){
+var sync=document.getElementById('syncChip');
+tray.insertBefore(b,sync?sync.nextSibling:tray.firstChild);
+b.classList.add('p117tray');
+b.setAttribute('data-tip','Tryb chmurowy — dane tylko na Dysku Google');
+}}catch(e){}}
+/* ── start ── */
+function ready(fn){var t=0;(function w(){
+try{if(state&&state.nodes&&state.apps)return fn()}catch(e){}
+if(t++>240)return;setTimeout(w,50)})()}
+if(!ICO.store)ICO.store='<rect x="5" y="5" width="38" height="38" rx="10" fill="url(#gA)"/>'+
+'<path d="M15 19h18l-2.2 12H17.2z" fill="#06111e" opacity=".82"/>'+
+'<path d="M19.5 19v-3.5a4.5 4.5 0 0 1 9 0V19" stroke="#06111e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+(function(){var id='p117css',o=document.getElementById(id);
+if(o){o.textContent=CSS;return}
+var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)})();
+(function(){
+var d={id:'store',name:'Sklep z aplikacjami',icon:'store',desc:'Katalog aplikacji PulpitOS',
+win:{w:980,h:660,minW:460,minH:360},run:function(){open()},
+actions:[{label:'Odśwież katalog',icon:'refresh',run:function(w){if(w&&w.api)w.api.refresh()}}]};
+var A=BUILTIN,hit=false;
+for(var i=0;i<A.length;i++)if(A[i]&&A[i].id==='store'){A[i]=d;hit=true;break}
+if(!hit)A.push(d)})();
+ready(function(){
+cloudBadge();
+try{tbSync()}catch(e){}
+setTimeout(background,9000);
+});
+var raf=0;
+new MutationObserver(function(){if(raf)return;
+raf=requestAnimationFrame(function(){raf=0;cloudBadge()})})
+.observe(document.body,{childList:true,subtree:true});
+window.__p117={open:open,check:background};
+})();
+/* === /P117 === */
 })();
 </script>
 </body>

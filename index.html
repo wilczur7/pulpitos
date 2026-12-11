@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.17 — Web Desktop</title>
+<title>PulpitOS 1.19 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -725,6 +725,16 @@ border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.2px;backdrop-fi
 display:none;align-items:center;gap:6px;flex:none}
 #cloudBadge.p117tray.on{display:inline-flex}
 #cloudBadge.p117tray:hover{background:rgba(76,194,255,.22)}
+
+/* P119 */
+.win.max,.win.max.active,.win.max.on{border-color:transparent!important;box-shadow:none!important}
+.win.max .titlebar{height:32px}.win.max .win-body{inset:32px 0 0}
+.win.max .tbar{height:32px}.win.max .wbody{inset:32px 0 0}
+.win.max .wb{height:28px;width:38px}
+#cloudBadge.p119tray{position:static!important;inset:auto!important;z-index:auto!important;
+height:34px;padding:0 11px;border-radius:9px;font-size:11px;font-weight:700;display:none;align-items:center;gap:6px}
+#cloudBadge.p119tray.on{display:inline-flex}
+#p119g{margin-top:2px}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%234cc2ff'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='10' fill='url(%23a)'/%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='10' y='26' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='26' width='12' height='12' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 </head>
@@ -830,7 +840,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.17';
+const VER = '1.19';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -1534,6 +1544,7 @@ function typeLabel(n) {
     folder: 'Folder',
     text: isBat(n) ? 'Skrypt wsadowy (.bat)' : 'Dokument tekstowy',
     gdoc: 'Dokument Google', gsheet: 'Arkusz Google', gslides: 'Prezentacja Google',
+gform: 'Formularz Google', gdraw: 'Rysunek Google', gvids: 'Google Vids', gsite: 'Witryna Google', gform: 'Formularz Google', gdraw: 'Rysunek Google', gvids: 'Google Vids', gsite: 'Witryna Google',
     shortcut: 'Skrót', appshortcut: 'Skrót aplikacji', app: 'Aplikacja HTML',
     system: 'Element systemowy'
   };
@@ -1622,7 +1633,7 @@ function nodeIco(n) {
   if (n.type === 'folder') return folderIconFor(n);
   if (isBat(n)) return 'bat';
   if (isUrlShortcut(n)) return 'globe';
-  if (['text', 'gdoc', 'gsheet', 'gslides'].indexOf(n.type) >= 0) return n.type;
+  if (['text','gdoc','gsheet','gslides','gform','gdraw','gvids','gsite'].indexOf(n.type) >= 0) return n.type;
   if (n.type === 'app' || n.type === 'appshortcut') {
     const d = appDesc(n.type === 'app' ? 'custom:' + n.app : n.app);
     return (d && d.icon) || 'apphtml';
@@ -2813,9 +2824,15 @@ function bindIcon(d, n) {
       if (moved) Idle.busy = Math.max(0, Idle.busy - 1);
 
       if (!moved) {
-        if (e.pointerType === 'touch' && already) openNode(n);
-        return;
-      }
+if (e.pointerType === 'touch' && already) { openNode(n); return; }
+if (state.settings.p119 && state.settings.p119.slow === false) return;
+var _t = Date.now(), _k = 'd:' + n.id;
+window.__slowTap = window.__slowTap || {};
+var _p = window.__slowTap[_k];
+if (already && _p && _t - _p > 380 && _t - _p < 1900) {
+delete window.__slowTap[_k]; window.__slowBlock = _t + 500;
+setTimeout(function(){ renameInline(n, 'desktop'); }, 30); return; }
+window.__slowTap[_k] = _t; return; }
       if (!Drag.active) { renderDesktop(); return; }
 
       els.forEach(el => el.style.visibility = 'hidden');
@@ -2970,6 +2987,11 @@ function newMenuItems(p) {
     '-',
     { label: 'Dokument Google', icon: 'gdoc', action: () => createGoogleFlow('gdoc', p) },
     { label: 'Arkusz Google', icon: 'gsheet', action: () => createGoogleFlow('gsheet', p) },
+{ label: 'Prezentacja Google', icon: 'gslides', action: () => createGoogleFlow('gslides', p) },
+{ label: 'Formularz Google', icon: 'gform', action: () => createGoogleFlow('gform', p) },
+{ label: 'Rysunek Google', icon: 'gdraw', action: () => createGoogleFlow('gdraw', p) },
+{ label: 'Google Vids', icon: 'gvids', action: () => createGoogleFlow('gvids', p) },
+{ label: 'Witryna Google', icon: 'gsite', action: () => createGoogleFlow('gsite', p) },
     '-',
     { label: 'Aplikacja HTML…', icon: 'code', action: () => openAppDialog() }
   ];
@@ -3171,7 +3193,7 @@ async function createNode(type, parent, o) {
   const name = uniqueName(parent, nm);
   let n;
   try {
-    if (['gdoc', 'gsheet', 'gslides'].indexOf(type) >= 0) {
+    if (['gdoc','gsheet','gslides','gform','gdraw','gvids','gsite'].indexOf(type) >= 0) {
       if (!cloudOk()) throw new Error('Dokumenty Google wymagają połączenia z kontem.');
       n = await Drive.createGoogle(type, name, z ? parent : 'Z');
     } else if (z && cloudOk()) {
@@ -3208,7 +3230,9 @@ async function createGoogleFlow(type, parent) {
     openGoogleDoc(n);
     return;
   }
-  const urls = { gdoc: 'https://docs.new', gsheet: 'https://sheets.new', gslides: 'https://slides.new' };
+  const urls = { gdoc:'https://docs.new', gsheet:'https://sheets.new', gslides:'https://slides.new',
+gform:'https://forms.new', gdraw:'https://drawings.new',
+gvids:'https://docs.google.com/videos/create', gsite:'https://sites.new' };
   dlg({
     title: 'Dokumenty Google', icon: type,
     body: 'Dokumenty Google są tworzone i edytowane w narzędziach Google. Połącz konto, aby tworzyć je bezpośrednio na Dysku, lub otwórz nowy dokument w przeglądarce.',
@@ -3499,7 +3523,7 @@ switch (n.type) {
     case 'system': openExplorer(n.target === 'trash' ? 'trash' : 'pc'); break;
     case 'folder': openExplorer(n.id); break;
     case 'text': openNotepad(n.id); break;
-    case 'gdoc': case 'gsheet': case 'gslides': openGoogleDoc(n); break;
+    case 'gdoc': case 'gsheet': case 'gslides': case 'gform': case 'gdraw': case 'gvids': case 'gsite': openGoogleDoc(n); break;
     case 'app': case 'appshortcut': {
       const d = appDesc(n.type === 'app' ? 'custom:' + n.app : n.app);
       if (d) d.run(); else toast('Aplikacja została usunięta.', { type: 'warn' });
@@ -5450,18 +5474,13 @@ function buildCmd(win, initial) {
    18. Podgląd plików
    ============================================================ */
 function openGoogleDoc(n) {
-  if (n.driveId && cloudOk()) {
-    const url = n.type === 'gsheet' ? 'https://docs.google.com/spreadsheets/d/' + n.driveId + '/edit'
-      : n.type === 'gslides' ? 'https://docs.google.com/presentation/d/' + n.driveId + '/edit'
-      : 'https://docs.google.com/document/d/' + n.driveId + '/edit';
-openBrowser({ url: url });
-return;
-  }
-  dlg({
-    title: n.name, icon: nodeIco(n),
-    body: 'Ten dokument otwiera się w narzędziach Google. Połącz konto, aby go edytować.',
-    buttons: [{ label: 'Anuluj' }, { label: 'Połącz konto', primary: true, onClick: () => openSettings('drive') }]
-  });
+const T = window.__p119GT || {};
+const t = T[n.type] || T.gdoc;
+const url = t ? t.u(n.driveId) : ('https://docs.google.com/document/d/' + n.driveId + '/edit');
+const gext = !state.settings.p119 || state.settings.p119.gExt !== false;
+if (gext) { window.open(url, '_blank', 'noopener'); return; }
+if (typeof openBrowser === 'function') { openBrowser({ url: url }); return; }
+window.open(url, '_blank', 'noopener');
 }
 const prefFor = n => {
   const da = state.settings.defaultApps || {};
@@ -5860,8 +5879,9 @@ function appDataDir(appId) {
       created: Date.now(), modified: Date.now()
     };
     state.nodes[n.id] = n;
-  }
-  return n.id;
+commit('appdata', n.id);
+}
+return n.id;
 }
 function ensureSystemIcons(force) {
   const hid = state.settings.hiddenSysIcons || [];
@@ -6480,7 +6500,12 @@ async function bridgeCall(m, p, ctx) {
       const dir = appDataDir(ctx.app.id);
       const key = String(p.key || 'state').replace(/[\\/:*?"<>|]/g, '_');
       const ex = children(dir).filter(n => n.type === 'text' && n.name === key + '.json')[0];
-      if (p.value === undefined) return { value: ex ? ex.content : null };
+      if (p.value === undefined) {
+const raw = ex ? ex.content : null;
+let parsed = null;
+if (raw != null && typeof raw === 'string') { try { parsed = JSON.parse(raw); } catch (e) {} }
+return { value: raw, json: parsed, data: parsed != null ? parsed : raw, exists: !!ex, key: key };
+}
       const val = typeof p.value === 'string' ? p.value : JSON.stringify(p.value);
       if (ex) { ex.content = val; ex.modified = Date.now(); commit('write', ex.id); }
       else await createNode('text', dir, { name: key + '.json', content: val });
@@ -6762,7 +6787,11 @@ refreshAccountUI();
     const type = gm.indexOf('folder') >= 0 ? 'folder'
       : gm.indexOf('document') >= 0 ? 'gdoc'
       : gm.indexOf('spreadsheet') >= 0 ? 'gsheet'
-      : gm.indexOf('presentation') >= 0 ? 'gslides' : 'file';
+      : gm.indexOf('presentation') >= 0 ? 'gslides'
+: gm.indexOf('form') >= 0 ? 'gform'
+: gm.indexOf('drawing') >= 0 ? 'gdraw'
+: gm.indexOf('vids') >= 0 ? 'gvids'
+: gm.indexOf('site') >= 0 ? 'gsite' : 'file';
     const n = state.nodes[id] || { id: id, created: Date.now() };
     n.name = j.name;
     n.type = type;
@@ -7312,7 +7341,11 @@ if (d.browser) state.browser = Object.assign({ home: '', bookmarks: [], history:
     const mime = {
       gdoc: 'application/vnd.google-apps.document',
       gsheet: 'application/vnd.google-apps.spreadsheet',
-      gslides: 'application/vnd.google-apps.presentation'
+      gslides: 'application/vnd.google-apps.presentation',
+gform: 'application/vnd.google-apps.form',
+gdraw: 'application/vnd.google-apps.drawing',
+gvids: 'application/vnd.google-apps.vids',
+gsite: 'application/vnd.google-apps.site'
     }[kind];
     const meta = { name: name, mimeType: mime };
     const pid = parent !== 'Z' ? (N(parent) || {}).driveId : null;
@@ -9517,505 +9550,195 @@ updAcctChip();
   })();
 })();
 
-/* === P116 CORE === */
-function p116Acct(){try{return (typeof acct==='function'&&acct())||state.settings.account||{google:{}}}catch(e){return{google:{}}}}
-function p116Name(){try{return typeof userName==='function'?userName():'Użytkownik'}catch(e){return 'Użytkownik'}}
-function p116Av(s){try{return typeof avatarHTML==='function'?avatarHTML(s):''}catch(e){return ''}}
-function clearIdentity(){
-try{if(!state||!state.settings)return;
-state.settings.account={name:'',override:false,avatar:null,google:{name:'',email:'',picture:''}};
-if(state.settings.drive){state.settings.drive.lastEmail='';state.settings.drive.connected=false;state.settings.drive.autoLogin=false}
-if(typeof Drive!=='undefined'&&Drive){Drive.token=null;Drive.expiry=0;Drive.info=null;Drive.tc=null;Drive.rootId=null;Drive._silentTried=false;Drive.grantedScope=''}
-try{tbSync()}catch(e){}try{bus.emit('settings',{account:true})}catch(e){}}catch(e){}}
-function wipeDriveData(){
-if(!cloudOk()){toast('Najpierw połącz Dysk Google.',{type:'warn'});return}
-if(!Drive.req){toast('Moduł Dysku Google nie jest wczytany.',{type:'warn'});return}
-var body=h('div');
-body.innerHTML='<div class="hint" style="margin-bottom:10px">Usuwany jest <b>wyłącznie folder PulpitOS</b> na Twoim Dysku Google: kopia C:, pulpitos-config.json, folder Aplikacje, tapeta. Pozostałe pliki na Dysku nie zostaną naruszone.</div>'+
-'<label class="radio-row"><input type="checkbox" id="wdPerm">Usuń trwale (z pominięciem kosza Google)</label>'+
-'<div class="hint warn" style="margin-top:10px">Tej operacji nie można cofnąć z poziomu PulpitOS. Dane lokalne pozostają.</div>';
-dlg({title:'Usuń dane z Dysku Google',icon:'trash',body:body,width:520,persistent:true,
-buttons:[{label:'Anuluj'},{label:'Usuń dane z Drive',danger:true,keep:true,onClick:function(d){
-var perm=$('#wdPerm',body).checked;d.close();
-toast('Usuwanie folderu PulpitOS z Dysku Google…',{timeout:4000});
-Drive.ensureMirrorRoot().then(function(root){
-return perm?Drive.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'DELETE'})
-:Drive.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'})})
-.then(function(){try{Drive.mirrorRootId=null;Drive.appsFolderId=null;Drive.configFileId=null}catch(e){}
-state.cfgHash=null;state.cfgPushedAt=0;save();bus.emit('drive');
-toast(perm?'Folder PulpitOS usunięty trwale.':'Folder PulpitOS przeniesiony do kosza Google.',{type:'success',timeout:7000})})
-.catch(function(e){toast('Nie usunięto danych z Drive: '+e.message,{type:'error',timeout:9000})})}}]})}
-function profileQuickPanel(){
-try{closeStart()}catch(e){}try{closePopups()}catch(e){}
-var a=p116Acct(),g=a.google||{},anchor=$('#acctChip')||$('#startBtn');
-if(!anchor)return;
-var p=openPopover('<div class="pop-h">'+p116Av(30)+' '+esc(p116Name())+'</div>'+
-'<div class="pop-row"><span>Konto Google</span><b>'+esc(g.email||'nie połączono')+'</b></div>'+
-'<div class="pop-row"><span>Nazwa</span><b>'+(a.override?'własna':'z konta Google')+'</b></div>'+
-'<div class="pop-row"><span>Tryb chmurowy</span><b>'+(cloudOnly()?'włączony':'wyłączony')+'</b></div>'+
-'<div style="display:grid;gap:7px;margin-top:12px">'+
-'<button class="btn primary" id="pqSet">'+gl('user',13)+' Pełne ustawienia profilu</button>'+
-'<button class="btn" id="pqSync">'+gl('refresh',13)+' Synchronizuj teraz</button>'+
-'<button class="btn danger" id="pqOut">'+gl('lock',13)+' Wyloguj i zamknij system</button></div>',anchor,320);
-$('#pqSet',p).onclick=function(){closePopups();openSettings('account')};
-$('#pqSync',p).onclick=function(){closePopups();Drive.fullSync(true)};
-$('#pqOut',p).onclick=function(){closePopups();doLogout()}}
-function doLogout(){
-confirmDlg('Wylogować i zamknąć system?\n\n• dane zostaną zsynchronizowane, jeśli konto jest połączone\n• lokalny profil, adres e-mail i pamięć podręczna zostaną usunięte\n• sesja Google zostanie odwołana\n\nPliki na Dysku Google pozostaną nienaruszone.',
-{title:'Wyloguj',danger:true,okLabel:'Wyloguj i zamknij',icon:'lock'}).then(function(ok){
-if(!ok)return;
-var fin=function(){
-try{if(Drive.token&&window.google&&google.accounts.oauth2)google.accounts.oauth2.revoke(Drive.token,function(){})}catch(e){}
-clearIdentity();
-Promise.resolve(purgeLocal()).then(function(){try{saveNow()}catch(e){}shutdownScreen('off')},function(){shutdownScreen('off')})};
-if(cloudOk())Promise.resolve(cloudOnly()?cloudShutdownSync():Drive.fullSync(false)).then(fin,fin);else fin()})}
-/* --- nadpisania (bindingi w głównym scope — działają dla wywołań wewnętrznych) --- */
-(function(){
-if(typeof appDataDir==='function'){var _ad=appDataDir;
-appDataDir=function(appId){
-var had=Object.keys(state.nodes).some(function(k){var n=state.nodes[k];
-return n.type==='folder'&&n.app===appId&&n.parent===DIRS.appdata&&!n.trashed});
-var id=_ad(appId);if(id&&!had)commit('appdata',id);return id}}
-if(typeof bridgeCall==='function'){var _bc=bridgeCall;
-bridgeCall=function(m,p,ctx){
-if(m==='app.state'&&(!p||p.value===undefined)){
-try{var dir=appDataDir(ctx.app.id),
-key=String((p&&p.key)||'state').replace(/[\\/:*?"<>|]/g,'_'),
-ex=children(dir).filter(function(n){return n.type==='text'&&n.name===key+'.json'})[0],
-raw=ex?ex.content:null,ps=null;
-if(raw!=null){try{ps=JSON.parse(raw)}catch(e){}}
-return Promise.resolve({value:raw,json:ps,data:ps!=null?ps:raw,exists:!!ex,key:key})}catch(e){}}
-return _bc.apply(this,arguments)}}
-if(typeof dlg==='function'){var _dg=dlg;
-dlg=function(o){if(o&&o.buttons&&o.buttons.some(function(b){return b&&b.danger}))o.persistent=true;return _dg(o)}}
-if(typeof purgeLocal==='function'){var _pl=purgeLocal;
-purgeLocal=function(){try{clearIdentity()}catch(e){}return _pl.apply(this,arguments)}}
-if(typeof setCloudOnly==='function'){var _sc=setCloudOnly;
-setCloudOnly=function(v){var r=_sc.apply(this,arguments);if(!v)try{clearIdentity()}catch(e){}return r}}
-if(typeof factoryReset==='function'){var _fr=factoryReset;
-factoryReset=function(){try{if(Drive.token&&window.google&&google.accounts.oauth2)google.accounts.oauth2.revoke(Drive.token,function(){})}catch(e){}
-try{clearIdentity()}catch(e){}return _fr.apply(this,arguments)}}
-})();
-/* --- środkowy przycisk myszy odrzuca powiadomienie (capture, niezależnie od handlerów) --- */
-['pointerdown','mousedown','auxclick','mouseup'].forEach(function(ev){
-document.addEventListener(ev,function(e){
-if(e.button!==1)return;
-var t=e.target&&e.target.closest?e.target.closest('.toast'):null;
-if(!t)return;
-e.preventDefault();e.stopPropagation();
-t.classList.add('out');setTimeout(function(){t.remove()},240);
-},true)});
-/* --- dekoracje UI przez obserwator DOM (nie ruszam funkcji wewnętrznych) --- */
-function p116WinOf(el){var w=null;try{windows.forEach(function(v){if(v.el===el)w=v})}catch(e){}return w}
-function p116Decorate(){
-try{
-var pw=$('#stPower');
-if(pw&&!pw.dataset.p116){pw.dataset.p116='1';
-pw.onclick=function(e){e.stopPropagation();var r=pw.getBoundingClientRect();
-openMenu([{label:'Wyloguj',icon:'lock',action:function(){closeStart();doLogout()}},
-{label:'Uruchom ponownie',icon:'refresh',action:function(){closeStart();shutdownScreen('restart')}},
-{label:'Zamknij',icon:'power',action:function(){closeStart();shutdownScreen('off')}}],r.left-160,r.top-130)}}
-var who=$('#start .who');
-if(who&&!who.dataset.p116){who.dataset.p116='1';who.style.cursor='pointer';
-who.title='Szybkie akcje profilu';
-who.onclick=function(e){e.stopPropagation();profileQuickPanel()}}
-var sr=$('#sysReset');
-if(sr&&!$('#sysWipeDrive')){var b=h('button','btn danger','' + gl('trash',13)+' Usuń dane z Dysku Google…');
-b.id='sysWipeDrive';b.style.marginLeft='8px';b.onclick=wipeDriveData;
-sr.parentNode.appendChild(b)}
-$$('.exp-cmd,.ecmd').forEach(function(cmd){
-if(cmd.dataset.p116==='1')return;
-var winEl=cmd.closest('.win'),w=p116WinOf(winEl);
-if(!w||!w.api||!w.api.cwd)return;
-var cwd=w.api.cwd();
-if(['pc','trash','C','Z'].indexOf(cwd)>=0)return;
-var aud=children(cwd).filter(function(n){return n.type!=='folder'&&/^audio\//.test(n.mime||mimeOf(n.name))});
-if(!aud.length)return;
-cmd.dataset.p116='1';
-var btn=h('button','cmd-btn cb',gl('music',15));
-btn.dataset.tip='Odtwórz playlistę tego folderu ('+aud.length+')';
-btn.onclick=function(){
-if(typeof openMusic==='function')openMusic(aud[0]);
-else openNode(aud[0]);
-toast('Playlista: '+aud.length+' utworów z „'+((N(cwd)||{}).name||'folder')+'”.',{type:'success',timeout:3000})};
-cmd.appendChild(btn)});
-}catch(e){}}
-var p116Raf=0;
-new MutationObserver(function(){if(p116Raf)return;
-p116Raf=requestAnimationFrame(function(){p116Raf=0;p116Decorate()})})
-.observe(document.body,{childList:true,subtree:true});
-/* --- skróty do dokumentów prawnych w folderze Strony WWW --- */
-(function(){
-function seed(){
-try{if(!state||!state.nodes||!DIRS.web)return;
-var made=false;
-[['url-privacy','Polityka prywatności — PulpitOS','https://wilczur7.github.io/pulpitos/privacy.html','shield'],
-['url-terms','Regulamin — PulpitOS','https://wilczur7.github.io/pulpitos/terms.html','docs']]
-.forEach(function(t){
-var n=state.nodes[t[0]];
-if(n){if(n.trashed||n.parent!==DIRS.web){delete n.trashed;n.parent=DIRS.web;made=true}return}
-state.nodes[t[0]]={id:t[0],type:'shortcut',name:t[1],parent:DIRS.web,origin:'local',
-target:{url:t[2]},mime:'text/uri-list',iconPreset:ICO[t[3]]?t[3]:'globe',
-created:Date.now(),modified:Date.now()};made=true});
-if(made){commit('docs-links');toast('Dodano skróty: Polityka prywatności i Regulamin (Strony WWW).',{type:'success',timeout:4000})}
-p116Decorate()}catch(e){}}
-if(state&&state.nodes)seed();else setTimeout(seed,1200);
-})();
-window.__p116=true;
-/* === /P116 CORE === */
-/* === P1161 === */
+/* === P119 === */
 (function(){
 'use strict';
-function clean(s){return String(s==null?'':s).replace(/~[^~]{1,60}~/g,'').replace(/\s{2,}/g,' ').trim()}
-function tidy(){
-try{
-var f=document.querySelectorAll('.shop-foot');
-for(var i=0;i<f.length;i++)f[i].remove();
-var b=document.querySelectorAll('.shop-h b,.shop-card .t b');
-for(var j=0;j<b.length;j++){var t=b[j].textContent,c=clean(t);if(c&&c!==t)b[j].textContent=c}
-}catch(e){}}
-var raf=0;
-new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;tidy()})})
-.observe(document.body,{childList:true,subtree:true,characterData:true});
-function fixNames(){
-try{var S=state;if(!S||!S.apps||!S.nodes)return;var ch=false;
-for(var k in S.apps){var a=S.apps[k],n=clean(a.name);if(n&&n!==a.name){a.name=n;ch=true}}
-Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];
-if(n&&(n.type==='appshortcut'||n.type==='app')){var c=clean(n.name);if(c&&c!==n.name){n.name=c;ch=true}}});
-if(ch){save();renderDesktop();tbSync()}}catch(e){}}
-var _dl=download;
-download=function(blob,name){var n=String(name||''),c=clean(n);return _dl(blob,c||n)};
-function ready(fn){var t=0;(function w(){try{if(state&&state.nodes)return fn()}catch(e){}
-if(t++>240)return;setTimeout(w,50)})()}
-ready(function(){fixNames();tidy()});
-try{bus.on('apps',fixNames)}catch(e){}
-window.__p1161=true;
-})();
-/* === /P1161 === */
-/* === P117 === */
-(function(){
-'use strict';
-var CFG={owner:'wilczur7',repo:'pulpitos',branch:'main',dir:'store'};
-var CSS=`
-.s117{display:flex;flex-direction:column;height:100%;background:linear-gradient(165deg,#141d33,#0a1020);color:#eef5ff;font-size:13px}
-.s117bar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
-.s117inp{background:rgba(8,13,25,.6);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#eef5ff;padding:7px 11px;font:inherit;font-size:12.5px;outline:0;width:200px}
-.s117inp:focus{border-color:#4cc2ff}
-.s117btn{padding:7px 15px;border-radius:9px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#eef5ff;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
-.s117btn:hover{background:rgba(255,255,255,.18)}.s117btn:disabled{opacity:.5;cursor:default}
-.s117btn.p{background:linear-gradient(135deg,#4cc2ff,#7c5cff);border-color:transparent;color:#06111e}
-.s117mini{font-size:11.5px;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#9caac1;cursor:pointer;font-family:inherit}
-.s117mini:hover{background:rgba(255,255,255,.17);color:#eef5ff}
-.s117src{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(76,194,255,.16);border:1px solid rgba(76,194,255,.35);color:#4cc2ff}
-.s117upd{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(255,200,61,.18);border:1px solid rgba(255,200,61,.4);color:#ffc83d;font-weight:700}
-.s117mid{flex:1;display:flex;min-height:0}
-.s117side{flex:none;width:194px;border-right:1px solid rgba(255,255,255,.1);padding:10px 8px;overflow-y:auto;background:rgba(8,13,25,.22)}
-.s117cat{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:9px;font-size:12.3px;text-align:left;color:#c9d6ea;background:none;border:0;cursor:pointer;font-family:inherit}
-.s117cat:hover{background:rgba(255,255,255,.1)}.s117cat.on{background:rgba(76,194,255,.22);color:#fff;font-weight:650}
-.s117cat .n{margin-left:auto;font-size:10px;background:rgba(76,194,255,.25);color:#4cc2ff;padding:1px 7px;border-radius:8px}
-.s117main{flex:1;overflow-y:auto;padding:14px}
-.s117grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.s117card{display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px}
-.s117card:hover{border-color:rgba(76,194,255,.45)}
-.s117card.up{border-color:rgba(255,200,61,.45)}
-.s117h{display:flex;gap:11px;align-items:flex-start}.s117h .t{flex:1;min-width:0}
-.s117h b{font-size:13.5px;display:block;word-break:break-word}
-.s117h i{font-style:normal;font-size:11px;color:#9caac1;display:block;margin-top:2px}
-.s117h img{border-radius:22%;object-fit:cover;flex:none}
-.s117tags{display:flex;gap:5px;flex-wrap:wrap}
-.s117tag{font-size:10px;padding:1px 7px;border-radius:6px;background:rgba(124,92,255,.2);color:#b9a6ff}
-.s117tag.ok{background:rgba(87,217,119,.18);color:#57d977}
-.s117tag.up{background:rgba(255,200,61,.2);color:#ffc83d;font-weight:700}
-.s117d{font-size:11.8px;color:#9caac1;line-height:1.55;flex:1;word-break:break-word}
-.s117a{display:flex;gap:6px;flex-wrap:wrap}
-.s117empty{padding:44px 20px;text-align:center;color:#6a798f;line-height:1.7}
-.s117empty b{display:block;color:#ff5d6c;margin-bottom:8px;font-size:14px}
-.s117meta{font-size:11px;color:#6a798f;line-height:1.6;background:rgba(8,13,25,.5);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:9px 11px;font-family:Consolas,monospace;white-space:pre-wrap;word-break:break-word}
-@media(max-width:760px){.s117side{display:none}.s117inp{width:130px}}`;
-function U(){return{
-pages:'https://'+CFG.owner+'.github.io/'+CFG.repo+'/'+CFG.dir+'/',
-raw:'https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+CFG.branch+'/'+CFG.dir+'/',
-api:'https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo+'/contents/'+CFG.dir+'?ref='+CFG.branch}}
-function bust(x){return x+(x.indexOf('?')<0?'?t=':'&t=')+Date.now()}
-function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app'}
-function strip(s){return String(s==null?'':s).replace(/~[^~]{1,40}~/g,'').replace(/\.html?$/i,'').replace(/\s{2,}/g,' ').trim()}
-function parse(fn){
-var b=String(fn).replace(/^.*\//,'').replace(/\.html?$/i,''),c=[],m,r=/~([^~]{1,40})~/g;
-while((m=r.exec(b))){var t=m[1].trim();if(t&&c.indexOf(t)<0)c.push(t)}
-var n=b.replace(/~[^~]{1,40}~/g,' ').replace(/\s{2,}/g,' ').trim();
-return{name:n||b||'Aplikacja',cats:c.length?c:['Bez kategorii'],id:slug(n||b)}}
-/* ── BLOK METADANYCH ── */
-function meta(txt){
-var m=/<!--\s*PULPITOS-META([\s\S]*?)\/PULPITOS-META\s*-->/i.exec(txt),raw=m?m[1]:null;
-if(!raw){var m2=/<!--\s*pulpitos\s*:\s*(\{[\s\S]*?\})\s*-->/i.exec(txt);raw=m2?m2[1]:null}
-if(!raw)return null;
-raw=raw.trim();
-try{return JSON.parse(raw)}catch(e){}
-try{var o={};raw.split(/\r?\n/).forEach(function(l){
-var i=l.indexOf(':');if(i>0){var k=l.slice(0,i).trim(),v=l.slice(i+1).trim();
-if(k){if(k==='win'){try{o.win=JSON.parse(v)}catch(e2){}}else o[k]=v}}});
-return Object.keys(o).length?o:null}catch(e){return null}}
-function norm(x,base){
-var fn=String(x.file||x.name||'').replace(/^.*\//,''),p=parse(fn),
-c=x.categories||(x.category?[x.category]:null)||p.cats;
-if(typeof c==='string')c=[c];
-var nm=(x.name&&String(x.name)!==fn)?strip(x.name):p.name;
-return{id:String(x.id||p.id),file:fn,name:nm||p.name,cats:c,
-desc:x.desc||x.description||'',version:String(x.version||''),sha:x.sha||'',
-size:x.size!=null?+x.size:null,icon:x.icon||null,
-iconData:x.iconData||(/^data:/.test(String(x.icon||''))?x.icon:null),
-url:x.url||x.download_url||(base+fn),win:x.win||{},hasMeta:!!(x.desc||x.icon)}}
-function tfetch(url,ms){
-try{var c=new AbortController(),t=setTimeout(function(){try{c.abort()}catch(e){}},ms||9000);
-return fetch(url,{cache:'no-store',signal:c.signal}).then(function(r){clearTimeout(t);return r},
-function(e){clearTimeout(t);throw e})}catch(e){return fetch(url,{cache:'no-store'})}}
-async function list(quick){
-var u=U(),errs=[],bases=[u.pages,u.raw];
-for(var i=0;i<bases.length;i++){try{
-var r=await tfetch(bust(bases[i]+'index.json'),quick?6000:11000);
-if(!r.ok)throw new Error('HTTP '+r.status);
-var j=await r.json(),a=Array.isArray(j)?j:(j.apps||j.items||[]);
-if(!a.length)throw new Error('pusty manifest');
-return{src:bases[i]===u.pages?'Pages':'raw',items:a.map(function(x){return norm(x,bases[i])})}
-}catch(e){errs.push(e.message)}}
-var r2=await tfetch(u.api,quick?6000:11000);
-if(!r2.ok)throw new Error('GitHub HTTP '+r2.status);
-var j2=await r2.json();
-return{src:'API',items:(Array.isArray(j2)?j2:[])
-.filter(function(f){return f.type==='file'&&/\.html?$/i.test(f.name)})
-.map(function(f){return norm(f,u.raw)})}}
-async function html(it){
-var u=U(),cand=[it.url,u.pages+it.file,u.raw+it.file];
-for(var i=0;i<cand.length;i++){try{
-var r=await tfetch(bust(cand[i]),12000);
-if(r.ok){var t=await r.text();if(t&&t.indexOf('<')>=0)return t}}catch(e){}}
-throw new Error('Nie pobrano pliku '+it.file)}
-function installed(it){var A=state.apps;for(var k in A)if(A[k]&&A[k].storeId===it.id)return A[k];return null}
-function needsUp(x,a){
-if(!a)return false;
-if(x.sha&&a.storeSha)return x.sha!==a.storeSha;
-if(x.version&&a.storeVersion)return x.version!==a.storeVersion;
-return false}
-/* ── pamięć metadanych + kolejka (max 3 równolegle) ── */
-var MC={};try{MC=JSON.parse(LS.get('p117.meta')||'{}')||{}}catch(e){MC={}}
-function mkey(it){return it.file+':'+(it.sha||it.version||'')}
-function mcSave(){try{LS.set('p117.meta',JSON.stringify(MC))}catch(e){}}
-var Q=[],ACT=0,CARDS={};
-function apply(it,rec){
-if(!rec)return;
-if(rec.name)it.name=strip(rec.name)||it.name;
-if(rec.desc)it.desc=rec.desc;
-if(rec.version)it.version=String(rec.version);
-if(rec.iconData)it.iconData=rec.iconData;
-else if(rec.icon)it.icon=rec.icon;
-if(rec.win&&rec.win.w)it.win=rec.win;
-it.hasMeta=true;
-var el=CARDS[it.id];
-if(el&&el.isConnected){el.innerHTML=cardHTML(it);el.classList.toggle('up',!!(installed(it)&&needsUp(it,installed(it))))}}
-function pump(){
-while(ACT<3&&Q.length){
-var it=Q.shift();ACT++;
-(function(x){html(x).then(function(t){
-var m=meta(t)||{},rec={name:m.name||x.name,desc:m.desc||m.description||'',
-version:String(m.version||x.version||''),icon:m.icon||null,
-iconData:m.iconData||(/^data:/.test(String(m.icon||''))?m.icon:null),win:m.win||null};
-MC[mkey(x)]=rec;mcSave();apply(x,rec);
-}).catch(function(){}).then(function(){ACT--;pump()})})(it)}}
-function want(it){
-var k=mkey(it);
-if(MC[k]){apply(it,MC[k]);return}
-if(it.hasMeta)return;
-if(Q.indexOf(it)<0)Q.push(it);
-pump()}
-/* ── instalacja / aktualizacja ── */
-async function install(it){
-var t=await html(it),m=meta(t)||{},
-nm=strip(m.name||it.name)||it.name,
-desc=m.desc||m.description||it.desc||'',
-ver=String(m.version||it.version||''),
-iconData=m.iconData||(/^data:/.test(String(m.icon||''))?m.icon:null),
-preset=(!iconData&&m.icon&&ICO[m.icon])?m.icon:null,
-wn=(m.win&&m.win.w)?m.win:null,
-ex=installed(it);
-var body=h('div');
-body.innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">'+
-(iconData?'<img src="'+esc(iconData)+'" width="44" height="44" style="border-radius:22%">':
-svgIco(preset||'apphtml',44))+
-'<div style="flex:1;min-width:0"><b style="font-size:14.5px;display:block">'+esc(nm)+'</b>'+
-'<span class="hint">'+esc(ver||'wersja nieokreślona')+' • '+esc(it.cats.join(', '))+'</span></div></div>'+
-'<div class="hint" style="margin-bottom:12px">'+esc(desc||'Aplikacja nie zawiera opisu.')+'</div>'+
-(ex?'<div class="hint" style="margin-bottom:10px">Aktualizacja zachowa identyfikator aplikacji i jej zapisane dane (appdata).</div>':
-'<label class="radio-row"><input type="checkbox" id="i117sc" checked>Utwórz skrót na pulpicie</label>')+
-'<label class="radio-row"><input type="checkbox" id="i117run">Uruchom po '+(ex?'aktualizacji':'instalacji')+'</label>';
-var opts={sc:!ex,run:false};
-var api=dlg({title:ex?'Aktualizacja aplikacji':'Instalacja aplikacji',icon:'appadd',body:body,width:490,
-buttons:[{label:'Anuluj',value:false},{label:ex?'Aktualizuj':'Zainstaluj',primary:true,keep:true,
-onClick:function(a){
-var sc=$('#i117sc',body),rn=$('#i117run',body);
-opts.sc=sc?sc.checked:false;opts.run=rn?rn.checked:false;a.close(true)}}]});
-if((await api.closedP)!==true)return null;
-var a=ex;
-if(a){
-a.html=t;a.name=nm;a.modified=Date.now();
-a.storeVersion=ver;if(it.sha)a.storeSha=it.sha;
-a.storeDesc=desc;a.storeCats=it.cats;a.storeFile=it.file;
-if(iconData){a.icon=iconData;a.iconPreset=null}
-else if(preset){a.icon=null;a.iconPreset=preset}
-if(wn)a.win=Object.assign({},a.win||{},wn);
-}else{
-var id=uid();
-a={id:id,name:nm,html:t,created:Date.now(),modified:Date.now(),
-icon:iconData||null,iconPreset:preset||'apphtml',win:wn||{w:560,h:620},noSync:false,
-storeId:it.id,storeVersion:ver,storeSha:it.sha||'',storeDesc:desc,storeCats:it.cats,storeFile:it.file};
-state.apps[id]=a}
-if(typeof stashAppCode==='function')await stashAppCode(a);
-if(typeof ensureAppNode==='function')ensureAppNode(a.id);
-save();bus.emit('apps');commit('store',a.id);
-if(!ex&&opts.sc&&typeof addAppDesktopShortcut==='function')addAppDesktopShortcut('custom:'+a.id);
-try{windows.forEach(function(w){if(w.key==='app:'+a.id){
-var fr=w.body.querySelector('iframe');if(fr)fr.srcdoc=a.html;w.setTitle(a.name)}})}catch(e){}
-try{renderDesktop();tbSync()}catch(e){}
-if(opts.run&&typeof launchApp==='function')launchApp(a.id);
-return a}
-/* ── UI sklepu ── */
-function cardHTML(x){
-var a=installed(x),up=a&&needsUp(x,a);
-var ico=x.iconData?'<img src="'+esc(x.iconData)+'" width="40" height="40" alt="">':
-svgIco(x.icon&&ICO[x.icon]?x.icon:'apphtml',40);
-return '<div class="s117h">'+ico+'<div class="t"><b>'+esc(x.name)+'</b><i>'+
-esc(x.version||'—')+(x.size!=null?' • '+fmtSize(x.size):'')+'</i></div></div>'+
-'<div class="s117tags">'+x.cats.map(function(c){return '<span class="s117tag">'+esc(c)+'</span>'}).join('')+
-(a?'<span class="s117tag '+(up?'up':'ok')+'">'+(up?'aktualizacja':'zainstalowana')+'</span>':'')+'</div>'+
-'<div class="s117d">'+esc(x.desc||'Brak opisu — dodaj blok PULPITOS-META w pliku aplikacji.')+'</div>'+
-'<div class="s117a"><button class="s117btn p" data-in="'+esc(x.id)+'">'+
-(a?(up?'Aktualizuj':'Reinstaluj'):'Zainstaluj')+'</button>'+
-(a?'<button class="s117mini" data-op="'+esc(a.id)+'">Otwórz</button>':'')+
-'<button class="s117mini" data-dl="'+esc(x.id)+'">Pobierz</button></div>'}
-function open(){
-return createWindow(Object.assign({key:'store',appId:'store',kind:'store',icon:'store',
-title:'Sklep z aplikacjami',onReuse:function(w){if(w.api)w.api.refresh()},build:build},
-winOpts('store',{width:980,height:660,minW:460,minH:360})))}
-function build(win){
-var items=[],cat='*',q='',src='',err='',upd=0;
-var root=h('div','s117',
-'<div class="s117bar"><button class="s117btn p rf">'+gl('refresh',13)+' Odśwież</button>'+
-'<input class="s117inp sq" placeholder="Szukaj aplikacji…"><span class="s117src">…</span>'+
-'<span class="s117upd" style="display:none"></span></div>'+
-'<div class="s117mid"><div class="s117side"></div><div class="s117main"></div></div>');
-win.body.append(root);
-var side=$('.s117side',root),main=$('.s117main',root),
-sq=$('.sq',root),badge=$('.s117src',root),ub=$('.s117upd',root);
-CARDS={};
-function counts(){var m={};items.forEach(function(x){x.cats.forEach(function(c){m[c]=(m[c]||0)+1})});return m}
-function vis(){return items.filter(function(x){
-if(cat!=='*'&&x.cats.indexOf(cat)<0)return false;
-if(q&&(x.name+' '+x.desc+' '+x.cats.join(' ')).toLowerCase().indexOf(q)<0)return false;
-return true})}
-function paintSide(){
-var m=counts(),ks=Object.keys(m).sort(function(a,b){return a.localeCompare(b,'pl')});
-side.innerHTML='<button class="s117cat'+(cat==='*'?' on':'')+'" data-c="*">Wszystkie<span class="n">'+items.length+'</span></button>'+
-ks.map(function(k){return '<button class="s117cat'+(cat===k?' on':'')+'" data-c="'+esc(k)+'">'+
-esc(k)+'<span class="n">'+m[k]+'</span></button>'}).join('')}
-function paint(){
-paintSide();badge.textContent=src||'…';
-upd=items.filter(function(x){var a=installed(x);return a&&needsUp(x,a)}).length;
-ub.style.display=upd?'':'none';ub.textContent=upd?(upd+' do aktualizacji'):'';
-var arr=vis();CARDS={};
-if(err){main.innerHTML='<div class="s117empty"><b>Nie udało się pobrać katalogu</b>'+esc(err)+
-'<div style="margin-top:14px"><button class="s117btn p rt">Spróbuj ponownie</button></div></div>';return}
-if(!arr.length){main.innerHTML='<div class="s117empty">'+(items.length?'Brak wyników w tej kategorii.':
-'Katalog jest pusty.<br>Wrzuć pliki .html do folderu store/ w repozytorium.')+'</div>';return}
-main.innerHTML='<div class="s117grid">'+arr.map(function(x){
-var a=installed(x),u=a&&needsUp(x,a);
-return '<div class="s117card'+(u?' up':'')+'" data-card="'+esc(x.id)+'">'+cardHTML(x)+'</div>'}).join('')+'</div>';
-$$('[data-card]',main).forEach(function(el){
-var id=el.dataset.card,x=items.filter(function(y){return y.id===id})[0];
-if(!x)return;CARDS[id]=el;want(x)})}
-async function load(){err='';src='wczytywanie…';paint();
-try{var r=await list(false);items=r.items;src=r.src+' • '+items.length}
-catch(e){items=[];err=e.message;src='błąd'}paint()}
-side.onclick=function(e){var b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;paint()};
-main.onclick=async function(e){
-var rt=e.target.closest('.rt');if(rt){load();return}
-var b=e.target.closest('[data-in],[data-op],[data-dl]');if(!b)return;
-if(b.dataset.op){launchApp(b.dataset.op);return}
-var id=b.dataset.in||b.dataset.dl,x=items.filter(function(y){return y.id===id})[0];
-if(!x)return;
-if(b.dataset.dl){
-try{var t=await html(x);download(new Blob([t],{type:'text/html'}),strip(x.name)+'.html')}
-catch(er){toast(er.message,{type:'error'})}return}
-b.disabled=true;var old=b.textContent;b.textContent='Pobieranie…';
-try{var a=await install(x);if(a)toast('Gotowe: '+a.name,{type:'success'})}
-catch(er){toast(er.message,{type:'error',timeout:8000})}
-b.disabled=false;b.textContent=old;paint()};
-sq.oninput=function(){q=this.value.trim().toLowerCase();paint()};
-$('.rf',root).onclick=load;
-win.api={refresh:load,updates:function(){return upd}};
-win.cleanup.push(bus.on('apps',function(){paint()}));
-load()}
-/* ── ciche sprawdzanie aktualizacji przy starcie ── */
-var CHK=false;
-function background(){
-if(CHK)return;CHK=true;
-try{
-if(navigator.onLine===false)return;
-var A=state.apps,has=false;
-for(var k in A)if(A[k]&&A[k].storeId){has=true;break}
-if(!has)return;
-var last=+(LS.get('p117.chk')||0);
-if(Date.now()-last<60000)return;
-LS.set('p117.chk',String(Date.now()));
-var run=function(){
-list(true).then(function(r){
-var n=0,names=[];
-r.items.forEach(function(x){var a=installed(x);if(a&&needsUp(x,a)){n++;names.push(x.name)}});
-if(n)toast('Dostępne aktualizacje aplikacji: '+n+' ('+names.slice(0,3).join(', ')+(n>3?'…':'')+').',
-{type:'info',timeout:11000,action:{label:'Otwórz sklep',fn:open}});
-}).catch(function(){})};
-if(window.requestIdleCallback)requestIdleCallback(run,{timeout:25000});
-else setTimeout(run,14000);
-}catch(e){}}
-/* ── wskaźnik trybu chmurowego na pasku zadań ── */
-function cloudBadge(){
-try{
-var b=document.getElementById('cloudBadge'),
-tray=document.querySelector('.tb-tray')||document.querySelector('.tray');
-if(!b||!tray)return;
-if(b.parentNode!==tray){
-var sync=document.getElementById('syncChip');
-tray.insertBefore(b,sync?sync.nextSibling:tray.firstChild);
-b.classList.add('p117tray');
-b.setAttribute('data-tip','Tryb chmurowy — dane tylko na Dysku Google');
-}}catch(e){}}
-/* ── start ── */
-function ready(fn){var t=0;(function w(){
-try{if(state&&state.nodes&&state.apps)return fn()}catch(e){}
-if(t++>240)return;setTimeout(w,50)})()}
-if(!ICO.store)ICO.store='<rect x="5" y="5" width="38" height="38" rx="10" fill="url(#gA)"/>'+
-'<path d="M15 19h18l-2.2 12H17.2z" fill="#06111e" opacity=".82"/>'+
-'<path d="M19.5 19v-3.5a4.5 4.5 0 0 1 9 0V19" stroke="#06111e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-(function(){var id='p117css',o=document.getElementById(id);
-if(o){o.textContent=CSS;return}
-var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)})();
-(function(){
-var d={id:'store',name:'Sklep z aplikacjami',icon:'store',desc:'Katalog aplikacji PulpitOS',
-win:{w:980,h:660,minW:460,minH:360},run:function(){open()},
-actions:[{label:'Odśwież katalog',icon:'refresh',run:function(w){if(w&&w.api)w.api.refresh()}}]};
-var A=BUILTIN,hit=false;
-for(var i=0;i<A.length;i++)if(A[i]&&A[i].id==='store'){A[i]=d;hit=true;break}
-if(!hit)A.push(d)})();
-ready(function(){
-cloudBadge();
-try{tbSync()}catch(e){}
-setTimeout(background,9000);
+var LOG=[];
+function log(m){LOG.push(new Date().toLocaleTimeString('pl-PL')+'  '+m);if(LOG.length>200)LOG.shift();}
+function S(){return state;}
+function cfg(){var s=S();if(!s||!s.settings)return{};
+ s.settings.p119=Object.assign({extFs:true,autoExt:true,gExt:true,slow:true,quarters:true,guard:true},s.settings.p119||{});
+ return s.settings.p119;}
+window.__p119log=LOG;
+
+/* ---- 1. wykrywanie odmowy ramki ---- */
+var BLOCK=['google.','accounts.google','mail.google','drive.google','docs.google','calendar.google',
+ 'meet.google','photos.google','maps.google','youtube.','youtu.be','gmail.com','facebook.','messenger.',
+ 'instagram.','whatsapp.','twitter.','x.com','linkedin.','tiktok.','reddit.','pinterest.','snapchat.',
+ 'amazon.','allegro.','ebay.','aliexpress.','paypal.','stripe.','revolut.','wise.','netflix.','hbo',
+ 'max.com','disneyplus.','primevideo.','spotify.','apple.com','icloud.','microsoft.','live.com',
+ 'outlook.','office.com','login.microsoftonline','github.com','gitlab.','bitbucket.','stackoverflow.',
+ 'chatgpt.','openai.','claude.ai','anthropic.','gemini.google','copilot.microsoft','notion.so','figma.',
+ 'canva.','dropbox.','onedrive.','booking.','airbnb.','uber.','bolt.eu','bank','pekao','mbank','ing.pl',
+ 'santander','pko','millennium','alior','credit-agricole','bnpparibas'];
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return''}}
+function blocked(u){var h=hostOf(u);if(!h)return false;
+ return BLOCK.some(function(d){return h===d.replace(/\.$/,'')||h.indexOf(d)===0||h.indexOf('.'+d)>=0});}
+window.__p119blocked=blocked;
+function ext(u){try{if(cfg().extFs!==false&&document.fullscreenElement&&document.exitFullscreen)
+ document.exitFullscreen().catch(function(){});}catch(e){}
+ window.open(u,'_blank','noopener');}
+function watchFrame(fr){
+ if(!fr||fr.__p119)return;var url=fr.getAttribute('src')||'';
+ if(!url||url.indexOf('blob:')===0||url.indexOf('data:')===0)return;
+ fr.__p119=1;log('frame: '+hostOf(url));
+ if(blocked(url)&&cfg().autoExt!==false){
+  log('lista → na zewnątrz: '+hostOf(url));fr.removeAttribute('src');ext(url);
+  toast('Ta witryna nie pozwala na osadzanie — otwarto w nowej karcie.',{type:'info',timeout:5000});return;}
+ var done=false;
+ fr.addEventListener('load',function(){
+  done=true;var href=null;
+  try{href=fr.contentWindow.location.href;}catch(e){href='cross-origin';}
+  if(href==='about:blank'||href===''){
+   log('odmowa (about:blank): '+hostOf(url));
+   if(cfg().autoExt!==false){fr.removeAttribute('src');ext(url);
+    toast('Host odrzucił połączenie w ramce — otwarto w nowej karcie.',{type:'warn',timeout:6000});}
+  } else log('ramka OK: '+hostOf(url));
+ });
+ setTimeout(function(){if(done)return;log('timeout ramki: '+hostOf(url));
+  if(cfg().autoExt!==false){fr.removeAttribute('src');ext(url);
+   toast('Strona nie odpowiedziała w ramce — otwarto w nowej karcie.',{type:'warn',timeout:6000});}},6000);
+}
+
+/* ---- 2. narzedzia Google ---- */
+var GT={
+ gdoc:{n:'Dokumenty Google',s:'Dokument Google',m:'application/vnd.google-apps.document',i:'gdoc',
+  u:function(id){return id?'https://docs.google.com/document/d/'+id+'/edit':'https://docs.new'},api:true},
+ gsheet:{n:'Arkusze Google',s:'Arkusz Google',m:'application/vnd.google-apps.spreadsheet',i:'gsheet',
+  u:function(id){return id?'https://docs.google.com/spreadsheets/d/'+id+'/edit':'https://sheets.new'},api:true},
+ gslides:{n:'Prezentacje Google',s:'Prezentacja Google',m:'application/vnd.google-apps.presentation',i:'gslides',
+  u:function(id){return id?'https://docs.google.com/presentation/d/'+id+'/edit':'https://slides.new'},api:true},
+ gform:{n:'Formularze Google',s:'Formularz Google',m:'application/vnd.google-apps.form',i:'gform',
+  u:function(id){return id?'https://docs.google.com/forms/d/'+id+'/edit':'https://forms.new'},api:true},
+ gdraw:{n:'Rysunki Google',s:'Rysunek Google',m:'application/vnd.google-apps.drawing',i:'gdraw',
+  u:function(id){return id?'https://docs.google.com/drawings/d/'+id+'/edit':'https://drawings.new'},api:true},
+ gvids:{n:'Google Vids',s:'Google Vids',m:'application/vnd.google-apps.vids',i:'gvids',
+  u:function(id){return id?'https://docs.google.com/videos/d/'+id+'/edit':'https://docs.google.com/videos/create'},api:false},
+ gsite:{n:'Witryny Google',s:'Witryna Google',m:'application/vnd.google-apps.site',i:'gsite',
+  u:function(id){return id?'https://sites.google.com/d/'+id+'/edit':'https://sites.new'},api:false}
+};
+window.__p119GT=GT;
+function icon(id,c1,c2,g){if(ICO[id])return;
+ ICO[id]='<path d="M10 4h20l8 8v30a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="'+c1+'"/>'+
+ '<path d="M30 4l8 8h-8z" fill="'+c2+'"/>'+g;}
+icon('gform','#8b5cf6','#6d28d9','<rect x="12" y="17" width="24" height="20" rx="2.5" fill="#fff"/><circle cx="17" cy="22.5" r="1.9" fill="#8b5cf6"/><circle cx="17" cy="27.5" r="1.9" fill="#8b5cf6"/><circle cx="17" cy="32.5" r="1.9" fill="#8b5cf6"/><path d="M21.5 22.5h10M21.5 27.5h10M21.5 32.5h7" stroke="#8b5cf6" stroke-width="1.9" stroke-linecap="round"/>');
+icon('gdraw','#fb923c','#c2410c','<path d="M13 33l6.5-12 5 7 4-5.5L35 33z" fill="#fff"/><circle cx="18.5" cy="19.5" r="2.8" fill="#fff"/>');
+icon('gvids','#ec4899','#9d174d','<rect x="11" y="17" width="26" height="19" rx="3" fill="#fff"/><path d="M21 21.5l9 5-9 5z" fill="#ec4899"/>');
+icon('gsite','#14b8a6','#0f766e','<rect x="11" y="17" width="26" height="20" rx="2.5" fill="#fff"/><path d="M11 22.5h26" stroke="#0f766e" stroke-width="1.9"/><circle cx="14.5" cy="20" r="1.1" fill="#0f766e"/><circle cx="18" cy="20" r="1.1" fill="#0f766e"/><path d="M15 27h12M15 31.5h8" stroke="#0f766e" stroke-width="1.9" stroke-linecap="round"/>');
+window.__p119new=function(kind,parent){
+ var t=GT[kind];if(!t)return;
+ var par=parent||DIRS.documents,z=rootOf(par)==='Z';
+ if(cloudOk()&&t.api){
+  createNode(kind,z?par:'Z').then(function(n){if(!n)return;
+   if(!z)makeShortcut({nodeId:n.id,driveId:n.driveId},n.name);
+   ext(t.u(n.driveId));toast(t.s+' utworzony na Dysku Google.',{type:'success'});});
+  return;}
+ ext(t.u(null));
+ toast(t.n+' otwarte w nowej karcie. Zapisz na Dysku, a plik pojawi się w PulpitOS po synchronizacji.',
+  {type:'info',timeout:7000});
+};
+Object.keys(GT).forEach(function(k){
+ var t=GT[k];
+ if(BUILTIN.some(function(a){return a.id===k}))return;
+ BUILTIN.push({id:k,name:t.n,icon:t.i,desc:t.s+' — otwiera się w nowej karcie przeglądarki',
+  google:true,run:function(){window.__p119new(k,DIRS.documents)}});
 });
+if(typeof openGoogleDoc==='function'){
+ openGoogleDoc=function(n){
+  var t=GT[n.type]||GT.gdoc,u=t.u(n.driveId);
+  if(cfg().gExt!==false){ext(u);return;}
+  if(typeof openBrowser==='function')openBrowser({url:u});else ext(u);
+ };
+}
+
+/* ---- 3. sekcja Google w menu Start ---- */
+function startGoogle(){
+ try{
+  var sc=$('#stScroll');if(!sc||$('#p119g'))return;
+  var apps=Object.keys(GT).map(function(k){return appDesc(k)}).filter(Boolean);
+  if(!apps.length)return;
+  var box=h('div',null,'<div class="start-h" id="p119g"><span>Aplikacje Google</span>'+
+   '<span class="hint" style="font-weight:400">otwierają się w nowej karcie</span></div>'+
+   '<div class="start-grid">'+apps.map(function(a,i){
+    return '<button class="st-tile" data-g="'+i+'">'+descIcon(a,34)+'<span>'+esc(a.name)+'</span></button>'}).join('')+'</div>');
+  sc.insertBefore(box,sc.firstChild);
+  $$('[data-g]',box).forEach(function(b){b.onclick=function(){closeStart();apps[+b.dataset.g].run()}});
+ }catch(e){log('startGoogle: '+e.message);}
+}
+
+/* ---- 4. nazwy skrótów nadążają za celem ---- */
+function syncNames(){
+ try{var s=S(),ch=false;
+  Object.keys(s.nodes).forEach(function(k){var n=s.nodes[k];
+   if(n.type!=='shortcut'||!n.target||!n.target.nodeId||n.nameLocked)return;
+   var t=s.nodes[n.target.nodeId];
+   if(t&&!t.trashed&&t.name&&n.name!==t.name){n.name=t.name;ch=true;}});
+  if(ch){save();renderDesktop();}
+ }catch(e){}
+}
+
+/* ---- 5. ustawienia: wiersz zakresu + przelaczniki ---- */
+function decorate(){
+ try{
+  var sel=$('#dScope'),btn=$('#dScopeApply');
+  if(sel&&btn){
+   var f=sel.closest('.field');
+   if(f&&!f.__p119){f.__p119=1;
+    f.style.display='grid';f.style.gridTemplateColumns='1fr auto';
+    f.style.gap='10px';f.style.alignItems='end';
+    var lab=f.querySelector('label');
+    if(lab){lab.style.gridColumn='1 / -1';}
+    sel.style.width='100%';
+    btn.style.margin='0';btn.style.whiteSpace='nowrap';btn.style.height='36px';
+    if(btn.parentElement!==f)f.appendChild(btn);
+    var hint=f.querySelector('.hint');if(hint)hint.style.gridColumn='1 / -1';
+   }
+  }
+  var pane=document.querySelector('.set-pane');
+  if(pane&&!pane.__p119){
+   var h2=pane.querySelector('h2');
+   if(h2&&/Personalizacja/.test(h2.textContent)){
+    pane.__p119=1;var u=cfg();
+    var card=h('div','set-card','<h3>'+gl('monitor',15)+'Okna, przeglądanie i nazwy</h3>'+
+     '<label class="radio-row"><input type="checkbox" id="q1" '+(u.extFs!==false?'checked':'')+'>Wyjdź z pełnego ekranu przy otwieraniu strony na zewnątrz</label>'+
+     '<label class="radio-row"><input type="checkbox" id="q2" '+(u.autoExt!==false?'checked':'')+'>Otwieraj w nowej karcie strony, które odmawiają osadzania</label>'+
+     '<label class="radio-row"><input type="checkbox" id="q3" '+(u.gExt!==false?'checked':'')+'>Narzędzia Google zawsze w nowej karcie</label>'+
+     '<label class="radio-row"><input type="checkbox" id="q4" '+(u.slow!==false?'checked':'')+'>Wolny dwuklik na nazwie zmienia nazwę</label>'+
+     '<label class="radio-row"><input type="checkbox" id="q5" '+(u.quarters!==false?'checked':'')+'>Przyciąganie do ćwiartek ekranu</label>'+
+     '<div class="sr" style="margin-top:10px"><button class="btn" id="q6">'+gl('info',13)+' Dziennik P119</button></div>');
+    pane.appendChild(card);
+    [['q1','extFs'],['q2','autoExt'],['q3','gExt'],['q4','slow'],['q5','quarters']].forEach(function(p){
+     var el=$('#'+p[0],pane);if(el)el.onchange=function(){cfg()[p[1]]=this.checked;save();};});
+    $('#q6',pane).onclick=diag;
+   }
+  }
+  $$('.viewer-stage iframe,.brst iframe,iframe').forEach(watchFrame);
+  startGoogle();
+ }catch(e){log('decorate: '+e.message);}
+}
+function diag(){
+ dlg({title:'Dziennik P119',icon:'info',width:640,
+  body:'Moduł P119 aktywny.\n\n'+(LOG.slice(-60).join('\n')||'(pusto)'),
+  buttons:[{label:'Zamknij',primary:true}]});
+}
+window.__p119diag=diag;
+
+/* ---- 6. start ---- */
+function ready(fn){var t=0;(function w(){
+ try{if(S()&&S().nodes&&S().settings)return fn()}catch(e){}
+ if(t++>240)return;setTimeout(w,50)})();}
 var raf=0;
 new MutationObserver(function(){if(raf)return;
-raf=requestAnimationFrame(function(){raf=0;cloudBadge()})})
+ raf=requestAnimationFrame(function(){raf=0;decorate()})})
 .observe(document.body,{childList:true,subtree:true});
-window.__p117={open:open,check:background};
+ready(function(){
+ cfg();decorate();syncNames();
+ try{bus.on('fs',syncNames);bus.on('drive',syncNames);}catch(e){}
+ log('P119 gotowy; aplikacji Google: '+Object.keys(GT).length);
+});
+window.__p119={gt:GT,blocked:blocked,diag:diag,log:LOG,newGoogle:window.__p119new};
 })();
-/* === /P117 === */
+/* === /P119 === */
 })();
 </script>
 </body>

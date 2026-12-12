@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.20 — Web Desktop</title>
+<title>PulpitOS 1.20.5 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -840,7 +840,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.20';
+const VER = '1.20.5';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -9700,8 +9700,8 @@ function syncNames(){
 }
 
 /* ---- 5. ustawienia: wiersz zakresu + przelaczniki ---- */
-function decorate(){
- try{
+function decorate(){return;
+try{
   var sel=$('#dScope'),btn=$('#dScopeApply');
   if(sel&&btn){
    var f=sel.closest('.field');
@@ -9886,7 +9886,7 @@ b.onclick=function(){closeStart();x.run()};
 b.oncontextmenu=function(e){e.preventDefault();e.stopPropagation();
 openMenu([{label:'Odepnij z menu Start',icon:'pin',action:function(){G.toggleSP(x.p.kind,x.p.id)}}],e.clientX,e.clientY)}});
 }catch(e){}}
-function fit(){
+function fit(){return;
 try{
 var sc=document.querySelector('#stScroll');if(!sc||sc.clientHeight<80)return;
 var grid=sc.querySelector('.start-grid');if(!grid)return;
@@ -10060,6 +10060,337 @@ if(t++>300)return;setTimeout(w,60)})()}
 ready(function(){try{tbSync()}catch(e){}});
 })();
 /* === /P120F === */
+/* === P1205 === */
+(function(){
+'use strict';
+function S(){try{return state}catch(e){return null}}
+function sec(k,f){try{f();}catch(e){console.warn('P1205 '+k,e);}}
+
+/* ── ikony narzędzi Google ── */
+sec('icons',function(){
+var PP='M10 4h20l8 8v30a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z',FP='M30 4l8 8h-8z';
+function page(c1,c2,g){return '<path d="'+PP+'" fill="'+c1+'"/><path d="'+FP+'" fill="'+c2+'"/>'+g;}
+if(!ICO.gslides)ICO.gslides=page('url(#gY)','#cf8c0a','<rect x="12" y="19" width="24" height="16" rx="2" fill="#fff"/><rect x="15" y="23" width="12" height="3" rx="1.5" fill="#f0a818"/>');
+ICO.gform=ICO.gform||page('#8b5cf6','#6d28d9','<rect x="12" y="17" width="24" height="20" rx="2.5" fill="#fff"/><circle cx="17" cy="22.5" r="1.9" fill="#8b5cf6"/><circle cx="17" cy="27.5" r="1.9" fill="#8b5cf6"/><circle cx="17" cy="32.5" r="1.9" fill="#8b5cf6"/><path d="M21.5 22.5h10M21.5 27.5h10M21.5 32.5h7" stroke="#8b5cf6" stroke-width="1.9" stroke-linecap="round"/>');
+ICO.gdraw=ICO.gdraw||page('#fb923c','#c2410c','<path d="M13 33l6.5-12 5 7 4-5.5L35 33z" fill="#fff"/><circle cx="18.5" cy="19.5" r="2.8" fill="#fff"/>');
+ICO.gvids=ICO.gvids||page('#ec4899','#9d174d','<rect x="11" y="17" width="26" height="19" rx="3" fill="#fff"/><path d="M21 21.5l9 5-9 5z" fill="#ec4899"/>');
+ICO.gsite=ICO.gsite||page('#14b8a6','#0f766e','<rect x="11" y="17" width="26" height="20" rx="2.5" fill="#fff"/><path d="M11 22.5h26" stroke="#0f766e" stroke-width="1.9"/><circle cx="14.5" cy="20" r="1.1" fill="#0f766e"/><circle cx="18" cy="20" r="1.1" fill="#0f766e"/><path d="M15 27h12M15 31.5h8" stroke="#0f766e" stroke-width="1.9" stroke-linecap="round"/>');
+});
+
+/* ── katalog narzędzi Google ── */
+var GT={
+gdoc:{n:'Dokument Google',d:'Google Docs',i:'gdoc',api:true,
+ u:function(id){return id?'https://docs.google.com/document/d/'+id+'/edit':'https://docs.new'}},
+gsheet:{n:'Arkusz Google',d:'Google Sheets',i:'gsheet',api:true,
+ u:function(id){return id?'https://docs.google.com/spreadsheets/d/'+id+'/edit':'https://sheets.new'}},
+gslides:{n:'Prezentacja Google',d:'Google Slides',i:'gslides',api:true,
+ u:function(id){return id?'https://docs.google.com/presentation/d/'+id+'/edit':'https://slides.new'}},
+gform:{n:'Formularz Google',d:'Google Forms',i:'gform',api:true,
+ u:function(id){return id?'https://docs.google.com/forms/d/'+id+'/edit':'https://forms.new'}},
+gdraw:{n:'Rysunek Google',d:'Google Drawings',i:'gdraw',api:true,
+ u:function(id){return id?'https://docs.google.com/drawings/d/'+id+'/edit':'https://drawings.new'}},
+gvids:{n:'Google Vids',d:'Google Vids',i:'gvids',api:false,
+ u:function(id){return id?'https://docs.google.com/videos/d/'+id+'/edit':'https://docs.google.com/videos/create'}},
+gsite:{n:'Witryna Google',d:'Google Sites',i:'gsite',api:false,
+ u:function(id){return id?'https://sites.google.com/d/'+id+'/edit':'https://sites.new'}}
+};
+var GIDS=Object.keys(GT);
+window.__p1205GT=GT;
+
+sec('builtin',function(){
+GIDS.forEach(function(k){
+var t=GT[k];
+if(BUILTIN.some(function(b){return b.id===k}))
+{var b=BUILTIN.filter(function(x){return x.id===k})[0];b.icon=t.i;b.name=t.n;b.desc=t.d;return;}
+BUILTIN.push({id:k,name:t.n,icon:t.i,desc:t.d,google:true,run:function(){gRun(k)}});
+});
+});
+
+function gRun(kind,parent){
+var t=GT[kind];if(!t)return;
+var par=parent||DESK;
+if(t.api&&cloudOk()){
+var z=rootOf(par)==='Z';
+Promise.resolve(Drive.createGoogle(kind,t.n,z?par:'Z')).then(function(j){
+if(!j)return;
+var n=j.id&&String(j.id).indexOf('gd-')===0?j:(state.nodes['gd-'+j.id]||j);
+if(!state.nodes[n.id])state.nodes[n.id]=n;
+commit('create',n.id);
+if(!z)makeShortcut({nodeId:n.id,driveId:n.driveId},n.name);
+openGoogleDoc(n);
+}).catch(function(e){toast(e.message,{type:'error'});window.open(t.u(null),'_blank','noopener');});
+return;
+}
+window.open(t.u(null),'_blank','noopener');
+toast(t.n+' otwarte w nowej karcie. Zapisz na Dysku, a plik pojawi się w PulpitOS po synchronizacji.',
+{type:'info',timeout:6500});
+}
+window.__p1205run=gRun;
+
+/* ── tworzenie / rozpoznawanie / etykiety / otwieranie ── */
+sec('drive',function(){
+var MIME={gdoc:'application/vnd.google-apps.document',gsheet:'application/vnd.google-apps.spreadsheet',
+gslides:'application/vnd.google-apps.presentation',gform:'application/vnd.google-apps.form',
+gdraw:'application/vnd.google-apps.drawing'};
+var _cg=Drive.createGoogle;
+Drive.createGoogle=function(kind,name,parent){
+if(!MIME[kind])return _cg.apply(Drive,arguments);
+var meta={name:name,mimeType:MIME[kind]};
+var pid=parent!=='Z'?(N(parent)||{}).driveId:null;
+if(pid)meta.parents=[pid];
+return Drive.rawCreate(meta).then(function(j){
+var n=Drive.nodeFromJson(j,pid?'gd-'+pid:'Z');
+commit('create',n.id);return n;});
+};
+var _nfj=Drive.nodeFromJson;
+Drive.nodeFromJson=function(j,ph){
+var n=_nfj.call(Drive,j,ph),gm=(j&&j.mimeType)||'';
+if(gm.indexOf('presentation')>=0)n.type='gslides';
+else if(gm.indexOf('spreadsheet')>=0)n.type='gsheet';
+else if(gm.indexOf('form')>=0)n.type='gform';
+else if(gm.indexOf('drawing')>=0)n.type='gdraw';
+else if(gm.indexOf('vids')>=0)n.type='gvids';
+else if(gm.indexOf('site')>=0)n.type='gsite';
+else if(gm.indexOf('document')>=0)n.type='gdoc';
+return n;
+};
+});
+
+sec('labels',function(){
+var _tl=typeLabel;
+typeLabel=function(n){
+if(n&&GT[n.type])return GT[n.type].n;
+return _tl(n);
+};
+var _ni=nodeIco;
+nodeIco=function(n){
+if(n&&GT[n.type]&&ICO[n.type])return n.type;
+return _ni(n);
+};
+});
+
+sec('open',function(){
+openGoogleDoc=function(n){
+var t=GT[n.type]||GT.gdoc;
+window.open(t.u(n.driveId),'_blank','noopener');
+};
+createGoogleFlow=function(kind,parent){gRun(kind,parent);return Promise.resolve();};
+var _nm=newMenuItems;
+newMenuItems=function(p){
+var it=_nm(p);
+var add=[];
+['gslides','gform','gdraw','gvids','gsite'].forEach(function(k){
+var t=GT[k];
+if(it.some(function(x){return x&&x.label===t.n}))return;
+add.push({label:t.n,icon:t.i,action:function(){gRun(k,p)}});
+});
+if(!add.length)return it;
+var i=-1;
+it.forEach(function(x,j){if(x&&x.label==='Arkusz Google')i=j;});
+if(i<0)i=it.length;
+return it.slice(0,i+1).concat(add,it.slice(i+1));
+};
+});
+
+/* ── NOWE MENU START ── */
+sec('start',function(){
+function lastUsed(a){
+var s=S();if(!s)return 0;
+var id=a.custom?a.appId:a.id;
+var r=(s.recent||[]).filter(function(x){return x.kind==='app'&&x.id===id})[0];
+if(r)return r.ts||0;
+if(a.custom){var ap=s.apps[a.appId];return (ap&&ap.modified)||0;}
+return 0;
+}
+function pinsList(){
+var s=S();if(!s||!s.settings||!Array.isArray(s.settings.startPins))return[];
+return s.settings.startPins;
+}
+function isPinnedStart(a){
+return pinsList().some(function(p){return p.kind==='app'&&p.id===(a.custom?'custom:'+a.appId:a.id)});
+}
+function nodePins(){
+return pinsList().filter(function(p){return p.kind==='node'}).map(function(p){
+var n=N(p.id);return n&&!n.trashed?n:null}).filter(Boolean);
+}
+function recentNodes(limit){
+var s=S(),out=[],seen={};
+(s.recent||[]).forEach(function(r){
+if(r.kind!=='node')return;
+var n=N(r.id);
+if(!n||isTrashedRoot(n)||n.system||seen[n.id])return;
+seen[n.id]=1;out.push({n:n,sub:relTime(r.ts)});
+});
+if(out.length<limit){
+Object.keys(s.nodes).map(function(k){return s.nodes[k]})
+.filter(function(n){return !n.system&&!isTrashedRoot(n)&&!seen[n.id]&&n.type!=='appshortcut'})
+.sort(function(a,b){return (b.opened||b.modified||0)-(a.opened||a.modified||0)})
+.forEach(function(n){if(out.length<limit){seen[n.id]=1;out.push({n:n,sub:relTime(n.opened||n.modified||Date.now())});}});
+}
+return out.slice(0,limit);
+}
+function budget(){
+var H=Math.min(700,innerHeight-84);
+return H-50-62-26;
+}
+renderStart=function(){
+var st=S();if(!st)return;
+var startEl=$('#start');
+var apps=allApps();
+var CAP=innerWidth<760?8:12;
+var pool=apps.slice().sort(function(a,b){
+var pa=isPinnedStart(a)?1:0,pb=isPinnedStart(b)?1:0;
+if(pa!==pb)return pb-pa;
+var d=lastUsed(b)-lastUsed(a);
+if(d)return d;
+return a.name.localeCompare(b.name,'pl');
+}).slice(0,CAP);
+var np=nodePins();
+var avail=budget();
+var pinRow=np.length?108:0;
+var appRows=Math.ceil(pool.length/(innerWidth<760?4:6));
+var appBlock=appRows*78+30;
+var recAvail=avail-pinRow-appBlock-30;
+var recN=Math.max(2,Math.min(8,Math.floor(recAvail/44)));
+var rec=recentNodes(recN);
+
+startEl.innerHTML=
+'<div class="start-search">'+gl('search',16)+
+'<input id="stSearch" placeholder="Szukaj aplikacji, plików, ustawień…"></div>'+
+'<div class="start-scroll" id="stScroll"></div>'+
+'<div class="start-foot">'+(typeof avatarHTML==='function'?avatarHTML(32):'<span class="avatar">U</span>')+
+'<span class="who" id="stWho" style="cursor:pointer">'+esc(typeof userName==='function'?userName():'Użytkownik')+
+(cloudOnly()?'<small>Tryb chmurowy</small>':'')+'</span>'+
+'<button class="foot-btn" id="stSettings" data-tip="Ustawienia">'+gl('sliders',18)+'</button>'+
+'<button class="foot-btn" id="stPower" data-tip="Zasilanie">'+gl('power',18)+'</button></div>';
+
+var scroll=$('#stScroll');
+
+function bindRows(scope){
+$$('[data-node]',scope).forEach(function(b){
+b.onclick=function(){closeStart();openNode(b.dataset.node)};
+b.oncontextmenu=function(e){e.preventDefault();e.stopPropagation();
+nodeMenu([b.dataset.node],e.clientX,e.clientY,'explorer')};
+});
+}
+function bindTiles(scope,list){
+$$('.st-tile',scope).forEach(function(b){
+var a=list[+b.dataset.i];if(!a)return;
+b.onclick=function(){closeStart();a.run()};
+b.oncontextmenu=function(e){e.preventDefault();e.stopPropagation();appContextMenu(a,e.clientX,e.clientY)};
+});
+}
+function home(){
+scroll.style.overflowY='hidden';
+var html='<div class="start-h"><span>Aplikacje</span>'+
+'<button class="mini-btn" id="stAll">Wszystkie aplikacje '+gl('chevR',10)+'</button></div>';
+if(np.length){
+html+='<div class="start-grid">'+np.slice(0,6).map(function(n,i){
+return '<button class="st-tile" data-np="'+i+'">'+iconHTML(n,34)+'<span>'+esc(n.name)+'</span></button>'}).join('')+'</div>';
+}
+html+='<div class="start-grid">'+pool.map(function(a,i){
+return '<button class="st-tile" data-i="'+i+'">'+descIcon(a,34)+'<span>'+esc(a.name)+'</span></button>'}).join('')+'</div>';
+html+='<div class="start-h"><span>Ostatnio używane pliki i foldery</span></div>';
+html+=rec.length?'<div class="start-recent" style="grid-template-columns:1fr">'+rec.map(function(r){
+return '<button class="st-row" data-node="'+r.n.id+'">'+iconHTML(r.n,26)+
+'<span class="t"><b>'+esc(r.n.name)+'</b><i>'+esc(pathStr(r.n))+' • '+r.sub+'</i></span></button>'}).join('')+'</div>'
+:'<div class="start-empty">Tu pojawią się ostatnio otwierane pliki i foldery.</div>';
+scroll.innerHTML=html;
+bindTiles(scroll,pool);
+bindRows(scroll);
+$$('[data-np]',scroll).forEach(function(b){
+var n=np[+b.dataset.np];
+b.onclick=function(){closeStart();openNode(n)};
+b.oncontextmenu=function(e){e.preventDefault();e.stopPropagation();
+nodeMenu([n.id],e.clientX,e.clientY,'explorer')};
+});
+$('#stAll').onclick=allList;
+}
+function section(title,list){
+if(!list.length)return '';
+return '<div class="start-h"><span>'+title+'</span><span class="hint">'+list.length+'</span></div>'+
+'<div class="start-grid">'+list.map(function(a){
+return '<button class="st-tile" data-aid="'+esc(a.id)+'">'+descIcon(a,34)+'<span>'+esc(a.name)+'</span></button>'}).join('')+'</div>';
+}
+function allList(){
+scroll.style.overflowY='auto';
+var s=apps.slice().sort(function(a,b){return a.name.localeCompare(b.name,'pl')});
+var g=s.filter(function(a){return GIDS.indexOf(a.id)>=0});
+var h=s.filter(function(a){return a.custom});
+var sys=s.filter(function(a){return GIDS.indexOf(a.id)<0&&!a.custom});
+GIDS.forEach(function(k){if(!g.some(function(a){return a.id===k})){var d=appDesc(k);if(d)g.push(d);}});
+g.sort(function(a,b){return GIDS.indexOf(a.id)-GIDS.indexOf(b.id)});
+scroll.innerHTML='<div class="start-h"><button class="mini-btn" id="stBack">'+gl('chevL',10)+
+' Wstecz</button><span>Wszystkie aplikacje ('+s.length+')</span></div>'+
+section('Aplikacje Google',g)+section('Aplikacje systemowe',sys)+section('Aplikacje HTML',h);
+$('#stBack').onclick=home;
+$$('[data-aid]',scroll).forEach(function(b){
+var a=appDesc(b.dataset.aid);if(!a)return;
+b.onclick=function(){closeStart();a.run()};
+b.oncontextmenu=function(e){e.preventDefault();e.stopPropagation();appContextMenu(a,e.clientX,e.clientY)};
+});
+scroll.scrollTop=0;
+}
+function search(q){
+q=q.trim().toLowerCase();
+if(!q){home();return}
+scroll.style.overflowY='auto';
+var ah=apps.filter(function(a){return a.name.toLowerCase().indexOf(q)>=0});
+var fh=Object.keys(st.nodes).map(function(k){return st.nodes[k]}).filter(function(n){
+return !isTrashedRoot(n)&&!n.system&&(n.name.toLowerCase().indexOf(q)>=0||
+(isUrlShortcut(n)&&n.target.url.toLowerCase().indexOf(q)>=0))}).slice(0,10);
+var sh=[['Tapeta i wygląd','personal'],['Konto i nazwa użytkownika','account'],
+['Eksplorator i siatka pulpitu','explorer'],['Dysk Google i tryb chmurowy','drive'],
+['Aplikacje domyślne','defaults'],['Aplikacje i okna','apps'],['Dźwięk','sound'],['System i naprawa','system']]
+.filter(function(x){return x[0].toLowerCase().indexOf(q)>=0});
+scroll.innerHTML=
+(ah.length?'<div class="start-h"><span>Aplikacje</span></div><div class="start-grid">'+
+ah.map(function(a){return '<button class="st-tile" data-aid="'+esc(a.id)+'">'+descIcon(a,34)+'<span>'+esc(a.name)+'</span></button>'}).join('')+'</div>':'')+
+(fh.length?'<div class="start-h"><span>Pliki i foldery</span></div><div class="start-recent" style="grid-template-columns:1fr">'+
+fh.map(function(n){return '<button class="st-row" data-node="'+n.id+'">'+iconHTML(n,26)+
+'<span class="t"><b>'+esc(n.name)+'</b><i>'+esc(isUrlShortcut(n)?n.target.url:pathStr(n))+'</i></span></button>'}).join('')+'</div>':'')+
+(sh.length?'<div class="start-h"><span>Ustawienia</span></div><div class="start-recent" style="grid-template-columns:1fr">'+
+sh.map(function(x){return '<button class="st-row" data-set="'+x[1]+'">'+gl('sliders',20)+
+'<span class="t"><b>'+x[0]+'</b><i>Ustawienia</i></span></button>'}).join('')+'</div>':'')||
+'<div class="start-empty">Brak wyników dla „'+esc(q)+'”.</div>';
+$$('[data-aid]',scroll).forEach(function(b){
+var a=appDesc(b.dataset.aid);if(!a)return;
+b.onclick=function(){closeStart();a.run()};
+b.oncontextmenu=function(e){e.preventDefault();e.stopPropagation();appContextMenu(a,e.clientX,e.clientY)};
+});
+bindRows(scroll);
+$$('[data-set]',scroll).forEach(function(b){b.onclick=function(){closeStart();openSettings(b.dataset.set)}});
+}
+home();
+$('#stSearch').oninput=function(){search(this.value)};
+$('#stSearch').onkeydown=function(e){
+e.stopPropagation();
+if(e.key==='Escape')closeStart();
+if(e.key==='Enter'){var f=$('.st-row,.st-tile',scroll);if(f)f.click()}
+};
+$('#stSettings').onclick=function(){closeStart();openSettings()};
+var who=$('#stWho');
+if(who&&typeof profileQuickPanel==='function')
+who.onclick=function(e){e.stopPropagation();profileQuickPanel()};
+$('#stPower').onclick=function(e){
+e.stopPropagation();
+var r=e.currentTarget.getBoundingClientRect(),items=[];
+if(typeof doLogout==='function')items.push({label:'Wyloguj',icon:'lock',action:function(){closeStart();doLogout()}});
+items.push({label:'Uruchom ponownie',icon:'refresh',action:function(){closeStart();shutdownScreen('restart')}},
+{label:'Zamknij',icon:'power',action:function(){closeStart();shutdownScreen('off')}});
+openMenu(items,r.left-160,r.top-(items.length*38+16));
+};
+};
+window.__p1205render=renderStart;
+try{if(typeof startOpen!=='undefined'&&startOpen)renderStart()}catch(e){}
+});
+
+function ready(f){var t=0;(function w(){try{if(S()&&S().nodes)return f()}catch(e){}
+if(t++>300)return;setTimeout(w,60)})()}
+ready(function(){try{tbSync()}catch(e){}});
+window.__p1205=true;
+})();
+/* === /P1205 === */
 })();
 </script>
 </body>

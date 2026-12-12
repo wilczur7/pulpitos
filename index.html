@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.19 — Web Desktop</title>
+<title>PulpitOS 1.19.1 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -840,7 +840,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.19';
+const VER = '1.19.1';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -6412,7 +6412,7 @@ async function bridgeCall(m, p, ctx) {
   };
   switch (m) {
     case 'system.info': return {
-      system: 'PulpitOS', version: VER, accent: state.settings.accent,
+      system: 'PulpitOS', appId: ctx.app.id, appName: ctx.app.name, version: VER, accent: state.settings.accent,
       theme: currentTheme(), mode: currentTheme(), driveMode: Drive.mode,
       driveState: Drive.state, cloudOnly: cloudOnly(),
       limits: { code: limitBytes('code'), read: limitBytes('read'), blob: limitBytes('blob') },
@@ -6504,7 +6504,11 @@ async function bridgeCall(m, p, ctx) {
 const raw = ex ? ex.content : null;
 let parsed = null;
 if (raw != null && typeof raw === 'string') { try { parsed = JSON.parse(raw); } catch (e) {} }
-return { value: raw, json: parsed, data: parsed != null ? parsed : raw, exists: !!ex, key: key };
+const exists = !!ex;
+const obj = parsed !== null && typeof parsed === 'object';
+return { value: obj ? parsed : raw, raw: raw, json: parsed,
+data: exists ? (parsed !== null || (raw != null && raw.trim() === 'null') ? parsed : raw) : null,
+exists: exists, key: key };
 }
       const val = typeof p.value === 'string' ? p.value : JSON.stringify(p.value);
       if (ex) { ex.content = val; ex.modified = Date.now(); commit('write', ex.id); }
@@ -9739,6 +9743,60 @@ ready(function(){
 window.__p119={gt:GT,blocked:blocked,diag:diag,log:LOG,newGoogle:window.__p119new};
 })();
 /* === /P119 === */
+/* === P1191 === */
+(function(){
+'use strict';
+function S(){return state}
+function cfg(){var s=S();if(!s||!s.settings)return{exitFs:true};
+ s.settings.ui1191=Object.assign({exitFs:true},s.settings.ui1191||{});return s.settings.ui1191}
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||null}
+function exitFs(){
+ try{
+  if(cfg().exitFs===false)return;
+  if(!fsEl())return;
+  var f=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen;
+  if(f){var r=f.call(document);if(r&&r.catch)r.catch(function(){});}
+ }catch(e){}
+}
+var _open=window.open.bind(window);
+window.open=function(u,t,f){exitFs();return _open(u,t||'_blank',f||'noopener')};
+window.__p1191exitFs=exitFs;
+
+/* przycisk „Otwórz zewnętrznie” w przeglądarce systemowej może nie używać window.open */
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('.ext,.brn .ext,[data-ext-open]'):null;
+ if(b)exitFs();
+},true);
+
+function decorate(){
+ try{
+  var pane=document.querySelector('.set-pane,.setp');
+  if(!pane||pane.__p1191)return;
+  var h2=pane.querySelector('h2');
+  if(!h2||!/Personalizacja/.test(h2.textContent))return;
+  pane.__p1191=1;
+  var card=h('div','set-card','<h3>'+gl('monitor',15)+'Pełny ekran</h3>'+
+   '<label class="'+('radio-row')+'"><input type="checkbox" id="p1191fs" '+
+   (cfg().exitFs!==false?'checked':'')+'>Wyjdź z pełnego ekranu przy otwieraniu strony w prawdziwej przeglądarce</label>'+
+   '<div class="hint">Gdy pracujesz na pełnym ekranie, przekierowanie z przeglądarki systemowej do nowej karty '+
+   'automatycznie przywróci widok pulpitu, żebyś mógł wrócić do PulpitOS.</div>');
+  pane.appendChild(card);
+  var c=$('#p1191fs',pane);
+  if(c)c.onchange=function(){cfg().exitFs=this.checked;save();
+   toast(this.checked?'Wyjście z pełnego ekranu włączone.':'Wyjście z pełnego ekranu wyłączone.',{type:'info',timeout:3000})};
+ }catch(e){}
+}
+var raf=0;
+new MutationObserver(function(){if(raf)return;
+ raf=requestAnimationFrame(function(){raf=0;decorate()})})
+.observe(document.body,{childList:true,subtree:true});
+function ready(fn){var t=0;(function w(){
+ try{if(S()&&S().settings)return fn()}catch(e){}
+ if(t++>240)return;setTimeout(w,50)})()}
+ready(function(){cfg();decorate()});
+window.__p1191=true;
+})();
+/* === /P1191 === */
 })();
 </script>
 </body>

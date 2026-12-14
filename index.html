@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.20.5 — Web Desktop</title>
+<title>PulpitOS 1.21 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -735,6 +735,44 @@ display:none;align-items:center;gap:6px;flex:none}
 height:34px;padding:0 11px;border-radius:9px;font-size:11px;font-weight:700;display:none;align-items:center;gap:6px}
 #cloudBadge.p119tray.on{display:inline-flex}
 #p119g{margin-top:2px}
+
+/* ===== OS121 ===== */
+#cloudBadge{transition:opacity .18s ease,transform .18s ease}
+#cloudBadge.osNear{opacity:.04;transform:scale(.82);pointer-events:none}
+.osShop{display:flex;flex-direction:column;height:100%;background:linear-gradient(165deg,#141d33,#0a1020);color:#eef5ff;font-size:13px}
+.osBar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+.osInp{background:rgba(8,13,25,.6);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#eef5ff;padding:7px 11px;font:inherit;font-size:12.5px;outline:0;width:210px}
+.osInp:focus{border-color:#4cc2ff}
+.osBtn{padding:7px 15px;border-radius:9px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#eef5ff;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.osBtn:hover{background:rgba(255,255,255,.18)}.osBtn:disabled{opacity:.5}
+.osBtn.p{background:linear-gradient(135deg,#4cc2ff,#7c5cff);border-color:transparent;color:#06111e}
+.osMini{font-size:11.5px;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#9caac1;cursor:pointer;font-family:inherit}
+.osMini:hover{background:rgba(255,255,255,.17);color:#eef5ff}
+.osSrc{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(76,194,255,.16);border:1px solid rgba(76,194,255,.35);color:#4cc2ff}
+.osUpd{font-size:10.5px;padding:2px 9px;border-radius:20px;background:rgba(255,200,61,.18);border:1px solid rgba(255,200,61,.4);color:#ffc83d;font-weight:700}
+.osMid{flex:1;display:flex;min-height:0}
+.osSide{flex:none;width:194px;border-right:1px solid rgba(255,255,255,.1);padding:10px 8px;overflow-y:auto;background:rgba(8,13,25,.22)}
+.osCat{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:9px;font-size:12.3px;text-align:left;color:#c9d6ea;background:none;border:0;cursor:pointer;font-family:inherit}
+.osCat:hover{background:rgba(255,255,255,.1)}.osCat.on{background:rgba(76,194,255,.22);color:#fff;font-weight:650}
+.osCat .n{margin-left:auto;font-size:10px;background:rgba(76,194,255,.25);color:#4cc2ff;padding:1px 7px;border-radius:8px}
+.osMain{flex:1;overflow-y:auto;padding:14px}
+.osGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.osCard{display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px}
+.osCard:hover{border-color:rgba(76,194,255,.45)}
+.osCard.up{border-color:rgba(255,200,61,.45)}
+.osH{display:flex;gap:11px;align-items:flex-start}.osH .t{flex:1;min-width:0}
+.osH b{font-size:13.5px;display:block;word-break:break-word}
+.osH i{font-style:normal;font-size:11px;color:#9caac1;display:block;margin-top:2px}
+.osH img{border-radius:22%;object-fit:cover;flex:none}
+.osTags{display:flex;gap:5px;flex-wrap:wrap}
+.osTag{font-size:10px;padding:1px 7px;border-radius:6px;background:rgba(124,92,255,.2);color:#b9a6ff}
+.osTag.ok{background:rgba(87,217,119,.18);color:#57d977}
+.osTag.up{background:rgba(255,200,61,.2);color:#ffc83d;font-weight:700}
+.osD{font-size:11.8px;color:#9caac1;line-height:1.55;flex:1;word-break:break-word}
+.osA{display:flex;gap:6px;flex-wrap:wrap}
+.osEmpty{padding:44px 20px;text-align:center;color:#6a798f;line-height:1.7}
+.osEmpty b{display:block;color:#ff5d6c;margin-bottom:8px;font-size:14px}
+@media(max-width:760px){.osSide{display:none}.osInp{width:130px}}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%234cc2ff'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='10' fill='url(%23a)'/%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='10' width='12' height='12' rx='2.5'/%3E%3Crect x='10' y='26' width='12' height='12' rx='2.5'/%3E%3Crect x='26' y='26' width='12' height='12' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 </head>
@@ -840,7 +878,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.20.5';
+const VER = '1.21';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -2744,6 +2782,8 @@ commit('grid');
 renderDesktop();
 }
 function renderDesktop() {
+if(!window.__osAPI){window.__osAPI={st:function(){try{return state}catch(e){return null}},h:typeof h!=='undefined'?h:null,q:typeof $!=='undefined'?$:null,qq:typeof $$!=='undefined'?$$:null,esc:typeof esc!=='undefined'?esc:null,gl:typeof gl!=='undefined'?gl:null,svg:typeof svgIco!=='undefined'?svgIco:null,ico:typeof ICO!=='undefined'?ICO:null,iconHTML:typeof iconHTML!=='undefined'?iconHTML:null,descIcon:typeof descIcon!=='undefined'?descIcon:null,appDesc:typeof appDesc!=='undefined'?appDesc:null,cw:typeof createWindow!=='undefined'?createWindow:null,wo:typeof winOpts!=='undefined'?winOpts:null,kids:typeof children!=='undefined'?children:null,N:typeof N!=='undefined'?N:null,dirs:typeof DIRS!=='undefined'?DIRS:null,desk:typeof DESK!=='undefined'?DESK:null,blob:typeof nodeBlob!=='undefined'?nodeBlob:null,mk:typeof mkURL!=='undefined'?mkURL:null,rm:typeof rmURL!=='undefined'?rmURL:null,fs:typeof fmtSize!=='undefined'?fmtSize:null,mime:typeof mimeOf!=='undefined'?mimeOf:null,toast:typeof toast!=='undefined'?toast:null,dlg:typeof dlg!=='undefined'?dlg:null,save:typeof save!=='undefined'?save:null,commit:typeof commit!=='undefined'?commit:null,bus:typeof bus!=='undefined'?bus:null,launch:typeof launchApp!=='undefined'?launchApp:null,stash:typeof stashAppCode!=='undefined'?stashAppCode:null,ensure:typeof ensureAppNode!=='undefined'?ensureAppNode:null,lim:typeof limitBytes!=='undefined'?limitBytes:null,dl:typeof download!=='undefined'?download:null,ls:typeof LS!=='undefined'?LS:null,uid:typeof uid!=='undefined'?uid:null,expl:typeof openExplorer!=='undefined'?openExplorer:null,menu:typeof openMenu!=='undefined'?openMenu:null,closePop:typeof closePopups!=='undefined'?closePopups:null,resolve:typeof resolveTarget!=='undefined'?resolveTarget:null,openNode:typeof openNode!=='undefined'?openNode:null,thumbs:typeof thumbFor!=='undefined'?thumbFor:null,props:typeof propertiesDlg!=='undefined'?propertiesDlg:null,apps:typeof BUILTIN!=='undefined'?BUILTIN:null,sc:typeof addAppDesktopShortcut!=='undefined'?addAppDesktopShortcut:null};}
+
 const G = deskGrid();
 const frag = document.createDocumentFragment();
 let changed = false, idx = 0;
@@ -8363,7 +8403,7 @@ function renderStart() {
   };
 }
 document.addEventListener('pointerdown', e => {
-  if (startOpen && !e.target.closest('#start,#startBtn,#tbSearch,.menu,.popover')) closeStart();
+  if (startOpen && !e.target.closest('#start,#startBtn,#tbSearch,.menu,.mi,.mit,.popover,.pop,.scrim,.dialog,.dlg,.toast,#popLayer,#dlgLayer,#toasts')) closeStart();
 }, true);
 
 async function shutdownScreen(mode) {
@@ -10391,6 +10431,341 @@ ready(function(){try{tbSync()}catch(e){}});
 window.__p1205=true;
 })();
 /* === /P1205 === */
+})();
+</script>
+<script>
+/* ===== OS121 SIDE — izolowany blok ===== */
+(function(){
+'use strict';
+function A(){return window.__osAPI||null;}
+function ok(){var a=A();return a&&a.st&&a.st();}
+function ready(f){var t=0;(function w(){if(ok())return f();if(t++>400)return;setTimeout(w,60);})();}
+
+/* ---------- 3. chmura ---------- */
+(function(){
+  var b=document.getElementById('cloudBadge'); if(!b) return;
+  var mx=-9999,my=-9999,raf=0;
+  function upd(){raf=0;
+    if(!b.classList.contains('on')){b.classList.remove('osNear');return;}
+    var r=b.getBoundingClientRect(); if(!r.width){b.classList.remove('osNear');return;}
+    var dx=Math.max(r.left-mx,0,mx-r.right), dy=Math.max(r.top-my,0,my-r.bottom);
+    b.classList.toggle('osNear', Math.sqrt(dx*dx+dy*dy)<100);}
+  document.addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;
+    if(!raf)raf=requestAnimationFrame(upd);},{passive:true});
+  document.addEventListener('pointerleave',function(){mx=my=-9999;upd();},{passive:true});
+})();
+
+/* ---------- 1. zdjęcia: kliknij kafelek otwieranego pliku ---------- */
+var LBL='.dicon-label,.dlab,.gi-label,.gil,.lname .n,.ln .n';
+var IMG=/\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i;
+var pending=null;
+function grab(e){
+  var host=e.target&&e.target.closest?e.target.closest('[data-id]'):null;
+  if(!host)return;
+  var l=host.querySelector(LBL); if(!l)return;
+  var t=(l.textContent||'').trim();
+  if(IMG.test(t)) pending={name:t,ts:Date.now()};
+}
+document.addEventListener('dblclick',grab,true);
+document.addEventListener('click',grab,true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter')grab(e);},true);
+function tiles(){return document.querySelectorAll('.phc,.p1206c,.p121c,.ph-cell,[data-i]');}
+function cap(t){var c=t.querySelector('.cap')||t.querySelector('span:last-child');
+  return ((c||t).textContent||'').trim();}
+function tryOpen(){
+  if(!pending||Date.now()-pending.ts>6000)return false;
+  var ts=tiles();
+  for(var i=0;i<ts.length;i++){
+    var c=cap(ts[i]);
+    if(c===pending.name||c.indexOf(pending.name)===0){pending=null;ts[i].click();return true;}
+  }
+  return false;
+}
+new MutationObserver(function(){
+  if(!pending)return;
+  if(!tryOpen())setTimeout(tryOpen,90);
+}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- 2. Otwórz w nowym oknie ---------- */
+var ctx=null;
+function folderOf(n){
+  var a=A(); if(!n||n.trashed||!a)return null;
+  if(n.type==='folder')return n;
+  if(n.type==='shortcut'&&n.target&&a.resolve){var t=a.resolve(n);
+    if(t&&t.type==='folder'&&!t.trashed)return t;}
+  return null;
+}
+document.addEventListener('contextmenu',function(e){
+  ctx=null; var a=A(); if(!a||!a.N)return;
+  var host=e.target&&e.target.closest?e.target.closest('[data-id]'):null;
+  if(!host)return;
+  var f=folderOf(a.N(host.dataset.id));
+  if(f)ctx={id:f.id,name:f.name,ts:Date.now()};
+},true);
+document.addEventListener('contextmenu',function(e){
+  var s=e.target&&e.target.closest?e.target.closest('.side-item,.si'):null;
+  if(!s||!s.dataset.nav)return;
+  var a=A(); if(!a||!a.menu||!a.expl)return;
+  var nav=s.dataset.nav; if(nav==='pc'||nav==='trash')return;
+  var id=nav==='C'?(a.desk||nav):nav;
+  var n=a.N?a.N(id):null;
+  if(!n&&id!=='Z')return;
+  e.preventDefault();
+  var it=[{label:'Otwórz',icon:'folder',action:function(){a.expl(id);}},
+          {label:'Otwórz w nowym oknie',icon:'external',action:function(){a.expl(id,{newWindow:true});}}];
+  if(n&&a.props)it.push('-',{label:'Właściwości',icon:'info',action:function(){a.props(n);}});
+  a.menu(it,e.clientX,e.clientY);
+},false);
+var pop=document.getElementById('popLayer');
+if(pop) new MutationObserver(function(ms){
+  if(!ctx||Date.now()-ctx.ts>900)return;
+  var a=A(); if(!a||!a.expl)return;
+  ms.forEach(function(m){
+    Array.prototype.forEach.call(m.addedNodes,function(nd){
+      if(nd.nodeType!==1||!nd.classList||!nd.classList.contains('menu'))return;
+      if(nd.querySelector('[data-os121nw]'))return;
+      var lb=nd.querySelectorAll('.mi-label,.mil');
+      for(var i=0;i<lb.length;i++) if(lb[i].textContent==='Otwórz w nowym oknie')return;
+      var sm=nd.querySelector('.mi,.mit');
+      var ic=nd.querySelector('.mi-ico')?'mi-ico':'mii';
+      var tc=nd.querySelector('.mi-label')?'mi-label':'mil';
+      var b=document.createElement('button');
+      b.className=(sm?sm.className:'mi').replace(/\b(danger|dgr|disabled|dis)\b/g,'').trim();
+      b.setAttribute('data-os121nw','1');
+      b.innerHTML='<span class="'+ic+'"><span class="gl"><svg width="15" height="15" viewBox="0 0 24 24" '+
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+
+        '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>'+
+        '</svg></span></span><span class="'+tc+'">Otwórz w nowym oknie</span>';
+      b.onclick=function(ev){ev.stopPropagation();var id=ctx.id,aa=A();
+        if(aa.closePop)aa.closePop(); aa.expl(id,{newWindow:true});};
+      nd.insertBefore(b,nd.children[1]||null);
+    });
+  });
+}).observe(pop,{childList:true});
+
+/* ---------- 4. SKLEP ---------- */
+ready(function(){
+var a=A(), S=a.st();
+var CFG={owner:'wilczur7',repo:'pulpitos',branch:'main',dir:'store'};
+function U(){return{
+  pages:'https://'+CFG.owner+'.github.io/'+CFG.repo+'/'+CFG.dir+'/',
+  raw:'https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+CFG.branch+'/'+CFG.dir+'/',
+  api:'https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo+'/contents/'+CFG.dir+'?ref='+CFG.branch};}
+function bust(x){return x+(x.indexOf('?')<0?'?t=':'&t=')+Date.now();}
+function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';}
+function strip(s){return String(s==null?'':s).replace(/~[^~]{1,40}~/g,'').replace(/\.html?$/i,'').replace(/\s{2,}/g,' ').trim();}
+function parse(fn){
+  var b=String(fn).replace(/^.*\//,'').replace(/\.html?$/i,''),c=[],m,r=/~([^~]{1,40})~/g;
+  while((m=r.exec(b))){var t=m[1].trim();if(t&&c.indexOf(t)<0)c.push(t);}
+  var n=b.replace(/~[^~]{1,40}~/g,' ').replace(/[_-]+/g,' ').replace(/\s{2,}/g,' ').trim();
+  return{name:n||b||'Aplikacja',cats:c.length?c:['Bez kategorii'],id:slug(n||b)};}
+function meta(txt){
+  var m=/<!--\s*PULPITOS-META([\s\S]*?)\/PULPITOS-META\s*-->/i.exec(txt),raw=m?m[1]:null;
+  if(!raw){var m2=/<!--\s*pulpitos\s*:\s*(\{[\s\S]*?\})\s*-->/i.exec(txt);raw=m2?m2[1]:null;}
+  if(!raw)return null; raw=raw.trim();
+  try{return JSON.parse(raw);}catch(e){}
+  try{var o={};raw.split(/\r?\n/).forEach(function(l){var i=l.indexOf(':');
+    if(i>0){var k=l.slice(0,i).trim(),v=l.slice(i+1).trim();
+      if(k){if(k==='win'){try{o.win=JSON.parse(v);}catch(e2){}}else o[k]=v;}}});
+    return Object.keys(o).length?o:null;}catch(e){return null;}}
+function norm(x,base){
+  var fn=String(x.file||x.name||'').replace(/^.*\//,''),p=parse(fn),
+      c=x.categories||(x.category?[x.category]:null)||p.cats;
+  if(typeof c==='string')c=[c];
+  var nm=(x.name&&String(x.name)!==fn)?strip(x.name):p.name;
+  return{id:String(x.id||p.id),file:fn,name:nm||p.name,cats:c,
+    desc:x.desc||x.description||'',version:String(x.version||''),sha:x.sha||'',
+    size:x.size!=null?+x.size:null,icon:x.icon||null,
+    iconData:x.iconData||(/^data:/.test(String(x.icon||''))?x.icon:null),
+    url:x.url||x.download_url||(base+fn),win:x.win||{},hasMeta:!!(x.desc||x.icon)};}
+function tf(url,ms){
+  try{var c=new AbortController(),t=setTimeout(function(){try{c.abort();}catch(e){}},ms||9000);
+    return fetch(url,{cache:'no-store',signal:c.signal}).then(function(r){clearTimeout(t);return r;},
+      function(e){clearTimeout(t);throw e;});}catch(e){return fetch(url,{cache:'no-store'});}}
+async function list(quick){
+  var u=U(),bases=[u.pages,u.raw];
+  for(var i=0;i<bases.length;i++){try{
+    var r=await tf(bust(bases[i]+'index.json'),quick?6000:11000);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var j=await r.json(),arr=Array.isArray(j)?j:(j.apps||j.items||[]);
+    if(!arr.length)throw new Error('pusty manifest');
+    return{src:bases[i]===u.pages?'Pages':'raw',items:arr.map(function(x){return norm(x,bases[i]);})};
+  }catch(e){}}
+  var r2=await tf(u.api,quick?6000:11000);
+  if(!r2.ok)throw new Error('GitHub HTTP '+r2.status);
+  var j2=await r2.json();
+  return{src:'API',items:(Array.isArray(j2)?j2:[])
+    .filter(function(f){return f.type==='file'&&/\.html?$/i.test(f.name);})
+    .map(function(f){return norm(f,u.raw);})};}
+async function html(it){
+  var u=U(),cand=[it.url,u.pages+it.file,u.raw+it.file];
+  for(var i=0;i<cand.length;i++){try{
+    var r=await tf(bust(cand[i]),12000);
+    if(r.ok){var t=await r.text();if(t&&t.indexOf('<')>=0)return t;}}catch(e){}}
+  throw new Error('Nie pobrano pliku '+it.file);}
+function inst(it){var A2=S.apps;for(var k in A2)if(A2[k]&&A2[k].storeId===it.id)return A2[k];return null;}
+function up(x,ap){if(!ap)return false;
+  if(x.sha&&ap.storeSha)return x.sha!==ap.storeSha;
+  if(x.version&&ap.storeVersion)return x.version!==ap.storeVersion;return false;}
+var MC={};try{MC=JSON.parse(a.ls.get('os121.meta')||'{}')||{};}catch(e){MC={};}
+function mk(it){return it.file+':'+(it.sha||it.version||'');}
+function mcSave(){try{a.ls.set('os121.meta',JSON.stringify(MC));}catch(e){}}
+var Q=[],ACT=0,CARDS={};
+function apply(it,rec){
+  if(!rec)return;
+  if(rec.name)it.name=strip(rec.name)||it.name;
+  if(rec.desc)it.desc=rec.desc;
+  if(rec.version)it.version=String(rec.version);
+  if(rec.iconData)it.iconData=rec.iconData; else if(rec.icon)it.icon=rec.icon;
+  if(rec.win&&rec.win.w)it.win=rec.win;
+  it.hasMeta=true;
+  var el=CARDS[it.id];
+  if(el&&el.isConnected){el.innerHTML=card(it);var q=inst(it);el.classList.toggle('up',!!(q&&up(it,q)));}}
+function pump(){while(ACT<3&&Q.length){(function(x){ACT++;
+  html(x).then(function(t){var m=meta(t)||{},rec={name:m.name||x.name,desc:m.desc||m.description||'',
+    version:String(m.version||x.version||''),icon:m.icon||null,
+    iconData:m.iconData||(/^data:/.test(String(m.icon||''))?m.icon:null),win:m.win||null};
+    MC[mk(x)]=rec;mcSave();apply(x,rec);}).catch(function(){})
+  .then(function(){ACT--;pump();});})(Q.shift());}}
+function want(it){var k=mk(it);if(MC[k]){apply(it,MC[k]);return;}
+  if(it.hasMeta)return; if(Q.indexOf(it)<0)Q.push(it); pump();}
+async function install(it){
+  var t=await html(it),m=meta(t)||{},
+    nm=strip(m.name||it.name)||it.name, desc=m.desc||m.description||it.desc||'',
+    ver=String(m.version||it.version||''),
+    iconData=m.iconData||(/^data:/.test(String(m.icon||''))?m.icon:null),
+    preset=(!iconData&&m.icon&&a.ico[m.icon])?m.icon:null,
+    wn=(m.win&&m.win.w)?m.win:null, ex=inst(it), lim=a.lim?a.lim('code'):0;
+  if(lim&&t.length>lim)throw new Error('Plik za duży (limit '+a.fs(lim)+').');
+  var body=a.h('div');
+  body.innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">'+
+    (iconData?'<img src="'+a.esc(iconData)+'" width="44" height="44" style="border-radius:22%">':a.svg(preset||'apphtml',44))+
+    '<div style="flex:1;min-width:0"><b style="font-size:14.5px;display:block">'+a.esc(nm)+'</b>'+
+    '<span style="font-size:11.5px;color:#9caac1">'+a.esc(ver||'wersja nieokreślona')+' • '+a.esc(it.cats.join(', '))+'</span></div></div>'+
+    '<div style="font-size:11.5px;color:#9caac1;margin-bottom:12px">'+a.esc(desc||'Aplikacja nie zawiera opisu.')+'</div>'+
+    (ex?'':'<label style="display:flex;gap:9px;align-items:center;padding:7px 4px;font-size:12.5px"><input type="checkbox" id="os121sc" checked>Utwórz skrót na pulpicie</label>')+
+    '<label style="display:flex;gap:9px;align-items:center;padding:7px 4px;font-size:12.5px"><input type="checkbox" id="os121run">Uruchom po '+(ex?'aktualizacji':'instalacji')+'</label>';
+  var opts={sc:!ex,run:false};
+  var api2=a.dlg({title:ex?'Aktualizacja aplikacji':'Instalacja aplikacji',icon:'appadd',body:body,width:490,
+    buttons:[{label:'Anuluj',value:false},{label:ex?'Aktualizuj':'Zainstaluj',primary:true,keep:true,
+      onClick:function(d){var s1=document.getElementById('os121sc'),s2=document.getElementById('os121run');
+        opts.sc=s1?s1.checked:false; opts.run=s2?s2.checked:false; d.close(true);}}]});
+  if((await api2.closedP)!==true)return null;
+  var ap=ex;
+  if(ap){ap.html=t;ap.name=nm;ap.modified=Date.now();ap.storeVersion=ver;
+    if(it.sha)ap.storeSha=it.sha; ap.storeDesc=desc;ap.storeCats=it.cats;ap.storeFile=it.file;
+    if(iconData){ap.icon=iconData;ap.iconPreset=null;} else if(preset){ap.icon=null;ap.iconPreset=preset;}
+    if(wn)ap.win=Object.assign({},ap.win||{},wn);}
+  else{var id=a.uid();
+    ap={id:id,name:nm,html:t,created:Date.now(),modified:Date.now(),icon:iconData||null,
+      iconPreset:preset||'apphtml',win:wn||{w:560,h:620},noSync:false,
+      storeId:it.id,storeVersion:ver,storeSha:it.sha||'',storeDesc:desc,storeCats:it.cats,storeFile:it.file};
+    S.apps[id]=ap;}
+  if(a.stash)await a.stash(ap);
+  if(a.ensure)a.ensure(ap.id);
+  a.save(); a.bus.emit('apps'); a.commit('store',ap.id);
+  if(!ex&&opts.sc&&a.sc)a.sc('custom:'+ap.id);
+  if(opts.run&&a.launch)a.launch(ap.id);
+  return ap;}
+function card(x){
+  var ap=inst(x),u=ap&&up(x,ap);
+  var ic=x.iconData?'<img src="'+a.esc(x.iconData)+'" width="40" height="40" alt="">':
+    a.svg(x.icon&&a.ico[x.icon]?x.icon:'apphtml',40);
+  return '<div class="osH">'+ic+'<div class="t"><b>'+a.esc(x.name)+'</b><i>'+
+    a.esc(x.version||'—')+(x.size!=null?' • '+a.fs(x.size):'')+'</i></div></div>'+
+    '<div class="osTags">'+x.cats.map(function(c){return '<span class="osTag">'+a.esc(c)+'</span>';}).join('')+
+    (ap?'<span class="osTag '+(u?'up':'ok')+'">'+(u?'aktualizacja':'zainstalowana')+'</span>':'')+'</div>'+
+    '<div class="osD">'+a.esc(x.desc||'Brak opisu — dodaj blok PULPITOS-META w pliku aplikacji.')+'</div>'+
+    '<div class="osA"><button class="osBtn p" data-in="'+a.esc(x.id)+'">'+
+    (ap?(u?'Aktualizuj':'Reinstaluj'):'Zainstaluj')+'</button>'+
+    (ap?'<button class="osMini" data-op="'+a.esc(ap.id)+'">Otwórz</button>':'')+
+    '<button class="osMini" data-dl="'+a.esc(x.id)+'">Pobierz</button></div>';}
+function openStore(){
+  return a.cw(Object.assign({key:'store',appId:'store',kind:'store',icon:'store',
+    title:'Sklep z aplikacjami',onReuse:function(w){if(w.api)w.api.refresh();},build:build},
+    a.wo('store',{width:980,height:660,minW:460,minH:360})));}
+function build(win){
+  var items=[],cat='*',q='',src='',err='',nup=0;
+  var root=a.h('div','osShop',
+    '<div class="osBar"><button class="osBtn p rf">'+a.gl('refresh',13)+' Odśwież</button>'+
+    '<input class="osInp sq" placeholder="Szukaj aplikacji…"><span class="osSrc">…</span>'+
+    '<span class="osUpd" style="display:none"></span></div>'+
+    '<div class="osMid"><div class="osSide"></div><div class="osMain"></div></div>');
+  win.body.append(root);
+  var side=root.querySelector('.osSide'),main=root.querySelector('.osMain'),
+      sq=root.querySelector('.sq'),badge=root.querySelector('.osSrc'),ub=root.querySelector('.osUpd');
+  CARDS={};
+  function counts(){var m={};items.forEach(function(x){x.cats.forEach(function(c){m[c]=(m[c]||0)+1;});});return m;}
+  function vis(){return items.filter(function(x){
+    if(cat!=='*'&&x.cats.indexOf(cat)<0)return false;
+    if(q&&(x.name+' '+x.desc+' '+x.cats.join(' ')).toLowerCase().indexOf(q)<0)return false;
+    return true;});}
+  function paintSide(){var m=counts(),ks=Object.keys(m).sort(function(p,r){return p.localeCompare(r,'pl');});
+    side.innerHTML='<button class="osCat'+(cat==='*'?' on':'')+'" data-c="*">Wszystkie<span class="n">'+items.length+'</span></button>'+
+      ks.map(function(k){return '<button class="osCat'+(cat===k?' on':'')+'" data-c="'+a.esc(k)+'">'+
+        a.esc(k)+'<span class="n">'+m[k]+'</span></button>';}).join('');}
+  function paint(){
+    paintSide(); badge.textContent=src||'…';
+    nup=items.filter(function(x){var ap=inst(x);return ap&&up(x,ap);}).length;
+    ub.style.display=nup?'':'none'; ub.textContent=nup?(nup+' do aktualizacji'):'';
+    var arr=vis(); CARDS={};
+    if(err){main.innerHTML='<div class="osEmpty"><b>Nie udało się pobrać katalogu</b>'+a.esc(err)+
+      '<div style="margin-top:14px"><button class="osBtn p rt">Spróbuj ponownie</button></div></div>';return;}
+    if(!arr.length){main.innerHTML='<div class="osEmpty">'+(items.length?'Brak wyników w tej kategorii.':
+      'Katalog jest pusty.<br>Wrzuć pliki .html do folderu store/ w repozytorium.')+'</div>';return;}
+    main.innerHTML='<div class="osGrid">'+arr.map(function(x){
+      var ap=inst(x),u=ap&&up(x,ap);
+      return '<div class="osCard'+(u?' up':'')+'" data-card="'+a.esc(x.id)+'">'+card(x)+'</div>';}).join('')+'</div>';
+    Array.prototype.forEach.call(main.querySelectorAll('[data-card]'),function(el){
+      var id=el.dataset.card,x=items.filter(function(y){return y.id===id;})[0];
+      if(!x)return; CARDS[id]=el; want(x);});}
+  async function load(){err='';src='wczytywanie…';paint();
+    try{var r=await list(false);items=r.items;src=r.src+' • '+items.length;}
+    catch(e){items=[];err=e.message;src='błąd';}paint();}
+  side.onclick=function(e){var b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;paint();};
+  main.onclick=async function(e){
+    if(e.target.closest('.rt')){load();return;}
+    var b=e.target.closest('[data-in],[data-op],[data-dl]'); if(!b)return;
+    if(b.dataset.op){a.launch(b.dataset.op);return;}
+    var id=b.dataset.in||b.dataset.dl,x=items.filter(function(y){return y.id===id;})[0];
+    if(!x)return;
+    if(b.dataset.dl){try{var t=await html(x);a.dl(new Blob([t],{type:'text/html'}),strip(x.name)+'.html');}
+      catch(er){a.toast(er.message,{type:'error'});}return;}
+    b.disabled=true;var old=b.textContent;b.textContent='Pobieranie…';
+    try{var ap=await install(x);if(ap)a.toast('Gotowe: '+ap.name,{type:'success'});}
+    catch(er){a.toast(er.message,{type:'error',timeout:8000});}
+    b.disabled=false;b.textContent=old;paint();};
+  sq.oninput=function(){q=this.value.trim().toLowerCase();paint();};
+  root.querySelector('.rf').onclick=load;
+  win.api={refresh:load}; load();}
+if(a.ico&&!a.ico.store)a.ico.store='<rect x="5" y="5" width="38" height="38" rx="10" fill="url(#gA)"/>'+
+  '<path d="M15 19h18l-2.2 12H17.2z" fill="#06111e" opacity=".82"/>'+
+  '<path d="M19.5 19v-3.5a4.5 4.5 0 0 1 9 0V19" stroke="#06111e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+if(a.apps){var d={id:'store',name:'Sklep z aplikacjami',icon:'store',desc:'Katalog aplikacji PulpitOS',
+  win:{w:980,h:660,minW:460,minH:360},run:function(){openStore();},
+  actions:[{label:'Odśwież katalog',icon:'refresh',run:function(w){if(w&&w.api)w.api.refresh();}}]};
+  var hit=false;for(var i=0;i<a.apps.length;i++)if(a.apps[i]&&a.apps[i].id==='store'){a.apps[i]=d;hit=true;break;}
+  if(!hit)a.apps.push(d);}
+window.__os121store=openStore;
+var CHK=false;
+setTimeout(function(){
+  if(CHK)return;CHK=true;
+  try{
+    if(navigator.onLine===false)return;
+    var has=false;for(var k in S.apps)if(S.apps[k]&&S.apps[k].storeId){has=true;break;}
+    if(!has)return;
+    var last=+(a.ls.get('os121.chk')||0);
+    if(Date.now()-last<60000)return;
+    a.ls.set('os121.chk',String(Date.now()));
+    var run=function(){list(true).then(function(r){
+      var n=0,names=[];
+      r.items.forEach(function(x){var ap=inst(x);if(ap&&up(x,ap)){n++;names.push(x.name);}});
+      if(n)a.toast('Dostępne aktualizacje aplikacji: '+n+' ('+names.slice(0,3).join(', ')+(n>3?'…':'')+').',
+        {type:'info',timeout:11000,action:{label:'Otwórz sklep',fn:openStore}});}).catch(function(){});};
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:25000});else setTimeout(run,14000);
+  }catch(e){}},9000);
+});
+window.__os121=true;
 })();
 </script>
 </body>

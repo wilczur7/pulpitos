@@ -3,62 +3,208 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>Regulamin korzystania — PulpitOS</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#070d1a;color:#eef5ff;line-height:1.7;padding:32px 18px}
-main{max-width:860px;margin:0 auto}
-.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;color:#4cc2ff;border:1px solid rgba(76,194,255,.4);background:rgba(76,194,255,.1);padding:3px 10px;border-radius:20px}
-h1{font-size:26px;font-weight:700;margin:14px 0 6px}
-.upd{color:#9caac1;font-size:12.5px;margin-bottom:26px}
-section{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px 20px;margin-bottom:14px}
-h2{font-size:15.5px;color:#4cc2ff;margin-bottom:10px}
-h3{font-size:13.5px;margin:14px 0 6px}
-p{font-size:13.5px;color:#c9d6ea;margin:8px 0}
-ul{margin:8px 0 8px 20px;font-size:13.5px;color:#c9d6ea}
-li{margin:5px 0}
-code{font-family:Consolas,monospace;font-size:12px;background:rgba(76,194,255,.13);color:#8fd8ff;padding:1px 6px;border-radius:5px;word-break:break-word}
-a{color:#4cc2ff}
-.note{border-left:3px solid #ffc83d;background:rgba(255,200,61,.08);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:13px;color:#e7d9b0}
-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#66758e;font-size:12px;padding:18px 4px}
-@media(max-width:600px){body{padding:18px 12px}h1{font-size:21px}}</style>
+<style>
+:root{--bg:#060b16;--sf:rgba(19,27,44,.86);--so:#141c2c;--so2:#0d1424;
+--st:rgba(255,255,255,.10);--st2:rgba(255,255,255,.20);
+--tx:#eef5ff;--dm:#9caac1;--dm2:#6a798f;--ac:#4cc2ff;--ac2:#7c5cff;--wn:#ffc83d;--dg:#ff5d6c;
+--fn:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+--mo:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+@media(prefers-color-scheme:light){:root{--bg:#e7edf7;--sf:rgba(250,252,255,.92);--so:#f7f9fd;--so2:#eaf0f8;
+--st:rgba(16,28,48,.12);--st2:rgba(16,28,48,.2);--tx:#101a2a;--dm:#4d5c74;--dm2:#77869e}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fn);font-size:14px;line-height:1.75;color:var(--tx);background:var(--bg);
+padding:34px 18px 60px;-webkit-font-smoothing:antialiased;position:relative;min-height:100vh}
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;border-radius:50%;filter:blur(96px);opacity:.42;mix-blend-mode:screen}
+.fx i:nth-child(1){width:56vw;height:56vw;left:-18vw;top:-22vw;background:radial-gradient(circle at 40% 40%,#1a6ed6,#08172f 70%)}
+.fx i:nth-child(2){width:46vw;height:46vw;right:-14vw;top:-12vw;background:radial-gradient(circle at 60% 40%,#7c5cff,#150e33 70%)}
+.fx i:nth-child(3){width:40vw;height:40vw;left:38vw;bottom:-24vw;background:radial-gradient(circle at 50% 50%,#ff4cb8,#280a22 72%);opacity:.2}
+@media(prefers-color-scheme:light){.fx i{mix-blend-mode:multiply;opacity:.22}}
+.gr{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:2;max-width:880px;margin:0 auto}
+*{scrollbar-width:thin;scrollbar-color:rgba(76,194,255,.6) rgba(124,92,255,.08)}
+::-webkit-scrollbar{width:11px}
+::-webkit-scrollbar-track{background:rgba(124,92,255,.07);border-radius:9px}
+::-webkit-scrollbar-thumb{border-radius:9px;border:3px solid transparent;background-clip:padding-box;
+background:linear-gradient(180deg,var(--ac),var(--ac2))}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ff4cb8,var(--ac2));background-clip:padding-box}
+header{margin-bottom:26px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:2.4px;
+color:var(--ac);border:1px solid rgba(76,194,255,.4);background:rgba(76,194,255,.1);padding:4px 12px;border-radius:20px}
+h1{font-size:29px;font-weight:750;letter-spacing:-.3px;margin:15px 0 7px;line-height:1.25}
+.upd{color:var(--dm2);font-size:12.5px}
+section{background:var(--sf);backdrop-filter:blur(20px);border:1px solid var(--st);border-radius:15px;
+padding:20px 22px;margin-bottom:13px}
+h2{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:750;color:var(--tx);margin-bottom:12px;line-height:1.35}
+h2 .n{min-width:34px;height:26px;padding:0 7px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;
+font-size:11.5px;font-weight:800;color:#04101f;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+h3{font-size:13.5px;font-weight:750;color:var(--ac);margin:16px 0 7px}
+h3:first-of-type{margin-top:4px}
+p{font-size:13.5px;color:var(--dm);margin:9px 0}
+ul{margin:9px 0 9px 21px}
+li{font-size:13.5px;color:var(--dm);margin:6px 0}
+b,strong{color:var(--tx);font-weight:700}
+code{font-family:var(--mo);font-size:12px;background:rgba(76,194,255,.13);color:var(--ac);
+padding:1.5px 6px;border-radius:5px;word-break:break-word}
+a{color:var(--ac);text-decoration:none;border-bottom:1px solid rgba(76,194,255,.32)}
+a:hover{border-bottom-color:var(--ac)}
+.note{border-left:3px solid var(--wn);background:rgba(255,200,61,.08);padding:11px 15px;
+border-radius:9px;margin:13px 0;font-size:13px;color:var(--dm)}
+.note.dg{border-left-color:var(--dg);background:rgba(255,93,108,.08)}
+.note b{color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:12.8px;margin:11px 0}
+th{text-align:left;padding:8px 10px;background:rgba(76,194,255,.12);color:var(--ac);
+font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:8px 10px;border-bottom:1px solid var(--st);color:var(--dm);vertical-align:top}
+td:first-child{color:var(--tx);white-space:nowrap}
+footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+color:var(--dm2);font-size:12.5px;padding:20px 6px 0}
+footer a{font-weight:700}
+@media(max-width:640px){body{padding:20px 13px 44px}h1{font-size:23px}section{padding:17px 16px}
+h2{font-size:15px}table{font-size:12px}td:first-child{white-space:normal}}
+</style>
 </head>
 <body>
+<div class="fx"><i></i><i></i><i></i></div><div class="gr"></div>
 <main>
-<header><span class="badge">PULPITOS</span><h1>📜 Regulamin korzystania z aplikacji</h1><p class="upd">Ostatnia aktualizacja: 21 listopada 2026 r.</p></header>
-<section><h2>§1. Postanowienia ogólne</h2>
-<p>Regulamin określa zasady korzystania z aplikacji internetowej <b>PulpitOS</b> („Aplikacja”), dostępnej pod adresem <a href="https://wilczur7.github.io/pulpitos/">https://wilczur7.github.io/pulpitos/</a>.</p>
-<ul><li>Administratorem i twórcą Aplikacji jest <b>Paweł Wilczewski</b>.</li><li>Kontakt: <a href="mailto:wilczewski.pw@gmail.com">wilczewski.pw@gmail.com</a>.</li><li>Korzystanie jest dobrowolne i nieodpłatne; akceptacja Regulaminu następuje przez rozpoczęcie korzystania z Aplikacji.</li></ul>
+<header>
+  <span class="badge">PULPITOS</span>
+  <h1>📜 Regulamin korzystania z aplikacji</h1>
+  <p class="upd">Ostatnia aktualizacja: 15 grudnia 2026 r.</p>
+</header>
+
+<section>
+  <h2><span class="n">§1</span>Postanowienia ogólne</h2>
+  <p>Regulamin określa zasady korzystania z aplikacji internetowej <b>PulpitOS</b> („Aplikacja”), dostępnej pod adresem <a href="https://wilczur7.github.io/pulpitos/">https://wilczur7.github.io/pulpitos/</a>.</p>
+  <ul>
+    <li>Administratorem i twórcą Aplikacji jest <b>Paweł Wilczewski</b>.</li>
+    <li>Kontakt: <a href="mailto:wilczewski.pw@gmail.com">wilczewski.pw@gmail.com</a>.</li>
+    <li>Korzystanie jest dobrowolne i nieodpłatne; akceptacja Regulaminu następuje przez rozpoczęcie korzystania z Aplikacji.</li>
+  </ul>
 </section>
-<section><h2>§2. Charakter Aplikacji i zakres usług</h2>
-<ul><li>PulpitOS jest aplikacją SPA działającą w całości po stronie klienta (w przeglądarce).</li><li>Aplikacja <b>symuluje</b> środowisko graficzne systemu operacyjnego — nie jest systemem operacyjnym ani usługą chmurową i nie oferuje gwarancji ciągłości działania (SLA).</li><li><b>Tryb demo</b> — pełna funkcjonalność lokalna bez logowania; dane wyłącznie w przeglądarce.</li><li><b>Tryb z integracją Google</b> — synchronizacja wybranych danych z Dyskiem Google przez oficjalne API (OAuth 2.0).</li></ul>
+
+<section>
+  <h2><span class="n">§2</span>Charakter Aplikacji i tryby pracy</h2>
+  <ul>
+    <li>PulpitOS jest aplikacją typu <i>single-page application</i>, działającą w całości po stronie przeglądarki Użytkownika.</li>
+    <li>Aplikacja <b>symuluje</b> środowisko graficzne systemu operacyjnego. Nie jest systemem operacyjnym ani usługą chmurową i nie oferuje gwarancji ciągłości działania (SLA).</li>
+    <li><b>Tryb demo</b> — pełna funkcjonalność lokalna bez logowania; dane wyłącznie w pamięci przeglądarki.</li>
+    <li><b>Tryb z integracją Google</b> — synchronizacja wybranych danych z Dyskiem Google przez oficjalne API (OAuth 2.0).</li>
+    <li><b>Tryb chmurowy</b> — dane przechowywane są na Dysku Google, a pamięć lokalna jest czyszczona przy zamknięciu systemu z menu Start oraz przy kolejnym uruchomieniu. Włączenie tego trybu wyłącza i blokuje automatyczne ponowne logowanie.</li>
+  </ul>
 </section>
-<section><h2>§3. Integracja z Dyskiem Google i zakresy uprawnień</h2>
-<p>Użytkownik wybiera jeden z dwóch zakresów dostępu. Zmiana zakresu odwołuje dotychczasowe uprawnienia i wymaga ponownego połączenia konta:</p>
-<ul><li><b>Tryb pełny</b> — zakresy <code>https://www.googleapis.com/auth/drive</code> oraz <code>openid email profile</code>. Aplikacja może przeglądać <b>całą strukturę Twojego Dysku Google</b> (folder po folderze), tworzyć, edytować, przenosić i usuwać pliki, a także odczytać podstawowe dane profilu: nazwę wyświetlaną, adres e-mail i zdjęcie profilowe (avatar).</li><li><b>Tryb ograniczony</b> — wyłącznie zakres <code>https://www.googleapis.com/auth/drive.file</code>. Aplikacja widzi <b>tylko te pliki i foldery, które sama utworzyła</b> (własny folder <code>PulpitOS</code>, kopie zapasowe, aplikacje HTML, tapetę). Nie ma dostępu do pozostałych, prywatnych plików na Dysku i nie pobiera danych profilu — odczytuje jedynie limit i zajętość miejsca na Dysku.</li></ul>
-<p>Użytkownik może korzystać z domyślnego Client ID Administratora albo wprowadzić własny Client ID z Google Cloud. Przy własnym Client ID Użytkownik odpowiada za jego konfigurację, bezpieczeństwo i zgodność z warunkami usług Google; Administrator nie ma dostępu do danych przesyłanych w tej konfiguracji.</p>
-<div class="note"><b>Status autoryzacji aplikacji.</b> PulpitOS znajduje się w fazie development / testing i nie przeszedł pełnej weryfikacji Google (status <code>Unverified</code>). Połączenie może wymagać dodania Użytkownika jako autoryzowanego testera w konsoli Google Cloud (OAuth consent screen). Użytkownicy spoza listy testerów mogą zobaczyć komunikaty „This app isn’t verified” / „untrusted site” i nie połączyć się z Dyskiem, dopóki Aplikacja nie uzyska statusu <code>Verified</code>.</div>
-<ul><li>Użytkownik zobowiązuje się korzystać z funkcji Dysku Google zgodnie z <a href="https://policies.google.com/terms">Warunkami korzystania z usług Google</a>.</li><li>Obowiązują limity i quota API Google; ich przekroczenie może czasowo zablokować synchronizację.</li><li>Błędy autoryzacji, odmowa dostępu i ograniczenia wynikające z polityki bezpieczeństwa Google nie stanowią wady Aplikacji.</li></ul>
+
+<section>
+  <h2><span class="n">§3</span>Integracja z Dyskiem Google i zakresy uprawnień</h2>
+  <p>Użytkownik wybiera jeden z dwóch zakresów dostępu. Zmiana zakresu odwołuje dotychczasowe uprawnienia i wymaga ponownego połączenia konta:</p>
+  <ul>
+    <li><b>Tryb pełny</b> — zakresy <code>https://www.googleapis.com/auth/drive</code> oraz <code>openid email profile</code>. Aplikacja może przeglądać <b>całą strukturę Twojego Dysku Google</b> (folder po folderze), tworzyć, edytować, przenosić i usuwać pliki, a także odczytać podstawowe dane profilu: nazwę wyświetlaną, adres e-mail i zdjęcie profilowe.</li>
+    <li><b>Tryb ograniczony</b> — wyłącznie zakres <code>https://www.googleapis.com/auth/drive.file</code>. Aplikacja widzi <b>tylko te pliki i foldery, które sama utworzyła</b>. Nie ma dostępu do pozostałych, prywatnych plików na Dysku i nie pobiera danych profilu — odczytuje jedynie limit i zajętość miejsca.</li>
+  </ul>
+  <p>Użytkownik może korzystać z domyślnego Client ID Administratora albo wprowadzić własny Client ID z Google Cloud. Przy własnym Client ID Użytkownik odpowiada za jego konfigurację, bezpieczeństwo i zgodność z warunkami usług Google; Administrator nie ma dostępu do danych przesyłanych w tej konfiguracji.</p>
+  <div class="note"><b>Status autoryzacji aplikacji.</b> PulpitOS znajduje się w fazie development / testing i nie przeszedł pełnej weryfikacji Google (status <code>Unverified</code>). Połączenie może wymagać dodania Użytkownika jako autoryzowanego testera w konsoli Google Cloud (OAuth consent screen). Użytkownicy spoza listy testerów mogą zobaczyć komunikaty „This app isn’t verified” / „untrusted site” i nie połączyć się z Dyskiem, dopóki Aplikacja nie uzyska statusu <code>Verified</code>.</div>
+  <ul>
+    <li>Użytkownik zobowiązuje się korzystać z funkcji Dysku Google zgodnie z <a href="https://policies.google.com/terms">Warunkami korzystania z usług Google</a>.</li>
+    <li>Obowiązują limity i quota API Google; ich przekroczenie może czasowo zablokować synchronizację.</li>
+    <li>Błędy autoryzacji, odmowa dostępu i ograniczenia wynikające z polityki bezpieczeństwa Google nie stanowią wady Aplikacji.</li>
+    <li>Narzędzia Google (Dokumenty, Arkusze, Prezentacje, Formularze, Rysunki, Vids, Witryny) otwierają się w nowej karcie przeglądarki i podlegają warunkom Google.</li>
+  </ul>
 </section>
-<section><h2>§4. Dane Użytkownika i ich trwałość</h2>
-<ul><li>Dane tworzone w Aplikacji są domyślnie zapisywane w pamięci lokalnej przeglądarki (localStorage / IndexedDB).</li><li>Administrator nie gwarantuje trwałości danych lokalnych — wyczyszczenie pamięci, zmiana urządzenia lub awaria przeglądarki mogą spowodować ich nieodwracalną utratę.</li><li>Synchronizacja z Dyskiem Google obejmuje folder <code>PulpitOS</code> (konfiguracja, kopia C:, aplikacje, tapeta) i jest zalecanym sposobem zabezpieczenia danych.</li><li><b>Zamknięcie systemu przez menu Start → Zamknij</b> wykonuje synchronizację przed zakończeniem pracy. Zamknięcie samej karty przeglądarki lub awaria sprzętu może uniemożliwić dokończenie zapisu.</li></ul>
+
+<section>
+  <h2><span class="n">§4</span>Sklep z aplikacjami i aplikacje HTML</h2>
+  <ul>
+    <li>Sklep udostępnia <b>publiczny katalog aplikacji</b> w trybie wyłącznie do odczytu. Aplikacja nie zapisuje w katalogu żadnych danych i nie używa tokenu dostępu.</li>
+    <li>Katalog jest publiczny, natomiast prawo dodawania, zmiany i usuwania plików ma wyłącznie jego właściciel.</li>
+    <li>Aplikacje HTML uruchamiane są w <b>izolowanej ramce</b> bez dostępu do dokumentu pulpitu ani pamięci systemu. Otrzymują jednak dostęp do interfejsu Aplikacji: odczyt i zapis plików, tworzenie skrótów, ustawienia okna oraz — za zgodą Użytkownika — operacje ryzykowne.</li>
+    <li>Instalacja aplikacji z katalogu jest <b>dobrowolna i odbywa się na ryzyko Użytkownika</b>. Administrator nie gwarantuje poprawności, bezpieczeństwa ani przydatności aplikacji pochodzących z katalogu.</li>
+    <li>Aktualizacja aplikacji zachowuje jej identyfikator i zapisany stan. Aplikacja może w tle sprawdzać dostępność aktualizacji i powiadomić Użytkownika.</li>
+    <li>Użytkownik może w każdej chwili usunąć aplikację wraz z jej skrótami; przywrócenie jest możliwe z Kosza, dopóki nie zostanie on opróżniony.</li>
+  </ul>
+  <div class="note dg"><b>Uwaga.</b> Aplikacja HTML działająca w ramce może wywoływać operacje na plikach Użytkownika. Należy instalować wyłącznie aplikacje z zaufanego katalogu. Administrator nie odpowiada za skutki działania aplikacji zainstalowanych przez Użytkownika.</div>
 </section>
-<section><h2>§5. Ograniczenia techniczne</h2>
-<ul><li>Autoryzacja Google wymaga strony serwowanej przez HTTPS lub <code>localhost</code>; przy <code>file://</code> logowanie zostanie odrzucone.</li><li>Przeglądarka może blokować okna logowania Google — należy zezwolić na wyskakujące okna dla witryny Aplikacji.</li><li>Przeglądarka systemowa osadza strony w ramce; serwisy wysyłające nagłówki <code>X-Frame-Options</code> / CSP (m.in. Google, banki) nie wyświetlą się wewnątrz okna — Aplikacja udostępnia wtedy otwarcie zewnętrzne. Sesje logowania stron trzecich nie są synchronizowane między urządzeniami.</li><li>Obowiązują limity rozmiaru importowanych plików oraz limity pamięci przeglądarki; w trybie awaryjnym dane mogą istnieć tylko w bieżącej sesji.</li><li>Aplikacja wymaga nowoczesnej przeglądarki z obsługą ES2017+, IndexedDB i Pointer Events.</li></ul>
+
+<section>
+  <h2><span class="n">§5</span>Dane Użytkownika i ich trwałość</h2>
+  <ul>
+    <li>Dane tworzone w Aplikacji są domyślnie zapisywane w pamięci lokalnej przeglądarki (localStorage / IndexedDB).</li>
+    <li>Administrator nie gwarantuje trwałości danych lokalnych — wyczyszczenie pamięci, zmiana urządzenia lub awaria przeglądarki mogą spowodować ich nieodwracalną utratę.</li>
+    <li>Synchronizacja z Dyskiem Google obejmuje folder <code>PulpitOS</code> (konfiguracja, kopia dysku C:, aplikacje, tapeta) i jest zalecanym sposobem zabezpieczenia danych.</li>
+    <li><b>Zamknięcie systemu przez menu Start → Zamknij</b> lub <b>Wyloguj</b> wykonuje synchronizację przed zakończeniem pracy. Zamknięcie samej karty przeglądarki lub awaria sprzętu może uniemożliwić dokończenie zapisu.</li>
+    <li>Funkcja <b>Usuń dane z Dysku Google</b> kasuje folder <code>PulpitOS</code>. Jest to operacja nieodwracalna z poziomu Aplikacji, jeśli Użytkownik wybierze usunięcie trwałe.</li>
+  </ul>
 </section>
-<section><h2>§6. Ograniczenie odpowiedzialności</h2>
-<p>Aplikacja jest dostarczana w stanie, w jakim się znajduje („as is”), bez gwarancji wyraźnych lub dorozumianych, w tym przydatności handlowej lub do określonego celu.</p>
-<ul><li>Administrator nie odpowiada za chwilową lub stałą niedostępność Aplikacji (np. awarię GitHub Pages) ani za działanie usług Google.</li><li>Administrator nie odpowiada za utratę danych wynikającą z działania Użytkownika, awarii sprzętu lub oprogramowania po stronie Użytkownika.</li><li>Administrator nie odpowiada za szkody powstałe w wyniku korzystania lub niemożności korzystania z Aplikacji, w zakresie dopuszczalnym przez prawo.</li><li>Administrator nie odpowiada za treść, polityki prywatności i praktyki stron osób trzecich otwieranych w Aplikacji.</li></ul>
+
+<section>
+  <h2><span class="n">§6</span>Ograniczenia techniczne</h2>
+  <ul>
+    <li>Przeglądarka może blokować okna logowania Google — należy zezwolić na wyskakujące okna dla witryny Aplikacji.</li>
+    <li>Przeglądarka systemowa osadza strony w ramce; serwisy wysyłające nagłówki <code>X-Frame-Options</code> / CSP nie wyświetlają się wewnątrz okna — Aplikacja otwiera je wtedy w nowej karcie. Sesje logowania stron trzecich nie są synchronizowane między urządzeniami.</li>
+    <li>W trybie awaryjnym dane mogą istnieć tylko w bieżącej sesji.</li>
+    <li>Aplikacja wymaga nowoczesnej przeglądarki z obsługą ES2017+, IndexedDB i Pointer Events.</li>
+  </ul>
+  <h3>Limity domyślne</h3>
+  <table>
+    <tr><th>Zasób</th><th>Limit</th></tr>
+    <tr><td>Kod aplikacji HTML</td><td>8 MB</td></tr>
+    <tr><td>Odczyt pliku (<code>fs.read</code>)</td><td>16 MB</td></tr>
+    <tr><td>Zapis binarny / wysyłka</td><td>32 MB</td></tr>
+    <tr><td>Import pojedynczego pliku</td><td>80 MB</td></tr>
+    <tr><td>Obraz ikony</td><td>8 MB, skalowany do 128 px</td></tr>
+    <tr><td>Archiwum folderu (.zip)</td><td>4000 elementów / 250 MB</td></tr>
+    <tr><td>Historia konsoli</td><td>150 poleceń</td></tr>
+  </table>
+  <p>Limity aplikacji można zmienić w <b>Ustawienia → Aplikacje</b>. Obowiązują również limity pamięci przeglądarki.</p>
 </section>
-<section><h2>§7. Własność intelektualna</h2>
-<ul><li>Prawa autorskie do kodu, grafiki, interfejsu i koncepcji PulpitOS przysługują Administratorowi, z zastrzeżeniem praw do bibliotek open-source i zasobów Google, które podlegają własnym licencjom.</li><li>Użytkownik otrzymuje nieodpłatną, niewyłączną licencję na korzystanie z Aplikacji do celów osobistych, niekomercyjnych.</li><li>Znaki towarowe Google, Dysk Google i inne nazwy produktów należą do ich właścicieli i są używane wyłącznie w celu opisania integracji.</li></ul>
+
+<section>
+  <h2><span class="n">§7</span>Przeglądarka systemowa i strony osób trzecich</h2>
+  <p>Aplikacja może zawierać odnośniki do stron internetowych osób trzecich oraz osadzać je w oknie przeglądarki systemowej. Administrator nie odpowiada za treść, polityki prywatności ani praktyki tych stron. Korzystanie z nich odbywa się na warunkach określonych przez ich operatorów.</p>
 </section>
-<section><h2>§8. Zmiany Regulaminu</h2>
-<p>Administrator może zmienić Regulamin, w szczególności w celu dostosowania go do zmian prawa lub funkcjonalności Aplikacji. Zaktualizowana wersja jest publikowana w Aplikacji; dalsze korzystanie oznacza akceptację nowych warunków.</p>
+
+<section>
+  <h2><span class="n">§8</span>Ograniczenie odpowiedzialności</h2>
+  <p>Aplikacja jest dostarczana w stanie, w jakim się znajduje („as is”), bez gwarancji wyraźnych lub dorozumianych, w tym przydatności handlowej lub do określonego celu.</p>
+  <ul>
+    <li>Administrator nie odpowiada za chwilową lub stałą niedostępność Aplikacji ani za działanie usług Google.</li>
+    <li>Administrator nie odpowiada za utratę danych wynikającą z działania Użytkownika, awarii sprzętu lub oprogramowania po stronie Użytkownika.</li>
+    <li>Administrator nie odpowiada za szkody powstałe w wyniku korzystania lub niemożności korzystania z Aplikacji, w zakresie dopuszczalnym przez prawo.</li>
+    <li>Administrator nie odpowiada za działanie aplikacji HTML zainstalowanych przez Użytkownika ani za treść i praktyki stron osób trzecich.</li>
+  </ul>
 </section>
-<section><h2>§9. Postanowienia końcowe</h2>
-<ul><li>W sprawach nieuregulowanych zastosowanie mają przepisy prawa polskiego, w szczególności Kodeksu cywilnego.</li><li>Spory rozstrzygane są polubownie, a w razie niepowodzenia — przez sąd powszechny właściwy dla miejsca zamieszkania Administratora.</li><li>Zasady przetwarzania danych osobowych określa odrębna Polityka Prywatności Aplikacji.</li></ul>
+
+<section>
+  <h2><span class="n">§9</span>Własność intelektualna</h2>
+  <ul>
+    <li>Prawa autorskie do kodu, grafiki, interfejsu i koncepcji PulpitOS przysługują Administratorowi, z zastrzeżeniem praw do bibliotek open-source, które podlegają własnym licencjom.</li>
+    <li>Użytkownik otrzymuje nieodpłatną, niewyłączną licencję na korzystanie z Aplikacji do celów osobistych, niekomercyjnych.</li>
+    <li>Znaki towarowe Google, Dysk Google i inne nazwy produktów należą do ich właścicieli i są używane wyłącznie w celu opisania integracji.</li>
+    <li>Prawa do aplikacji pochodzących z katalogu przysługują ich twórcom; Administrator nie udziela na nie licencji we własnym imieniu.</li>
+  </ul>
 </section>
-<footer><span>PulpitOS © 2026 Paweł Wilczewski</span><a href="index.html">← Wróć do pulpitu</a></footer>
+
+<section>
+  <h2><span class="n">§10</span>Zmiany Regulaminu</h2>
+  <p>Administrator może zmienić Regulamin, w szczególności w celu dostosowania go do zmian prawa lub funkcjonalności Aplikacji. Zaktualizowana wersja jest publikowana wraz z Aplikacją; dalsze korzystanie oznacza akceptację nowych warunków.</p>
+</section>
+
+<section>
+  <h2><span class="n">§11</span>Postanowienia końcowe</h2>
+  <ul>
+    <li>W sprawach nieuregulowanych zastosowanie mają przepisy prawa polskiego, w szczególności Kodeksu cywilnego.</li>
+    <li>Spory rozstrzygane są polubownie, a w razie niepowodzenia — przez sąd powszechny właściwy dla miejsca zamieszkania Administratora.</li>
+    <li>Zasady przetwarzania danych osobowych określa odrębna <a href="privacy.html">Polityka Prywatności</a> Aplikacji.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>PulpitOS © 2026 Paweł Wilczewski</span>
+  <a href="index.html">← Wróć do pulpitu</a>
+</footer>
 </main>
 </body>
 </html>

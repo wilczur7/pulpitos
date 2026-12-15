@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.21 — Web Desktop</title>
+<title>PulpitOS 1.21.1 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -878,7 +878,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.21';
+const VER = '1.21.1';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -5880,7 +5880,7 @@ function appDesc(id) {
   };
 }
 const builtinApps = () => BUILTIN.map(b => appDesc(b.id)).filter(Boolean);
-const allApps = () => builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean));
+const allApps = () => (window.__osSortApps ? window.__osSortApps(builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))) : (builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))));
 
 function setAppWin(id, w) {
   const d = appDesc(id);
@@ -9117,105 +9117,188 @@ const BAT_CLEAN = [
 ].join('\n');
 
 const DOCS_TXT = [
-'PulpitOS ' + VER + ' — pełna dokumentacja systemu i API', '',
-'1. STRUKTURA DYSKU C:',
-'C:\\aplikacje — pliki .html aplikacji',
-'C:\\aplikacje\\appdata — stan aplikacji (JSON per aplikacja)',
-'C:\\użytkownik — pulpit, dokumenty, pobrane, zdjęcia, muzyka, wideo, strony www',
-'C:\\system — dokumentacja, logs, config, skrypty', '',
-'2. PULPIT — SIATKA KANONICZNA',
-'Układ ikon jest zapisany jako stała liczba kolumn i wierszy',
-'(Ustawienia → Eksplorator plików). Rozmiar komórki i ikony wylicza',
-'się z ekranu, więc po zalogowaniu na innym urządzeniu ikony zajmują',
-'dokładnie te same sloty — kosztem wielkości kafelka, nie układu.',
-'Przeciągnij ikonę, aby ją przestawić. Shift przy upuszczaniu =',
-'ustawienie swobodne (zapisywane jako ułamek ekranu 0–1).',
-'„Dopasuj do tego ekranu” przelicza siatkę pod bieżącą rozdzielczość.',
-'„Układ tylko na tym urządzeniu” wyłącza synchronizację pozycji.', '',
-'3. KONTO UŻYTKOWNIKA',
-'Po zalogowaniu nazwa pobierana jest z konta Google (displayName),',
-'a avatar ze zdjęcia profilowego. Własna nazwa i avatar mają',
-'priorytet, gdy włączysz „Używaj własnej nazwy” (Ustawienia → Konto).',
-'Profil synchronizuje się z konfiguracją na Dysku Google.',
-'Chip konta na pasku zadań pokazuje aktualną nazwę i status.', '',
-'4. EKSPLORATOR PLIKÓW',
-'Foldery ZAWSZE na górze listy, niezależnie od sortowania i kierunku.',
-'Ustawienia → Eksplorator plików: widok, sortowanie, kierunek,',
-'rozmiar kafelka, miniatury obrazów, panel boczny, pasek stanu,',
-'potwierdzanie kosza, otwieranie pojedynczym kliknięciem,',
-'katalog startowy oraz kanoniczna siatka pulpitu.', '',
-'5. DYSK GOOGLE I SYNCHRONIZACJA',
-'• Po zalogowaniu pełna synchronizacja startuje NATYCHMIAST.',
-'• Strukturę folderów odtwarzano 1:1 (bez spłaszczania).',
-'• Backup C: trafia do folderu PulpitOS na Drive (znacznik kopii).',
-'• Dynamiczna sync po operacjach + pełna co N minut (bezczynność).',
-'• ZAMKNIĘCIE SYSTEMU z menu Start wykonuje synchronizację',
-'  (Ustawienia → Dysk Google → „Synchronizuj przy zamykaniu”).',
-'  Zamknięcie karty przeglądarki nie daje czasu na sync — używaj menu Start.',
-'• Tryb chmurowy: dane tylko na Drive, czyszczenie pamięci lokalnej',
-'  przy zamknięciu i przy starcie; auto-logowanie wyłączone i zablokowane.', '',
-'6. MULTIMEDIA',
-'Muzyka: lista odtwarzania z całego systemu, losowość, powtarzanie',
-'(lista/utwór), szukajka, suwak pozycji i głośności.',
-'Wideo: playlista, pełny ekran, picture-in-picture, sterowanie pozycją.',
-'Zdjęcia: galeria miniatur, podgląd z zoomem/obrotem, klawisze ←/→,',
-'„Ustaw jako tapetę” (tapeta synchronizowana z Drive), pobieranie.',
-'Dwuklik pliku audio/wideo/obrazu otwiera właściwą aplikację.',
-'PPM → „Otwórz za pomocą” → „Podgląd systemowy” = stary podgląd.',
-'Głośnik na pasku zadań wycisza także odtwarzacze.', '',
-'7. PRZEGLĄDARKA SYSTEMOWA',
-'Karty, pasek adresu z podpowiedziami (zakładki + historia),',
-'wstecz/dalej/odśwież, pasek zakładek, historia, strona główna.',
-'Zakładki, historia i strona główna SYNCHRONIZUJĄ SIĘ z Drive.',
-'Pliki .html/.htm otwierają się w przeglądarce w izolowanej ramce',
-'(skrypty działają, brak dostępu do systemu i localStorage).',
-'OGRANICZENIA (nie do obejścia w pojedynczym pliku HTML):',
-'• Serwisy z X-Frame-Options/CSP (Google, banki, większość logowań)',
-'  nie wyświetlą się w ramce — system pokaże ekran z przyciskiem',
-'  „Otwórz w nowej karcie”.',
-'• Logowanie w ramce zależy od ciasteczek stron trzecich przeglądarki;',
-'  sesji logowania nie da się zsynchronizować między komputerami.',
-'• Wyszukiwanie (fraza bez adresu) otwiera Google zewnętrznie.', '',
-'8. SKRÓTY DO STRON WWW',
-'Tworzenie: PPM pulpitu → Nowy → Skrót do strony WWW…, menu Start →',
-'Nowy skrót, przycisk Skrót w eksploratorze, konsola: url Nazwa | adres.',
-'Skrót otwiera się w przeglądarce systemowej; PPM → „Otwórz w nowej',
-'karcie” otwiera zewnętrznie. Edycja nazwy/adresu/ikony, kopiowanie',
-'adresu, pobieranie .url. Upuszczenie pliku .url tworzy skrót.', '',
-'9. NOTATNIK',
-'Otwiera się zawsze w widoku tekstowym, z kursorem na początku pliku.',
-'Autosave po 900 ms, Ctrl+S, podgląd Markdown, zapis jako, pobieranie.', '',
-'10. SKRYPTY .BAT',
-'Tworzenie: Nowy → Skrypt wsadowy, batnew, edytor z listą poleceń.',
-'Uruchamianie: dwuklik, PPM → Uruchom, run plik.bat, runbg (log w logs).',
-'Składnia: @echo off, rem, set X=1, set /a N=N+1, %X%, :etykieta,',
-'goto, if [not] exist, if "%X%"=="1" ... else ..., call, pause, exit /b.',
-'Zmienne: %CD% %DATE% %TIME% %USERNAME% (nazwa konta) %VER% %ANSWER%.', '',
-'11. API APLIKACJI HTML', SDK, '',
-'METODY',
-'system.info / system.theme / system.icons / system.repair / system.log',
-'fs.list / fs.stat / fs.search / fs.read / fs.readBlob',
-'fs.write / fs.writeBlob / fs.create / fs.rename / fs.move',
-'fs.setIcon / fs.delete / fs.restore / fs.purge',
-'app.state({key[,value]}) — stan synchronizowany z Drive',
-'bat.run / bat.list / bat.exec',
-'desktop.icons / appShortcut / sysIcon / shortcut / urlShortcut',
-'desktop.urlShortcuts / wallpaper / arrange',
-'drive.status / sync / mirror / appsSync / configSync / upload',
-'apps.list / open / edit / delete / window / pin / unpin',
-'apps.quickActions / download',
-'windows.setTitle / getSize / setSize / maximize / minimize / close',
-'ui.toast / confirm / prompt / pickIcon / shortcutPicker', '',
-'ZDARZENIA',
-'ready, theme.change, quickAction, file.open, fs.change, drive.change', '',
-'12. ROZWIĄZYWANIE PROBLEMÓW',
-'• OAuth wymaga HTTP(S) — przy file:// użyj python -m http.server.',
-'• Okno logowania zablokowane → zezwól na popupy dla witryny.',
-'• Strona nie wyświetla się w przeglądarce → „Otwórz zewnętrznie”.',
-'• Ikony pulpitu rozjechane → Ustawienia → Eksplorator → Przywróć 12×7.',
-'• Uszkodzony stan → Ustawienia → System → Napraw system plików.',
-'• Pełny reset → Ustawienia → System → Przywróć stan fabryczny',
-'  (pliki na Dysku Google pozostają nienaruszone).'
+'PulpitOS ' + VER + ' — API dla twórców aplikacji', '',
+'Ten dokument opisuje wyłącznie to, co jest potrzebne do napisania własnej',
+'aplikacji HTML działającej wewnątrz PulpitOS. Nie opisuje wnętrza systemu.', '',
+'═══════════════════════════════════════════════',
+'1. CZYM JEST APLIKACJA PULPITOS',
+'═══════════════════════════════════════════════',
+'Aplikacja to jeden plik .html. System ładuje go do <iframe sandbox> i renderuje',
+'w oknie. Nie ma backendu, nie ma bundlera, nie ma zależności do instalacji.',
+'Plik wrzucasz przez: menu Start → Dodaj aplikację HTML, albo PPM pliku .html',
+'→ Zainstaluj jako aplikację, albo ze Sklepu z aplikacjami.', '',
+'Ramka ma flagi: allow-scripts allow-modals allow-forms allow-popups allow-downloads.',
+'NIE ma allow-same-origin. Konsekwencje, o których musisz wiedzieć od razu:',
+'  • origin jest nieprzezroczysty → localStorage i sessionStorage RZUCAJĄ wyjątek,',
+'  • nie sięgniesz do parent.document ani do zmiennych systemu,',
+'  • jedyny kanał do systemu to postMessage (most API opisany niżej).',
+'Zamiast localStorage używaj app.state — zapisuje się na dysku C: i w chmurze.', '',
+'═══════════════════════════════════════════════',
+'2. PIERWSZA APLIKACJA W 60 SEKUND',
+'═══════════════════════════════════════════════',
+'Wklej poniższy kod do pliku .html i zainstaluj go w systemie.', '',
+'<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8">',
+'<title>Moja aplikacja</title></head><body>',
+'<h1 id="n">Licznik: 0</h1><button id="b">Dodaj</button>',
+'<script>',
+'const OS=(function(){let i=0;const p={},ev={};',
+'addEventListener("message",function(e){const d=e.data;',
+'if(!d||d.channel!=="pulpitos")return;',
+'if(d.id!=null&&p[d.id]){const f=p[d.id];delete p[d.id];',
+'d.ok?f.res(d.result):f.rej(new Error(d.error))}',
+'else if(d.event&&ev[d.event])ev[d.event].forEach(f=>f(d.data))});',
+'return{call:function(m,params){return new Promise(function(res,rej){',
+'const id=++i;p[id]={res:res,rej:rej};',
+'parent.postMessage({channel:"pulpitos",id:id,method:m,params:params||{}},"*")})},',
+'on:function(n,f){(ev[n]=ev[n]||[]).push(f)}}})();',
+'',
+'let n=0;',
+'OS.on("ready", async (info)=>{',
+'  const s = await OS.call("app.state",{key:"main"});',
+'  n = (s && s.data && s.data.n) || 0;',
+'  document.getElementById("n").textContent = "Licznik: " + n;',
+'});',
+'document.getElementById("b").onclick = async ()=>{',
+'  n++; document.getElementById("n").textContent = "Licznik: " + n;',
+'  await OS.call("app.state",{key:"main",value:{n:n}});',
+'};',
+'<\/script></body></html>', '',
+'Każde wywołanie OS.call zwraca Promise. Błąd przychodzi jako reject(Error).', '',
+'═══════════════════════════════════════════════',
+'3. CYKL ŻYCIA I ZDARZENIA',
+'═══════════════════════════════════════════════',
+'OS.on("ready", info => {...})',
+'  Odpala raz, gdy most jest gotowy. info zawiera:',
+'  { system, version, accent, theme, mode, appId, appName, dirs, limits }',
+'  Dopiero tutaj wywołuj API — wcześniej most może nie odpowiadać.', '',
+'OS.on("theme.change", i => {...})     zmiana motywu: i.mode = "dark" | "light"',
+'OS.on("quickAction", i => {...})      kliknięcie akcji z menu paska zadań: i.action',
+'OS.on("file.open", i => {...})        użytkownik otworzył plik Twoją aplikacją',
+'OS.on("fs.change", () => {...})       zmiana w systemie plików',
+'OS.on("drive.change", () => {...})    zmiana stanu Dysku Google', '',
+'Motyw przewodni systemu przekazany jest w info.accent i info.theme — warto się',
+'dostosować, żeby aplikacja nie wyglądała obco.', '',
+'═══════════════════════════════════════════════',
+'4. STAN APLIKACJI — app.state',
+'═══════════════════════════════════════════════',
+'await OS.call("app.state", { key:"scores", value:[{name:"Jan",score:120}] })',
+'const r = await OS.call("app.state", { key:"scores" })', '',
+'Odpowiedź odczytu:',
+'  r.value   — surowy tekst zapisany w pliku (zgodność wsteczna)',
+'  r.json    — sparsowany obiekt albo null',
+'  r.data    — json, a gdy nie-JSON: value. Tego pola używaj domyślnie.',
+'  r.exists  — czy plik stanu istnieje', '',
+'Pułapka: r.value jest STRINGIEM. Jeśli napiszesz r.value.length expecting tablicy,',
+'dostaniesz długość tekstu. Używaj r.data albo r.json.', '',
+'Plik stanu ląduje w C:\\aplikacje\\appdata\\<Twoja aplikacja>\\<key>.json',
+'i jest synchronizowany z Dyskiem Google. Aktualizacja aplikacji zachowuje stan.', '',
+'═══════════════════════════════════════════════',
+'5. OKNO — rozmiar, tytuł, akcje',
+'═══════════════════════════════════════════════',
+'await OS.call("apps.window", {',
+'  width:900, height:640, minWidth:480, minHeight:360,',
+'  resizable:true, applyNow:true })', '',
+'applyNow:true stosuje rozmiar NATYCHMIAST do otwartego okna.',
+'Bez tej flagi wartości zapiszą się w profilu i zadziałają przy kolejnym uruchomieniu.', '',
+'await OS.call("windows.setTitle", { title:"Nowy tytuł" })',
+'await OS.call("windows.setSize",  { width:1000, height:700 })  // tylko bieżące okno',
+'await OS.call("windows.getSize")   // {width,height,minWidth,minHeight,resizable,maximized}',
+'await OS.call("windows.maximize") / "windows.minimize" / "windows.close"', '',
+'Akcje szybkie (prawy klik na ikonie aplikacji w pasku zadań):',
+'await OS.call("apps.quickActions", { actions:[',
+'  { id:"save", label:"Zapisz", icon:"save" },',
+'  { id:"new",  label:"Nowy",   icon:"plus" } ] })',
+'OS.on("quickAction", i => { if(i.action==="save") save() })', '',
+'═══════════════════════════════════════════════',
+'6. IKONA APLIKACJI',
+'═══════════════════════════════════════════════',
+'Najprościej: zadeklaruj ją w metadanych pliku (sekcja 10) — wtedy jest widoczna',
+'w Sklepie, na pulpicie, w menu Start, na pasku zadań i w pasku tytułu okna.', '',
+'Z kodu możesz zmienić ikonę WĘZŁA (pliku, folderu, skrótu):',
+'await OS.call("fs.setIcon", { id:nodeId, preset:"cmd" })',
+'await OS.call("fs.setIcon", { id:nodeId, dataURL:"data:image/png;base64,..." })', '',
+'Systemowy wybór ikony (zwraca {preset} albo {data}):',
+'const r = await OS.call("ui.pickIcon", { title:"Ikona" })', '',
+'Uwaga: NIE MA metody apps.setIcon. Ikony profilu aplikacji nie zmienisz jednym',
+'wywołaniem z kodu — ustaw ją przy instalacji lub we Właściwościach aplikacji.', '',
+'═══════════════════════════════════════════════',
+'7. SYSTEM PLIKÓW — fs.*',
+'═══════════════════════════════════════════════',
+'Węzeł (node) to plik, folder albo skrót. Ma id, name, type, parent, size, modified.',
+'Stałe katalogi dostajesz w info.dirs: desktop, apps, appdata, documents,',
+'downloads, pictures, music, videos, web, system, scripts, logs.', '',
+'await OS.call("fs.list",   { parent: info.dirs.documents })   // → [nodeInfo]',
+'await OS.call("fs.stat",   { id })                            // → nodeInfo',
+'await OS.call("fs.search", { query:"raport" })                // → [nodeInfo]',
+'await OS.call("fs.read",   { id })                            // → {text,name}',
+'await OS.call("fs.readBlob",{ id })                           // → {dataURL,name}',
+'await OS.call("fs.write",  { id, content:"tekst" })',
+'await OS.call("fs.writeBlob",{ id, dataURL })',
+'await OS.call("fs.create", { type:"text", parent:info.dirs.documents,',
+'                             name:"notatka.txt", content:"treść" })',
+'await OS.call("fs.rename", { id, name:"nowa.txt" })',
+'await OS.call("fs.move",   { ids:[id], parent:docId })',
+'await OS.call("fs.delete", { ids:[id] })    // do kosza, odwracalne',
+'await OS.call("fs.restore",{ ids:[id] })',
+'await OS.call("fs.purge",  { ids:[id] })    // TRWALE — wymaga zgody użytkownika', '',
+'type: "folder" | "text" | "file". Operacje na Dysku Google (Z:) działają tak samo.', '',
+'═══════════════════════════════════════════════',
+'8. PULPIT, SKRÓTY, UI',
+'═══════════════════════════════════════════════',
+'await OS.call("desktop.icons")',
+'await OS.call("desktop.appShortcut", { app:"custom:<id>" })',
+'await OS.call("desktop.shortcut", { target:{nodeId:id}, name:"Skrót",',
+'                                    iconData:dataURL })',
+'await OS.call("desktop.urlShortcut", { url:"https://...", name:"Strona" })',
+'await OS.call("desktop.wallpaper", { preset:"aurora" })',
+'await OS.call("desktop.arrange")', '',
+'await OS.call("ui.toast",   { message:"Zapisano", type:"success" })',
+'const ok = await OS.call("ui.confirm", { message:"Usunąć?", danger:true })',
+'const s  = await OS.call("ui.prompt",  { title:"Nazwa", value:"" })', '',
+'═══════════════════════════════════════════════',
+'9. POZOSTAŁE GRUPY',
+'═══════════════════════════════════════════════',
+'system.info / system.theme / system.icons / system.log',
+'apps.list / apps.open / apps.edit / apps.delete / apps.pin / apps.unpin',
+'apps.download / apps.quickActions / apps.window',
+'drive.status / drive.sync / drive.upload',
+'bat.list / bat.run / bat.exec   (powłoka wywołana z aplikacji jest ograniczona)', '',
+'═══════════════════════════════════════════════',
+'10. METADANE I PUBLIKACJA W SKLEPIE',
+'═══════════════════════════════════════════════',
+'Na początku pliku .html możesz umieścić blok metadanych:', '',
+'<!-- PULPITOS-META',
+'{',
+'  "name": "Moja aplikacja",',
+'  "desc": "Krótki opis widoczny w Sklepie.",',
+'  "version": "1.0",',
+'  "icon": "cmd",',
+'  "win": { "w":900, "h":640, "minW":480, "minH":360 }',
+'}',
+'/PULPITOS-META -->', '',
+'icon: nazwa presetu systemowego albo pełny data:image/png;base64,...',
+'Obsługiwany jest też zapis liniowy "name: Wartość" oraz starszy <!-- pulpitos:{...} -->.', '',
+'Kategoria w Sklepie pochodzi z nazwy pliku: ~Gry~Snake.html → kategoria "Gry",',
+'nazwa "Snake". Znaczniki nigdy nie pojawiają się w nazwie wyświetlanej.',
+'Aktualizacja jest wykrywana po polu version albo po sha pliku.', '',
+'═══════════════════════════════════════════════',
+'11. LIMITY',
+'═══════════════════════════════════════════════',
+'Kod aplikacji        8 MB      (info.limits.code)',
+'fs.read              16 MB',
+'Zapis binarny        32 MB',
+'Import pliku         80 MB',
+'Obraz ikony          8 MB, skalowany do 128 px', '',
+'═══════════════════════════════════════════════',
+'12. DEBUGOWANIE',
+'═══════════════════════════════════════════════',
+'• Aplikacja nie startuje → otwórz DevTools, przełącz kontekst na ramkę aplikacji.',
+'• OS.call wisi → wywołujesz przed zdarzeniem "ready".',
+'• localStorage rzuca SecurityError → to normalne w piaskownicy, użyj app.state.',
+'• Stan nie wraca → czytasz r.value zamiast r.data / r.json.',
+'• Rozmiar okna się nie zmienia → brakuje applyNow:true.',
+'• Ikona się nie zmienia → użyj metadanych albo fs.setIcon na węźle.', '',
+'Pełna, interaktywna wersja tej dokumentacji: plik api.html obok index.html.'
 ].join('\n');
 
 const WELCOME_TXT = [
@@ -10766,6 +10849,102 @@ setTimeout(function(){
   }catch(e){}},9000);
 });
 window.__os121=true;
+/* === OSMENU === */
+(function(){
+'use strict';
+function S(){try{return state}catch(e){return null}}
+function sec(k,f){try{f()}catch(e){console.warn('OSMENU '+k,e)}}
+function U(){var s=S();if(!s)return{};if(!s.appUsage)s.appUsage={};return s.appUsage}
+function keyOf(d){return d.custom?('custom:'+d.appId):d.id}
+function markUse(k){try{var u=U(),e=u[k]||{n:0,last:0,ms:0};e.n=(e.n||0)+1;e.last=Date.now();u[k]=e;save()}catch(e){}}
+function addTime(k,ms){try{var u=U(),e=u[k]||{n:0,last:0,ms:0};e.ms=(e.ms||0)+Math.max(0,ms|0);u[k]=e;save()}catch(e){}}
+
+window.__osSortApps=function(list){
+try{
+var s=S();if(!s||!list||!list.slice)return list;
+var mode=(s.settings&&s.settings.startSort)||'recent',u=s.appUsage||{},a=list.slice();
+var nm=function(x,y){return x.name.localeCompare(y.name,'pl')};
+if(mode==='alpha')a.sort(nm);
+else if(mode==='frequent')a.sort(function(x,y){
+var p=u[keyOf(x)]||{},q=u[keyOf(y)]||{};
+var d=(q.ms||0)-(p.ms||0);if(d)return d;
+d=(q.n||0)-(p.n||0);if(d)return d;return nm(x,y)});
+else a.sort(function(x,y){
+var p=u[keyOf(x)]||{},q=u[keyOf(y)]||{};
+var d=(q.last||0)-(p.last||0);if(d)return d;
+d=(q.n||0)-(p.n||0);if(d)return d;return nm(x,y)});
+return a;
+}catch(e){return list}};
+
+sec('usage',function(){
+if(typeof appDesc==='function'&&!window.__osmAd){
+window.__osmAd=1;var _ad=appDesc;
+appDesc=function(id){
+var d=_ad(id);
+try{if(d&&typeof d.run==='function'&&!d.__osm){
+var r=d.run,k=keyOf(d);
+d.run=function(){markUse(k);return r.apply(this,arguments)};d.__osm=1}}catch(e){}
+return d}}
+if(typeof createWindow==='function'&&!window.__osmCw){
+window.__osmCw=1;var _cw=createWindow;
+createWindow=function(o){
+var t0=Date.now(),w=_cw(o);
+try{var k=null,kind=String(o&&o.kind||'');
+if(kind.indexOf('custom:')===0)k=kind;
+else if(o&&o.appId&&appDesc(o.appId))k=String(o.appId);
+if(k&&w&&w.cleanup&&!w.__osmT){w.__osmT=1;w.cleanup.push(function(){addTime(k,Date.now()-t0)})}}catch(e){}
+return w}}
+});
+
+sec('sync',function(){
+var D=Drive;if(!D)return;
+if(typeof D.buildConfig==='function'&&!D.__osmBc){
+D.__osmBc=1;var _b=D.buildConfig;
+D.buildConfig=function(){return Promise.resolve(_b.apply(D,arguments)).then(function(str){
+try{var o=JSON.parse(str);o.appUsage=S().appUsage||{};return JSON.stringify(o)}catch(e){return str}})}}
+if(typeof D.applyConfig==='function'&&!D.__osmAc){
+D.__osmAc=1;var _a=D.applyConfig;
+D.applyConfig=function(d){
+try{if(d&&d.appUsage){var s=S();s.appUsage=s.appUsage||{};
+for(var k in d.appUsage){var x=s.appUsage[k]||{n:0,last:0,ms:0},y=d.appUsage[k]||{};
+s.appUsage[k]={n:Math.max(x.n||0,y.n||0),last:Math.max(x.last||0,y.last||0),ms:Math.max(x.ms||0,y.ms||0)}}}}catch(e){}
+return _a.apply(D,arguments)}}
+});
+
+function decorate(){
+try{
+var pane=document.querySelector('.set-pane');if(!pane||pane.__osmSort)return;
+var h2=pane.querySelector('h2');if(!h2||!/Personalizacja/.test(h2.textContent||''))return;
+pane.__osmSort=1;
+var s=S();s.settings.startSort=s.settings.startSort||'recent';
+var card=h('div','set-card','<h3>'+gl('grid',15)+'Kolejność aplikacji w menu Start</h3>'+
+'<div class="set-row"><span class="lbl">Sortuj według</span><select class="inp" id="osmSort" style="width:260px">'+
+'<option value="recent">Ostatnio używanych</option>'+
+'<option value="frequent">Najdłużej / najczęściej używanych</option>'+
+'<option value="alpha">Alfabetycznie</option></select></div>'+
+'<div class="hint">Kolejność dotyczy widoku głównego menu Start. Ustawienie oraz statystyka użycia są synchronizowane z Dyskiem Google razem z konfiguracją.</div>'+
+'<div class="set-row"><button class="btn" id="osmReset">Wyzeruj statystykę użycia</button></div>');
+pane.append(card);
+var sel=$('#osmSort',card);sel.value=s.settings.startSort;
+sel.onchange=function(){s.settings.startSort=this.value;save();
+try{if(typeof startOpen!=='undefined'&&startOpen)renderStart()}catch(e){}
+toast('Kolejność aplikacji zmieniona.',{type:'success',timeout:2200})};
+$('#osmReset',card).onclick=function(){
+confirmDlg('Wyzerować licznik uruchomień i czas używania aplikacji?',{okLabel:'Wyzeruj'}).then(function(ok){
+if(!ok)return;S().appUsage={};save();
+try{if(typeof startOpen!=='undefined'&&startOpen)renderStart()}catch(e){}
+toast('Statystyka wyzerowana.',{type:'success'})})};
+}catch(e){}
+}
+var raf=0;
+new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;decorate()})})
+.observe(document.body,{childList:true,subtree:true});
+function ready(f){var t=0;(function w(){try{if(S()&&S().nodes)return f()}catch(e){}
+if(t++>300)return;setTimeout(w,60)})()}
+ready(function(){var s=S();s.settings.startSort=s.settings.startSort||'recent';U();decorate()});
+window.__osmenu=true;
+})();
+/* === /OSMENU === */
 })();
 </script>
 </body>

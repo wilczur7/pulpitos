@@ -3,75 +3,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>Polityka Prywatności — PulpitOS</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#070d1a;color:#eef5ff;line-height:1.7;padding:32px 18px}
-main{max-width:860px;margin:0 auto}
-.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;color:#4cc2ff;border:1px solid rgba(76,194,255,.4);background:rgba(76,194,255,.1);padding:3px 10px;border-radius:20px}
-h1{font-size:26px;font-weight:700;margin:14px 0 6px}
-.upd{color:#9caac1;font-size:12.5px;margin-bottom:26px}
-section{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px 20px;margin-bottom:14px}
-h2{font-size:15.5px;color:#4cc2ff;margin-bottom:10px}
-h3{font-size:13.5px;margin:14px 0 6px}
-p{font-size:13.5px;color:#c9d6ea;margin:8px 0}
-ul{margin:8px 0 8px 20px;font-size:13.5px;color:#c9d6ea}
-li{margin:5px 0}
-code{font-family:Consolas,monospace;font-size:12px;background:rgba(76,194,255,.13);color:#8fd8ff;padding:1px 6px;border-radius:5px;word-break:break-word}
-a{color:#4cc2ff}
-.note{border-left:3px solid #ffc83d;background:rgba(255,200,61,.08);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:13px;color:#e7d9b0}
-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#66758e;font-size:12px;padding:18px 4px}
-@media(max-width:600px){body{padding:18px 12px}h1{font-size:21px}}</style>
+<style>
+:root{--bg:#060b16;--sf:rgba(19,27,44,.86);--so:#141c2c;--so2:#0d1424;
+--st:rgba(255,255,255,.10);--st2:rgba(255,255,255,.20);
+--tx:#eef5ff;--dm:#9caac1;--dm2:#6a798f;--ac:#4cc2ff;--ac2:#7c5cff;--wn:#ffc83d;--ok:#57d977;
+--fn:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+--mo:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+@media(prefers-color-scheme:light){:root{--bg:#e7edf7;--sf:rgba(250,252,255,.92);--so:#f7f9fd;--so2:#eaf0f8;
+--st:rgba(16,28,48,.12);--st2:rgba(16,28,48,.2);--tx:#101a2a;--dm:#4d5c74;--dm2:#77869e}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fn);font-size:14px;line-height:1.75;color:var(--tx);background:var(--bg);
+padding:34px 18px 60px;-webkit-font-smoothing:antialiased;position:relative;min-height:100vh}
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;border-radius:50%;filter:blur(96px);opacity:.42;mix-blend-mode:screen}
+.fx i:nth-child(1){width:56vw;height:56vw;left:-18vw;top:-22vw;background:radial-gradient(circle at 40% 40%,#1a6ed6,#08172f 70%)}
+.fx i:nth-child(2){width:46vw;height:46vw;right:-14vw;top:-12vw;background:radial-gradient(circle at 60% 40%,#7c5cff,#150e33 70%)}
+.fx i:nth-child(3){width:40vw;height:40vw;left:38vw;bottom:-24vw;background:radial-gradient(circle at 50% 50%,#ff4cb8,#280a22 72%);opacity:.2}
+@media(prefers-color-scheme:light){.fx i{mix-blend-mode:multiply;opacity:.22}}
+.gr{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:2;max-width:880px;margin:0 auto}
+*{scrollbar-width:thin;scrollbar-color:rgba(76,194,255,.6) rgba(124,92,255,.08)}
+::-webkit-scrollbar{width:11px}
+::-webkit-scrollbar-track{background:rgba(124,92,255,.07);border-radius:9px}
+::-webkit-scrollbar-thumb{border-radius:9px;border:3px solid transparent;background-clip:padding-box;
+background:linear-gradient(180deg,var(--ac),var(--ac2))}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ff4cb8,var(--ac2));background-clip:padding-box}
+header{margin-bottom:26px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:2.4px;
+color:var(--ac);border:1px solid rgba(76,194,255,.4);background:rgba(76,194,255,.1);padding:4px 12px;border-radius:20px}
+h1{font-size:29px;font-weight:750;letter-spacing:-.3px;margin:15px 0 7px;line-height:1.25}
+.upd{color:var(--dm2);font-size:12.5px}
+section{background:var(--sf);backdrop-filter:blur(20px);border:1px solid var(--st);border-radius:15px;
+padding:20px 22px;margin-bottom:13px}
+h2{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:750;color:var(--tx);margin-bottom:12px;line-height:1.35}
+h2 .n{width:26px;height:26px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;
+font-size:12px;font-weight:800;color:#04101f;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+h3{font-size:13.5px;font-weight:750;color:var(--ac);margin:16px 0 7px}
+h3:first-of-type{margin-top:4px}
+p{font-size:13.5px;color:var(--dm);margin:9px 0}
+ul{margin:9px 0 9px 21px}
+li{font-size:13.5px;color:var(--dm);margin:6px 0}
+b,strong{color:var(--tx);font-weight:700}
+code{font-family:var(--mo);font-size:12px;background:rgba(76,194,255,.13);color:var(--ac);
+padding:1.5px 6px;border-radius:5px;word-break:break-word}
+a{color:var(--ac);text-decoration:none;border-bottom:1px solid rgba(76,194,255,.32)}
+a:hover{border-bottom-color:var(--ac)}
+.note{border-left:3px solid var(--wn);background:rgba(255,200,61,.08);padding:11px 15px;
+border-radius:9px;margin:13px 0;font-size:13px;color:var(--dm)}
+.note.ok{border-left-color:var(--ok);background:rgba(87,217,119,.08)}
+.note b{color:var(--tx)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+color:var(--dm2);font-size:12.5px;padding:20px 6px 0}
+footer a{font-weight:700}
+@media(max-width:640px){body{padding:20px 13px 44px}h1{font-size:23px}section{padding:17px 16px}
+h2{font-size:15px}}
+</style>
 </head>
 <body>
+<div class="fx"><i></i><i></i><i></i></div><div class="gr"></div>
 <main>
-<header><span class="badge">PULPITOS</span><h1>🔒 Polityka Prywatności</h1><p class="upd">Ostatnia aktualizacja: 21 listopada 2026 r.</p></header>
-<section><h2>1. Informacje ogólne</h2>
-<p>Niniejsza Polityka Prywatności opisuje zasady przetwarzania danych w aplikacji internetowej <b>PulpitOS</b> („Aplikacja”), dostępnej pod adresem <a href="https://wilczur7.github.io/pulpitos/">https://wilczur7.github.io/pulpitos/</a>.</p>
-<ul><li>Administratorem danych jest <b>Paweł Wilczewski</b>.</li><li>Kontakt: <a href="mailto:wilczewski.pw@gmail.com">wilczewski.pw@gmail.com</a>.</li></ul>
-<p>PulpitOS jest aplikacją typu <i>single-page application</i> działającą <b>w całości po stronie przeglądarki Użytkownika</b>. Administrator nie prowadzi serwera aplikacyjnego, nie posiada bazy danych Użytkowników i <b>nie ma technicznego dostępu</b> do plików, ustawień ani tokenów Użytkownika. Cała komunikacja z Google odbywa się bezpośrednio z przeglądarki Użytkownika.</p>
+<header>
+  <span class="badge">PULPITOS</span>
+  <h1>🔒 Polityka Prywatności</h1>
+  <p class="upd">Ostatnia aktualizacja: 15 grudnia 2026 r.</p>
+</header>
+
+<section>
+  <h2><span class="n">1</span>Informacje ogólne</h2>
+  <p>Niniejsza Polityka Prywatności opisuje zasady przetwarzania danych w aplikacji internetowej <b>PulpitOS</b> („Aplikacja”), dostępnej pod adresem <a href="https://wilczur7.github.io/pulpitos/">https://wilczur7.github.io/pulpitos/</a>.</p>
+  <ul>
+    <li>Administratorem danych jest <b>Paweł Wilczewski</b>.</li>
+    <li>Kontakt: <a href="mailto:wilczewski.pw@gmail.com">wilczewski.pw@gmail.com</a>.</li>
+  </ul>
+  <p>PulpitOS jest aplikacją typu <i>single-page application</i> działającą <b>w całości po stronie przeglądarki Użytkownika</b>. Administrator nie prowadzi serwera aplikacyjnego, nie posiada bazy danych Użytkowników i <b>nie ma technicznego dostępu</b> do plików, ustawień ani tokenów Użytkownika. Cała komunikacja z Google odbywa się bezpośrednio z przeglądarki Użytkownika.</p>
 </section>
-<section><h2>2. Jakie dane są przetwarzane</h2>
-<h3>a) Dane przechowywane lokalnie w przeglądarce</h3>
-<ul><li><b>localStorage</b> — ustawienia (motyw, tapeta, akcent, siatka pulpitu), zawartość plików tekstowych i skryptów .bat, układ ikon, skróty (w tym WWW), kosz, historia konsoli, zakładki i historia przeglądarki systemowej, nazwa użytkownika ustawiona ręcznie, adres e-mail ostatnio połączonego konta Google oraz flaga „połączono”.</li><li><b>IndexedDB</b> — pliki binarne (obrazy, audio, wideo, PDF), kod większych aplikacji HTML, własna tapeta.</li></ul>
-<h3>b) Dane uwierzytelniające Google (OAuth 2.0)</h3>
-<p>Token dostępu (<code>access_token</code>) jest przechowywany <b>wyłącznie w pamięci operacyjnej karty przeglądarki</b> i wygasa po około godzinie. <b>Nie jest zapisywany w localStorage ani w IndexedDB</b> i nie jest wysyłany do Administratora. Po zamknięciu lub przeładowaniu karty token znika; ponowne połączenie wymaga zgody Użytkownika (lub cichego odnowienia, jeśli Użytkownik włączył automatyczne logowanie).</p>
-<h3>c) Zakresy uprawnień — dwa tryby do wyboru</h3>
-<ul><li><b>Tryb pełny</b> — zakresy <code>https://www.googleapis.com/auth/drive</code> oraz <code>openid email profile</code>. Aplikacja może przeglądać <b>całą strukturę Twojego Dysku Google</b> (folder po folderze), tworzyć, edytować, przenosić i usuwać pliki, a także odczytać podstawowe dane profilu: nazwę wyświetlaną, adres e-mail i zdjęcie profilowe (avatar).</li><li><b>Tryb ograniczony</b> — wyłącznie zakres <code>https://www.googleapis.com/auth/drive.file</code>. Aplikacja widzi <b>tylko te pliki i foldery, które sama utworzyła</b> (własny folder <code>PulpitOS</code>, kopie zapasowe, aplikacje HTML, tapetę). Nie ma dostępu do pozostałych, prywatnych plików na Dysku i nie pobiera danych profilu — odczytuje jedynie limit i zajętość miejsca na Dysku.</li></ul>
-<p>Zakres można zmienić w <b>Ustawienia → Dysk Google → Zakres dostępu</b>. Zmiana zakresu odwołuje wcześniej przyznane uprawnienia i wymaga ponownego połączenia konta, aby Google wyświetlił ekran zgody odpowiadający nowemu trybowi.</p>
-<h3>d) Dane zapisywane na Dysku Google Użytkownika</h3>
-<p>Wyłącznie wewnątrz folderu <code>PulpitOS</code> w katalogu głównym Dysku Użytkownika:</p>
-<ul><li><code>pulpitos-config.json</code> — konfiguracja systemu, układ pulpitu, metadane plików tekstowych, zakładki i historia przeglądarki systemowej,</li><li>kopie zapasowe dysku C: (oznaczone znacznikiem <code>pulpitosMirror</code>, niewidoczne na dysku Z:),</li><li><code>Aplikacje/</code> — pliki .html zainstalowanych aplikacji,</li><li>plik tapety, jeśli Użytkownik włączył synchronizację tapety.</li></ul>
-<p>W trybie pełnym Aplikacja dodatkowo odczytuje strukturę i pliki istniejące na Dysku, aby wyświetlić je na dysku Z:. W trybie ograniczonym operacje dotyczą wyłącznie plików utworzonych przez PulpitOS.</p>
-<h3>e) Czego Aplikacja nie zbiera</h3>
-<ul><li>brak analityki, telemetrii, reklam i śledzenia,</li><li>brak własnych ciasteczek marketingowych,</li><li>brak przesyłania danych Użytkownika do Administratora lub podmiotów trzecich innych niż wskazani w pkt 4.</li></ul>
+
+<section>
+  <h2><span class="n">2</span>Jakie dane są przetwarzane</h2>
+
+  <h3>a) Dane przechowywane lokalnie w przeglądarce</h3>
+  <ul>
+    <li><b>localStorage</b> — ustawienia (motyw, tapeta, akcent, siatka pulpitu), zawartość plików tekstowych i skryptów .bat, układ ikon, skróty (w tym WWW), kosz, historia konsoli, zakładki i historia przeglądarki systemowej, nazwa użytkownika ustawiona ręcznie, adres e-mail ostatnio połączonego konta Google oraz flaga „połączono”.</li>
+    <li><b>IndexedDB</b> — pliki binarne (obrazy, audio, wideo, PDF), kod większych aplikacji HTML, własna tapeta.</li>
+  </ul>
+
+  <h3>b) Dane uwierzytelniające Google (OAuth 2.0)</h3>
+  <p>Token dostępu (<code>access_token</code>) jest przechowywany <b>wyłącznie w pamięci operacyjnej karty przeglądarki</b> i wygasa po około godzinie. <b>Nie jest zapisywany w localStorage ani w IndexedDB</b> i nie jest wysyłany do Administratora. Po zamknięciu lub przeładowaniu karty token znika; ponowne połączenie wymaga zgody Użytkownika lub cichego odnowienia, jeśli Użytkownik włączył automatyczne logowanie.</p>
+
+  <h3>c) Zakresy uprawnień — dwa tryby do wyboru</h3>
+  <ul>
+    <li><b>Tryb pełny</b> — zakresy <code>https://www.googleapis.com/auth/drive</code> oraz <code>openid email profile</code>. Aplikacja może przeglądać <b>całą strukturę Twojego Dysku Google</b> (folder po folderze), tworzyć, edytować, przenosić i usuwać pliki, a także odczytać podstawowe dane profilu: nazwę wyświetlaną, adres e-mail i zdjęcie profilowe (avatar).</li>
+    <li><b>Tryb ograniczony</b> — wyłącznie zakres <code>https://www.googleapis.com/auth/drive.file</code>. Aplikacja widzi <b>tylko te pliki i foldery, które sama utworzyła</b> (własny folder <code>PulpitOS</code>, kopie zapasowe, aplikacje HTML, tapetę). Nie ma dostępu do pozostałych, prywatnych plików na Dysku i nie pobiera danych profilu — odczytuje jedynie limit i zajętość miejsca.</li>
+  </ul>
+  <p>Zakres można zmienić w <b>Ustawienia → Dysk Google → Zakres dostępu</b>. Zmiana zakresu odwołuje wcześniej przyznane uprawnienia i wymaga ponownego połączenia konta, aby Google wyświetlił ekran zgody odpowiadający nowemu trybowi.</p>
+
+  <h3>d) Dane profilu i nazwa użytkownika</h3>
+  <p>W trybie pełnym Aplikacja odczytuje z konta Google nazwę wyświetlaną, adres e-mail i adres zdjęcia profilowego. Użytkownik może nadpisać nazwę oraz avatar własnymi wartościami — wtedy mają one pierwszeństwo. Zarówno dane pobrane, jak i ustawione ręcznie są zapisywane lokalnie i synchronizowane w konfiguracji na Dysku Użytkownika.</p>
+
+  <h3>e) Dane zapisywane na Dysku Google Użytkownika</h3>
+  <p>Wyłącznie wewnątrz folderu <code>PulpitOS</code> w katalogu głównym Dysku Użytkownika:</p>
+  <ul>
+    <li><code>pulpitos-config.json</code> — konfiguracja systemu, układ pulpitu, metadane plików tekstowych, stan aplikacji, zakładki i historia przeglądarki systemowej,</li>
+    <li>kopie zapasowe dysku C: (oznaczone znacznikiem <code>pulpitosMirror</code>, niewidoczne na dysku Z:),</li>
+    <li><code>Aplikacje/</code> — pliki .html zainstalowanych aplikacji,</li>
+    <li>plik tapety, jeśli Użytkownik włączył synchronizację tapety.</li>
+  </ul>
+  <p>W trybie pełnym Aplikacja dodatkowo odczytuje strukturę i pliki istniejące na Dysku, aby wyświetlić je na dysku Z:. W trybie ograniczonym operacje dotyczą wyłącznie plików utworzonych przez PulpitOS.</p>
+
+  <h3>f) Sklep z aplikacjami</h3>
+  <p>Sklep pobiera listę oraz pliki aplikacji z <b>publicznego katalogu</b> prowadzonego przez Administratora. Jest to operacja <b>wyłącznie do odczytu</b> — Aplikacja nie wysyła do katalogu żadnych danych Użytkownika i nie używa tokenu dostępu. Sam katalog nie wymaga logowania.</p>
+  <p>Pobranie plików wiąże się z przekazaniem operatorowi katalogu danych technicznych, w tym adresu IP Użytkownika. Zainstalowane aplikacje działają w izolowanej ramce, ale otrzymują dostęp do interfejsu Aplikacji (pliki, skróty, ustawienia okna) — zakres tego dostępu opisuje Regulamin.</p>
+
+  <h3>g) Przeglądarka systemowa i strony osób trzecich</h3>
+  <p>PulpitOS zawiera okno przeglądarki, które osadza zewnętrzne strony w ramce oraz otwiera skróty internetowe. Strony te mogą stosować własne ciasteczka, mechanizmy logowania i polityki prywatności, na które Administrator nie ma wpływu.</p>
+  <ul>
+    <li>Sesje logowania na stronach trzecich pozostają w pamięci przeglądarki Użytkownika i <b>nie są synchronizowane</b> przez PulpitOS.</li>
+    <li>Część serwisów blokuje osadzanie w ramce — wówczas PulpitOS otwiera stronę w nowej karcie przeglądarki.</li>
+    <li>Synchronizowane są wyłącznie zakładki, historia i strona główna przeglądarki systemowej.</li>
+  </ul>
+
+  <h3>h) Czego Aplikacja nie zbiera</h3>
+  <ul>
+    <li>brak analityki, telemetrii, reklam i śledzenia,</li>
+    <li>brak własnych ciasteczek marketingowych,</li>
+    <li>brak przesyłania danych Użytkownika do Administratora lub podmiotów trzecich innych niż wskazani w pkt 4.</li>
+  </ul>
 </section>
-<section><h2>3. Cel i podstawa prawna przetwarzania</h2>
-<ul><li>Świadczenie usługi symulacji środowiska pulpitu w przeglądarce — art. 6 ust. 1 lit. b RODO (wykonanie usługi na żądanie Użytkownika).</li><li>Integracja z Dyskiem Google w zakresie wybranym przez Użytkownika — art. 6 ust. 1 lit. a RODO (dobrowolna, świadoma i odwoływalna zgoda wyrażona na ekranie zgody Google).</li><li>Zapewnienie bezpieczeństwa i poprawności działania Aplikacji — art. 6 ust. 1 lit. f RODO.</li></ul>
+
+<section>
+  <h2><span class="n">3</span>Cel i podstawa prawna przetwarzania</h2>
+  <ul>
+    <li>Świadczenie usługi symulacji środowiska pulpitu w przeglądarce — art. 6 ust. 1 lit. b RODO (wykonanie usługi na żądanie Użytkownika).</li>
+    <li>Integracja z Dyskiem Google w zakresie wybranym przez Użytkownika — art. 6 ust. 1 lit. a RODO (dobrowolna, świadoma i odwoływalna zgoda wyrażona na ekranie zgody Google).</li>
+    <li>Zapewnienie bezpieczeństwa i poprawności działania Aplikacji — art. 6 ust. 1 lit. f RODO.</li>
+  </ul>
 </section>
-<section><h2>4. Odbiorcy danych i zgodność z polityką Google</h2>
-<ul><li><b>Google LLC</b> — w zakresie niezbędnym do autoryzacji OAuth i operacji na Dysku Google, zgodnie z <a href="https://policies.google.com/privacy">Polityką Prywatności Google</a>.</li><li><b>GitHub, Inc.</b> — dostawca hostingu GitHub Pages; może przetwarzać dane techniczne (np. adres IP) w logach serwera zgodnie z własną polityką prywatności.</li></ul>
-<div class="note"><b>Google API Services User Data Policy — Limited Use.</b> Wykorzystanie i przekazywanie informacji otrzymanych przez PulpitOS z interfejsów API Google odbywa się zgodnie z <i>Google API Services User Data Policy</i>, w tym z wymogami <i>Limited Use</i>. Dane z Google są używane wyłącznie do działania funkcji widocznych dla Użytkownika, nie są sprzedawane, nie służą do reklam ani profilowania i nie są przekazywane podmiotom trzecim poza zakresem niezbędnym do świadczenia usługi.</div>
-<p>Domyślny identyfikator klienta (Client ID) należy do Administratora i służy wyłącznie ułatwieniu pierwszego uruchomienia. Użytkownik może w każdej chwili wpisać własny Client ID utworzony w Google Cloud — wtedy autoryzacja odbywa się w ramach jego własnego projektu, a Administrator nie ma dostępu do żadnych danych z tej konfiguracji.</p>
+
+<section>
+  <h2><span class="n">4</span>Odbiorcy danych i zgodność z polityką Google</h2>
+  <ul>
+    <li><b>Google LLC</b> — w zakresie niezbędnym do autoryzacji OAuth i operacji na Dysku Google, zgodnie z <a href="https://policies.google.com/privacy">Polityką Prywatności Google</a>.</li>
+    <li><b>Operator publicznego katalogu aplikacji</b> — wyłącznie przy korzystaniu ze Sklepu; otrzymuje dane techniczne niezbędne do wydania plików (m.in. adres IP), zgodnie z własną polityką prywatności.</li>
+  </ul>
+  <div class="note ok"><b>Google API Services User Data Policy — Limited Use.</b> Wykorzystanie i przekazywanie informacji otrzymanych przez PulpitOS z interfejsów API Google odbywa się zgodnie z <i>Google API Services User Data Policy</i>, w tym z wymogami <i>Limited Use</i>. Dane z Google są używane wyłącznie do działania funkcji widocznych dla Użytkownika, nie są sprzedawane, nie służą do reklam ani profilowania i nie są przekazywane podmiotom trzecim poza zakresem niezbędnym do świadczenia usługi.</div>
+  <p>Domyślny identyfikator klienta (Client ID) należy do Administratora i służy wyłącznie ułatwieniu pierwszego uruchomienia. Użytkownik może wpisać własny Client ID utworzony w Google Cloud — wtedy autoryzacja odbywa się w ramach jego własnego projektu, a Administrator nie ma dostępu do żadnych danych z tej konfiguracji.</p>
 </section>
-<section><h2>5. Przeglądarka systemowa i strony osób trzecich</h2>
-<p>PulpitOS zawiera okno przeglądarki, które osadza zewnętrzne strony w ramce (iframe) oraz otwiera skróty internetowe. Strony te mogą stosować własne ciasteczka, mechanizmy logowania i polityki prywatności, na które Administrator nie ma wpływu.</p>
-<ul><li>Sesje logowania na stronach trzecich pozostają w pamięci przeglądarki Użytkownika i <b>nie są synchronizowane</b> przez PulpitOS.</li><li>Część serwisów (m.in. Google, banki) blokuje osadzanie w ramce — wówczas PulpitOS proponuje otwarcie strony w nowej karcie przeglądarki.</li><li>Synchronizowane są wyłącznie zakładki, historia i strona główna przeglądarki systemowej.</li></ul>
+
+<section>
+  <h2><span class="n">5</span>Przechowywanie, tryb chmurowy i bezpieczeństwo</h2>
+  <ul>
+    <li>Dane lokalne pozostają na urządzeniu Użytkownika do momentu ich usunięcia, wyczyszczenia pamięci przeglądarki lub użycia funkcji „Przywróć stan fabryczny”.</li>
+    <li>Tokeny dostępu są przekazywane wyłącznie do endpointów Google przez szyfrowane połączenie.</li>
+    <li>Administrator nie gwarantuje trwałości danych lokalnych — awaria przeglądarki, czyszczenie pamięci lub zmiana urządzenia mogą je nieodwracalnie usunąć.</li>
+  </ul>
+  <div class="note"><b>Tryb chmurowy.</b> Po jego włączeniu Aplikacja wysyła dane na Dysk Google i <b>automatycznie czyści pamięć lokalną</b> przy zamknięciu systemu z menu Start oraz przy kolejnym uruchomieniu. Włączenie trybu chmurowego wyłącza i blokuje automatyczne ponowne logowanie — po restarcie Użytkownik loguje się świadomie, zanim dane zostaną odtworzone z chmury.</div>
+  <p>Zalecamy regularne korzystanie z synchronizacji oraz zamykanie systemu przez <b>menu Start → Zamknij</b> lub <b>Wyloguj</b> — dopiero te ścieżki wykonują pełną synchronizację przed zakończeniem pracy. Zamknięcie samej karty przeglądarki może nie pozostawić na nią czasu.</p>
 </section>
-<section><h2>6. Przechowywanie i bezpieczeństwo</h2>
-<ul><li>Dane lokalne pozostają na urządzeniu Użytkownika do momentu ich usunięcia, wyczyszczenia pamięci przeglądarki lub użycia funkcji „Przywróć stan fabryczny”.</li><li>Połączenie z Google wymaga strony serwowanej przez <b>HTTPS</b> (lub <code>localhost</code>). Przy otwarciu pliku z dysku (<code>file://</code>) Google odrzuca autoryzację.</li><li>Tokeny dostępu są przekazywane wyłącznie do endpointów Google przez szyfrowane połączenie.</li><li>Administrator nie gwarantuje trwałości danych lokalnych — awaria przeglądarki, czyszczenie pamięci lub zmiana urządzenia mogą je nieodwracalnie usunąć.</li></ul>
-<div class="note">Zalecamy regularne korzystanie z synchronizacji z Dyskiem Google oraz zamykanie systemu przez <b>menu Start → Zamknij</b> — dopiero ta ścieżka wykonuje pełną synchronizację przed zakończeniem pracy. Zamknięcie samej karty przeglądarki może nie pozostawić na nią czasu.</div>
+
+<section>
+  <h2><span class="n">6</span>Usuwanie danych i odwołanie zgody</h2>
+  <ul>
+    <li><b>Rozłącz</b> (Ustawienia → Dysk Google) — usuwa token z pamięci i odłącza konto.</li>
+    <li><b>Wyloguj</b> (menu Start → zasilanie) — synchronizuje dane, odwołuje sesję Google, usuwa lokalny profil, adres e-mail i pamięć podręczną, a następnie zamyka system.</li>
+    <li><b>Zastosuj zakres i połącz ponownie</b> — odwołuje dotychczasowe uprawnienia przy zmianie trybu dostępu.</li>
+    <li><b>Przywróć stan fabryczny</b> (Ustawienia → System) — kasuje wszystkie dane lokalne localStorage i IndexedDB. Pliki na Dysku Google pozostają nienaruszone.</li>
+    <li><b>Usuń dane z Dysku Google</b> (Ustawienia → System → strefa niebezpieczna) — usuwa folder <code>PulpitOS</code> wraz z kopią zapasową, konfiguracją, aplikacjami i tapetą. Domyślnie trafia on do kosza Google; Użytkownik może zaznaczyć usunięcie trwałe. Pozostałe pliki na Dysku nie są naruszane.</li>
+    <li>Odwołanie zgody po stronie Google: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  </ul>
 </section>
-<section><h2>7. Usuwanie danych i odwołanie zgody</h2>
-<ul><li><b>Rozłącz</b> w Ustawienia → Dysk Google — usuwa token z pamięci i odłącza konto.</li><li><b>Zastosuj zakres i połącz ponownie</b> — odwołuje dotychczasowe uprawnienia przy zmianie trybu.</li><li><b>Przywróć stan fabryczny</b> (Ustawienia → System) — kasuje wszystkie dane lokalne localStorage i IndexedDB. Pliki na Dysku Google pozostają nienaruszone.</li><li>Odwołanie zgody po stronie Google: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li><li>Trwałe usunięcie kopii z chmury: usunięcie folderu <code>PulpitOS</code> z Dysku Google i opróżnienie kosza Google.</li></ul>
+
+<section>
+  <h2><span class="n">7</span>Prawa Użytkownika (RODO)</h2>
+  <ul>
+    <li>Prawo dostępu do danych i ich sprostowania — dane są dostępne bezpośrednio w Aplikacji (Ustawienia → System → Eksport konfiguracji).</li>
+    <li>Prawo do usunięcia danych — patrz pkt 6.</li>
+    <li>Prawo do ograniczenia przetwarzania i przenoszenia danych — eksport konfiguracji w formacie JSON.</li>
+    <li>Prawo do cofnięcia zgody w dowolnym momencie bez wpływu na zgodność przetwarzania przed cofnięciem.</li>
+    <li>Prawo do wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych.</li>
+  </ul>
+  <p>Ponieważ Administrator nie posiada kopii danych Użytkowników, realizacja praw odbywa się poprzez funkcje Aplikacji oraz panel konta Google.</p>
 </section>
-<section><h2>8. Prawa Użytkownika (RODO)</h2>
-<ul><li>Prawo dostępu do danych i ich sprostowania — dane są dostępne bezpośrednio w Aplikacji (Ustawienia → System → Eksport konfiguracji).</li><li>Prawo do usunięcia danych — patrz pkt 7.</li><li>Prawo do ograniczenia przetwarzania i przenoszenia danych — eksport konfiguracji w formacie JSON.</li><li>Prawo do cofnięcia zgody w dowolnym momencie bez wpływu na zgodność przetwarzania przed cofnięciem.</li><li>Prawo do wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych.</li></ul>
-<p>Ponieważ Administrator nie posiada kopii danych Użytkowników, realizacja praw odbywa się poprzez funkcje Aplikacji oraz panel konta Google. W razie pytań prosimy o kontakt: <a href="mailto:wilczewski.pw@gmail.com">wilczewski.pw@gmail.com</a>.</p>
+
+<section>
+  <h2><span class="n">8</span>Zmiany Polityki Prywatności</h2>
+  <p>Administrator może zmienić niniejszą Politykę w celu dostosowania jej do zmian w przepisach lub w funkcjonalności Aplikacji. Zaktualizowana wersja jest publikowana wraz z Aplikacją, z nową datą aktualizacji.</p>
 </section>
-<section><h2>9. Zmiany Polityki Prywatności</h2>
-<p>Administrator może zmienić niniejszą Politykę w celu dostosowania jej do zmian w przepisach lub w funkcjonalności Aplikacji. Zaktualizowana wersja jest publikowana wraz z Aplikacją, z nową datą aktualizacji.</p>
+
+<section>
+  <h2><span class="n">9</span>Kontakt</h2>
+  <p>W sprawach związanych z ochroną danych osobowych, w tym w celu realizacji swoich praw, Użytkownik może skontaktować się z Administratorem pod adresem <a href="mailto:wilczewski.pw@gmail.com">wilczewski.pw@gmail.com</a>.</p>
 </section>
-<footer><span>PulpitOS © 2026 Paweł Wilczewski</span><a href="index.html">← Wróć do pulpitu</a></footer>
+
+<footer>
+  <span>PulpitOS © 2026 Paweł Wilczewski</span>
+  <a href="index.html">← Wróć do pulpitu</a>
+</footer>
 </main>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.21.4 — Web Desktop</title>
+<title>PulpitOS 1.21.5 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -878,7 +878,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.21.4';
+const VER = '1.21.5';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -11269,156 +11269,13 @@ function fxLog(level,cat,msg,detail){
  }catch(e){}
 }
 window.fxLog=fxLog;
-sec('log',function(){
- if(has('systemLog')){
-  var _sl=systemLog;
-  systemLog=function(op,id){
-   try{
-    var n=id&&has('N')?N(id):null;
-    var d=n?('węzeł="'+n.name+'" id='+n.id+' typ='+n.type+' parent='+n.parent):('id='+(id||'—'));
-    fxLog('info','system',String(op)+' • '+d);
-   }catch(e){}
-   return _sl.apply(this,arguments);
-  };
- }
- window.addEventListener('error',function(e){
-  fxLog('error','runtime',(e.message||'błąd')+' @ '+(e.filename||'?')+':'+(e.lineno||0)+':'+(e.colno||0),
-   e.error&&e.error.stack);
-});
- window.addEventListener('unhandledrejection',function(e){
-  var r=e.reason;
-  fxLog('error','promise','Nieobsłużone odrzucenie: '+(r&&r.message||r),r&&r.stack);
-});
- fxLog('info','boot','FIX1214 aktywny • wersja '+String(typeof VER!=='undefined'?VER:'?'));
-});
+/* sekcja 'log' wyłączona — zastąpiona przez FIX1215 */
 
 /* ═══════════ 1. TRANSFER C:↔Z: ═══════════ */
-sec('transfer',function(){
-function root(id){try{return rootOf(id)}catch(e){return 'C'}}
-function path(n){try{return pathStr(n)}catch(e){return n&&n.name||'?'}}
-function size(b){return b?(b.size||0):0}
-
-async function toBlob(n){
- if(!has('nodeBlob'))throw new Error('nodeBlob niedostępne');
- var b=await nodeBlob(n);
- if(!b)throw new Error('nodeBlob zwrócił null (brak treści lokalnej i zdalnej)');
- return b;
-}
-function asFile(blob,name,mime){
- try{return new File([blob],name,{type:mime||'application/octet-stream'})}
- catch(e){var b=blob.slice(0,blob.size,mime||'application/octet-stream');b.name=name;return b}
-}
-
-/* sondowanie ścieżek zapisu — pierwsza działająca wygrywa */
-async function saveBlob(blob,name,mime,dest,destRoot){
- var tried=[];
- var file=asFile(blob,name,mime);
- var cands=[
-  ['importSingle',   function(){return importSingle(file,dest)}],
-  ['importDropped',  function(){return importDropped([file],dest)}],
-  ['importFiles',    function(){return importFiles([file],dest)}],
-  ['Drive.upload',   function(){return Drive.upload(file,dest)}],
-  ['Drive.uploadFile',function(){return Drive.uploadFile(file,dest)}],
-  ['Drive.put',      function(){return Drive.put(file,dest)}]
- ];
- for(var i=0;i<cands.length;i++){
-  var nm=cands[i][0],fn=cands[i][1];
-  var base=nm.split('.')[0];
-  var ok=base==='Drive'?(typeof Drive!=='undefined'&&Drive&&typeof Drive[nm.split('.')[1]]==='function'):has(nm);
-  if(!ok){tried.push(nm+': niedostępne');continue}
-  try{
-   var r=await fn();
-   if(r===false||r===null||r===undefined){tried.push(nm+': zwróciło '+String(r));continue}
-   fxLog('info','transfer','zapis ścieżką '+nm+' → „'+name+'”');
-   return {ok:true,via:nm,result:r};
-  }catch(e){tried.push(nm+': '+(e&&e.message||e))}
- }
- /* ścieżka lokalna ostateczna: IndexedDB + createNode */
- if(destRoot!=='Z'&&has('createNode')){
-  try{
-   var key='fx-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-   if(typeof Blobs!=='undefined'&&Blobs&&Blobs.put){await Blobs.put(key,blob)}
-   var n=await createNode('file',dest,{name:name,blobKey:key,mime:mime,size:size(blob),blob:blob});
-   if(n){fxLog('info','transfer','zapis ścieżką Blobs.put+createNode → „'+name+'”');return {ok:true,via:'Blobs+createNode',result:n}}
-   tried.push('createNode: zwróciło '+String(n));
-  }catch(e){tried.push('Blobs+createNode: '+(e&&e.message||e))}
- }
- throw new Error('żadna ścieżka zapisu nie zadziałała:\n'+tried.join('\n'));
-}
-
-window.__fxTransfer=async function(nodes,dest){
- var ok=0,failed=[],destRoot=root(dest);
- for(var i=0;i<nodes.length;i++){
-  var n=nodes[i],t0=Date.now();
-  fxLog('info','transfer','START „'+n.name+'” '+path(n)+' → '+dest+' ('+destRoot+')');
-  try{
-   var b=await toBlob(n);
-   fxLog('info','transfer','  nodeBlob OK • '+size(b)+' B • '+(Date.now()-t0)+' ms');
-   var mime=n.mime||(has('mimeOf')?mimeOf(n.name):'application/octet-stream');
-   var res=await saveBlob(b,n.name,mime,dest,destRoot);
-   fxLog('info','transfer','  zapis OK via '+res.via);
-   try{
-    if(has('trashNodes'))trashNodes([n.id]);
-    else if(has('deleteFlow'))deleteFlow([n.id]);
-    fxLog('info','transfer','  oryginał przeniesiony do kosza: '+n.id);
-   }catch(e){fxLog('warn','transfer','  nie udało się skasować oryginału '+n.id+': '+(e&&e.message||e))}
-   ok++;
-   fxLog('info','transfer','DONE „'+n.name+'” • '+(Date.now()-t0)+' ms');
-  }catch(e){
-   var msg=(e&&e.message||String(e));
-   failed.push(n.name+' — '+msg.split('\n')[0]);
-   fxLog('error','transfer','FAIL „'+n.name+'” '+path(n)+'\n'+msg,e&&e.stack);
-  }
- }
- return {ok:ok,skipped:[],failed:failed};
-};
-});
+/* sekcja 'transfer' wyłączona — zastąpiona przez FIX1215 */
 
 /* ═══════════ 3. WOLNY DWUKLIK W EKSPLORATORZE ═══════════ */
-sec('rename',function(){
-var last={id:null,t:0},block=0,down=null;
-function rowOf(el){
- if(!el||!el.closest)return null;
- if(el.closest('.dicon'))return null;
- return el.closest('.gitem[data-id],.lrow[data-id],.gi[data-id],.lr[data-id]');
-}
-document.addEventListener('pointerdown',function(e){
- if(e.button!==0){down=null;return}
- var r=rowOf(e.target);
- down=r?{id:r.dataset.id,x:e.clientX,y:e.clientY}:null;
-},true);
-document.addEventListener('pointerup',function(e){
- if(e.button!==0||!down)return;
- var r=rowOf(e.target);
- var moved=Math.abs(e.clientX-down.x)>5||Math.abs(e.clientY-down.y)>5;
- var id=down.id;down=null;
- if(!r||moved||r.dataset.id!==id)return;
- var now=Date.now(),dt=now-last.t;
- if(last.id===id&&dt>380&&dt<1900){
-  last={id:null,t:0};block=now+520;
-  var n=has('N')?N(id):null;
-  if(!n||n.system)return;
-  fxLog('info','rename','wolny dwuklik → „'+n.name+'” (eksplorator)');
-  setTimeout(function(){
-   try{
-    if(has('renameInline')){renameInline(n,'explorer');return}
-    throw new Error('renameInline niedostępne');
-   }catch(err){
-    try{
-     promptDlg('Zmień nazwę',n.name,{label:'Nowa nazwa'}).then(function(v){
-      if(v&&v!==n.name&&has('renameNode'))renameNode(n,v);
-     });
-    }catch(e2){fxLog('error','rename','nie udało się rozpocząć edycji: '+(e2&&e2.message||e2))}
-   }
-  },20);
-  return;
- }
- last={id:id,t:now};
-},true);
-document.addEventListener('dblclick',function(e){
- if(Date.now()<block){e.stopPropagation();e.preventDefault()}
-},true);
-});
+/* sekcja 'rename' wyłączona — zastąpiona przez FIX1215 */
 
 /* ═══════════ 4. PRZEGLĄDARKA ZDJĘĆ ═══════════ */
 sec('photos',function(){
@@ -11601,6 +11458,270 @@ ready(function(){fxLog('info','boot','stan gotowy • węzłów: '+Object.keys(s
 window.__fix1214report=function(){return Object.keys(R).map(function(k){return k+': '+R[k]}).join('\n')};
 })();
 /* === /FIX1214 === */
+/* === FIX1215 === */
+(function(){
+'use strict';
+var R={};window.__fix1215=R;
+function sec(k,f){try{f();R[k]='ok'}catch(e){R[k]='BŁĄD: '+(e&&e.message||e);console.warn('FIX1215 '+k,e)}}
+function st(){try{return state}catch(e){return null}}
+function has(n){try{return typeof eval(n)==='function'}catch(e){return false}}
+
+/* ═════════ 1. DZIENNIK BEZ PĘTLI ═════════ */
+var LOGNAME='dziennik-zdarzeń.log';
+var buf=[],timer=null,writing=false,pointerDown=false;
+document.addEventListener('pointerdown',function(){pointerDown=true},true);
+document.addEventListener('pointerup',function(){pointerDown=false;schedule()},true);
+document.addEventListener('pointercancel',function(){pointerDown=false;schedule()},true);
+
+function logNode(){
+ var s=st();if(!s||!s.nodes)return null;
+ for(var k in s.nodes){var n=s.nodes[k];
+  if(n&&n.type==='text'&&n.name===LOGNAME&&!n.trashed)return n}
+ return null;
+}
+function ensureLog(){
+ var n=logNode();if(n)return n;
+ if(writing)return null;
+ writing=true;
+ try{
+  var par=(typeof DIRS!=='undefined'&&(DIRS.logs||DIRS.system))||'C';
+  if(has('createNode'))createNode('text',par,{name:LOGNAME,content:'# Dziennik zdarzeń PulpitOS\n'});
+ }catch(e){}
+ writing=false;
+ return logNode();
+}
+function flush(){
+ timer=null;
+ if(!buf.length||writing||pointerDown){if(buf.length)schedule();return}
+ writing=true;
+ try{
+  var n=ensureLog();
+  if(n){
+   var lines=String(n.content||'').split('\n').concat(buf);
+   buf=[];
+   if(lines.length>800)lines=lines.slice(lines.length-800);
+   n.content=lines.join('\n');
+   n.modified=Date.now();
+   if(has('save'))save();            /* BEZ commit — commit woła systemLog i zapętlał */
+  }else buf=[];
+ }catch(e){buf=[]}
+ writing=false;
+}
+function schedule(){if(timer)clearTimeout(timer);timer=setTimeout(flush,1200)}
+function fxLog(level,cat,msg,detail){
+ if(writing)return;
+ try{
+  buf.push('['+new Date().toISOString()+'] ['+String(level).toUpperCase()+'] ['+cat+'] '+msg);
+  if(detail)String(detail).split('\n').forEach(function(l){if(l.trim())buf.push('    '+l)});
+  if(buf.length>400)buf=buf.slice(buf.length-400);
+  schedule();
+ }catch(e){}
+}
+window.fxLog=fxLog;
+
+sec('log',function(){
+ if(has('systemLog')){
+  var _sl=systemLog;
+  systemLog=function(op,id){
+   var r=_sl.apply(this,arguments);
+   try{
+    if(!writing&&op!=='log'&&op!=='log-write'){
+     var n=(id&&has('N'))?N(id):null;
+     if(!n||n.name!==LOGNAME){
+      fxLog('info','system',String(op)+' • '+(n?('„'+n.name+'” '+n.type+' id='+n.id):('id='+(id||'—'))));
+     }
+    }
+   }catch(e){}
+   return r;
+  };
+ }
+ window.addEventListener('error',function(e){
+  if(writing)return;
+  fxLog('error','runtime',(e.message||'błąd')+' @ '+(e.filename||'?')+':'+(e.lineno||0),e.error&&e.error.stack);
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  if(writing)return;
+  var r=e.reason;fxLog('error','promise','Nieobsłużone odrzucenie: '+(r&&r.message||r),r&&r.stack);
+ });
+ fxLog('info','boot','FIX1215 aktywny');
+});
+
+/* ═════════ 2. WOLNY DWUKLIK — TYLKO ETYKIETA ZAZNACZONEGO ═════════ */
+sec('rename',function(){
+var LABEL='.dicon-label,.dlab,.gi-label,.gil,.lname .n,.ln .n';
+var last={id:null,t:0},armed=null,suppress=0,suppressEl=null;
+
+function hostOf(el){return el&&el.closest?el.closest('[data-id]'):null}
+function selected(host){
+ if(!host)return false;
+ if(host.classList.contains('sel')||host.classList.contains('selected'))return true;
+ return false;
+}
+document.addEventListener('pointerdown',function(e){
+ if(e.button!==0){armed=null;return}
+ var lab=e.target&&e.target.closest?e.target.closest(LABEL):null;
+ if(!lab){armed=null;return}
+ var host=hostOf(lab);
+ if(!host){armed=null;return}
+ if(!selected(host)){armed=null;last={id:host.dataset.id,t:Date.now()};return}
+ armed={id:host.dataset.id,x:e.clientX,y:e.clientY,host:host};
+},true);
+
+document.addEventListener('pointermove',function(e){
+ if(!armed)return;
+ if(Math.abs(e.clientX-armed.x)>4||Math.abs(e.clientY-armed.y)>4)armed=null;
+},{passive:true});
+
+document.addEventListener('pointerup',function(e){
+ if(e.button!==0)return;
+ var a=armed;armed=null;
+ if(!a)return;
+ if(pointerDown===true&&document.querySelector('.dragging,.drag-ghost,.ghost'))return;
+ var host=hostOf(e.target)||a.host;
+ if(!host||host.dataset.id!==a.id)return;
+ if(!selected(host))return;
+ var now=Date.now(),dt=now-last.t;
+ if(last.id!==a.id||dt<520||dt>1600){last={id:a.id,t:now};return}
+ last={id:null,t:0};
+ var n=has('N')?N(a.id):null;
+ if(!n||n.system)return;
+ suppress=now+400;suppressEl=host;
+ var isDesk=!!host.closest('#desktop')||host.classList.contains('dicon');
+ setTimeout(function(){
+  try{
+   if(has('renameInline')){renameInline(n,isDesk?'desktop':'explorer');return}
+   throw new Error('renameInline niedostępne');
+  }catch(err){
+   try{
+    promptDlg('Zmień nazwę',n.name,{label:'Nowa nazwa'}).then(function(v){
+     if(v&&v!==n.name&&has('renameNode'))renameNode(n,v);
+    });
+   }catch(e2){fxLog('error','rename','nie udało się rozpocząć edycji: '+(e2&&e2.message||e2))}
+  }
+ },10);
+},true);
+
+document.addEventListener('dblclick',function(e){
+ if(Date.now()<suppress&&suppressEl&&e.target&&e.target.closest&&
+    e.target.closest('[data-id]')===suppressEl){
+  e.stopPropagation();e.preventDefault();
+ }
+},true);
+});
+
+/* ═════════ 3. TRANSFER C:↔Z: BEZ OKNA IMPORTU ═════════ */
+sec('transfer',function(){
+function root(id){try{return rootOf(id)}catch(e){return 'C'}}
+function pth(n){try{return pathStr(n)}catch(e){return n&&n.name||'?'}}
+function token(){
+ try{
+  if(typeof Drive==='undefined'||!Drive)return Promise.reject(new Error('Moduł Drive niedostępny'));
+  if(Drive.token&&Date.now()<Drive.expiry)return Promise.resolve(Drive.token);
+  if(typeof Drive.ensureToken==='function')return Promise.resolve(Drive.ensureToken()).then(function(){return Drive.token});
+  return Promise.reject(new Error('Brak tokenu Google — połącz konto'));
+ }catch(e){return Promise.reject(e)}
+}
+async function drivePut(blob,name,mime,destNode){
+ var tk=await token();
+ var parents=[];
+ try{
+  if(destNode&&destNode!=='Z'){var d=N(destNode);if(d&&d.driveId)parents=[d.driveId]}
+  else if(typeof Drive!=='undefined'&&Drive&&Drive.rootId)parents=[Drive.rootId];
+ }catch(e){}
+ var meta={name:name,mimeType:mime||blob.type||'application/octet-stream'};
+ if(parents.length)meta.parents=parents;
+ var fd=new FormData();
+ fd.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));
+ fd.append('file',blob,name);
+ var url='https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart'+
+  '&fields=id,name,mimeType,size,modifiedTime,createdTime,parents,md5Checksum,webViewLink';
+ var res=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+tk},body:fd});
+ if(!res.ok){
+  var t=await res.text().catch(function(){return ''});
+  throw new Error('Drive HTTP '+res.status+(t?': '+t.slice(0,220):''));
+ }
+ var j=await res.json();
+ try{
+  if(typeof Drive!=='undefined'&&Drive&&typeof Drive.nodeFromJson==='function'){
+   var hint=parents.length?('gd-'+parents[0]):'Z';
+   var n=Drive.nodeFromJson(j,hint);
+   if(n&&st().nodes){st().nodes[n.id]=n;if(has('commit'))commit('transfer',n.id)}
+   return n||j;
+  }
+ }catch(e){fxLog('warn','transfer','nodeFromJson: '+(e&&e.message||e))}
+ return j;
+}
+async function localPut(blob,name,mime,dest){
+ var key='fx-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+ if(typeof Blobs!=='undefined'&&Blobs&&Blobs.put){try{await Blobs.put(key,blob)}catch(e){}}
+ if(!has('createNode'))throw new Error('createNode niedostępne');
+ var attempts=[
+  {name:name,blob:blob,mime:mime,size:blob.size},
+  {name:name,blobKey:key,mime:mime,size:blob.size},
+  {name:name,blob:blob,blobKey:key,mime:mime,size:blob.size}
+ ];
+ var lastErr=null;
+ for(var i=0;i<attempts.length;i++){
+  try{
+   var n=await createNode('file',dest,attempts[i]);
+   if(n)return n;
+   lastErr='createNode zwróciło '+String(n);
+  }catch(e){lastErr=(e&&e.message||String(e))}
+ }
+ throw new Error('zapis lokalny nieudany: '+lastErr);
+}
+async function dropSource(n){
+ try{
+  if(has('trashNodes')){trashNodes([n.id]);return}
+ }catch(e){}
+ try{
+  if(n.driveId){
+   var tk=await token();
+   await fetch('https://www.googleapis.com/drive/v3/files/'+n.driveId,{
+    method:'PATCH',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},
+    body:'{"trashed":true}'});
+  }
+ }catch(e){fxLog('warn','transfer','kosz źródła: '+(e&&e.message||e))}
+ if(st().nodes&&st().nodes[n.id]){
+  st().nodes[n.id].trashed=true;
+  st().nodes[n.id].trashedAt=Date.now();
+  if(has('save'))save();
+ }
+}
+window.__fxTransfer=async function(nodes,dest){
+ var ok=0,failed=[],destRoot=root(dest);
+ for(var i=0;i<nodes.length;i++){
+  var n=nodes[i],t0=Date.now();
+  fxLog('info','transfer','START „'+n.name+'” '+pth(n)+' → '+dest+' ('+destRoot+')');
+  try{
+   if(!has('nodeBlob'))throw new Error('nodeBlob niedostępne');
+   var blob=await nodeBlob(n);
+   if(!blob)throw new Error('brak treści pliku (lokalnej i zdalnej)');
+   var mime=n.mime||(has('mimeOf')?mimeOf(n.name):'')||blob.type||'application/octet-stream';
+   fxLog('info','transfer','  pobrano '+blob.size+' B • '+(Date.now()-t0)+' ms');
+   if(destRoot==='Z')await drivePut(blob,n.name,mime,dest);
+   else await localPut(blob,n.name,mime,dest);
+   fxLog('info','transfer','  zapis OK');
+   await dropSource(n);
+   ok++;
+   fxLog('info','transfer','DONE „'+n.name+'” • '+(Date.now()-t0)+' ms');
+  }catch(e){
+   var msg=(e&&e.message||String(e));
+   failed.push(n.name+' — '+msg.split('\n')[0]);
+   fxLog('error','transfer','FAIL „'+n.name+'”\n'+msg,e&&e.stack);
+  }
+ }
+ try{if(has('bus')||typeof bus!=='undefined')bus.emit('fs')}catch(e){}
+ return {ok:ok,skipped:[],failed:failed};
+};
+});
+
+function ready(f){var t=0;(function w(){try{if(st()&&st().nodes)return f()}catch(e){}
+ if(t++>400)return;setTimeout(w,60)})()}
+ready(function(){fxLog('info','boot','stan gotowy • węzłów: '+Object.keys(st().nodes).length)});
+window.__fix1215report=function(){return Object.keys(R).map(function(k){return k+': '+R[k]}).join('\n')};
+})();
+/* === /FIX1215 === */
 })();
 </script>
 <script>

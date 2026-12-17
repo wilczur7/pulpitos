@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.21.1 — Web Desktop</title>
+<title>PulpitOS 1.21.3 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -878,7 +878,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.21.1';
+const VER = '1.21.3';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -2210,7 +2210,7 @@ function createWindow(o) {
       el.style.left = clamp(parseFloat(el.style.left) + dx, -el.offsetWidth + 130, innerWidth - 130) + 'px';
       el.style.top = clamp(parseFloat(el.style.top) + dy, 0, innerHeight - 90) + 'px';
       sx = ev.clientX; sy = ev.clientY;
-      zone = !resizable ? null : ev.clientX < 10 ? 'L' : ev.clientX > innerWidth - 10 ? 'R' : ev.clientY < 8 ? 'T' : null;
+      zone = (window.__fxCorner && window.__fxCorner(ev)) ? null : (!resizable ? null : ev.clientX < 10 ? 'L' : ev.clientX > innerWidth - 10 ? 'R' : ev.clientY < 8 ? 'T' : null);
       if (zone) {
         const v = innerHeight - 50;
         snap.style.display = 'block';
@@ -5880,7 +5880,7 @@ function appDesc(id) {
   };
 }
 const builtinApps = () => BUILTIN.map(b => appDesc(b.id)).filter(Boolean);
-const allApps = () => (window.__osSortApps ? window.__osSortApps(builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))) : (builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))));
+const allApps = () => (window.__fxSort ? window.__fxSort((window.__osSortApps ? window.__osSortApps(builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))) : (builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))))) : ((window.__osSortApps ? window.__osSortApps(builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))) : (builtinApps().filter(function(a){return ['web','scripts'].indexOf(a.id)<0}).concat(Object.keys(state.apps).map(id => appDesc('custom:' + id)).filter(Boolean))))));
 
 function setAppWin(id, w) {
   const d = appDesc(id);
@@ -8127,7 +8127,7 @@ render();
   }
 
   function renderApps() {
-    const apps = allApps();
+    const apps = (window.__fxOrder ? window.__fxOrder(allApps()) : allApps());
     const trash = Object.keys(state.appTrash || {}).map(k => [k, state.appTrash[k]]);
     const L = state.settings.appLimits || {};
     const limOpts = v => [0, 2, 4, 8, 16, 32, 64, 128].map(x =>
@@ -10514,6 +10514,759 @@ ready(function(){try{tbSync()}catch(e){}});
 window.__p1205=true;
 })();
 /* === /P1205 === */
+/* === FIX1212 === */
+(function(){
+'use strict';
+var R={};window.__fix1212=R;
+function sec(k,f){try{f();R[k]='ok'}catch(e){R[k]='BŁĄD: '+(e&&e.message||e);console.warn('FIX1212 '+k,e)}}
+function st(){try{return state}catch(e){return null}}
+function cfg(){var s=st();if(!s||!s.settings)return{};
+ if(!s.settings.fix1212)s.settings.fix1212={exitFs:true};
+ if(!s.settings.startSort)s.settings.startSort='recent';
+ if(!s.appUsage)s.appUsage={};
+ return s.settings.fix1212}
+
+/* ═══ 1. WYLOGUJ ═══ */
+sec('logout',function(){
+window.doLogout=function(){
+ confirmDlg('Wylogować i zamknąć system?\n\n• dane zostaną zsynchronizowane, jeśli konto jest połączone\n• lokalny profil, adres e-mail i pamięć podręczna zostaną usunięte\n• sesja Google zostanie odwołana\n\nPliki na Dysku Google pozostaną nienaruszone.',
+ {title:'Wyloguj',danger:true,okLabel:'Wyloguj i zamknij',icon:'lock'}).then(function(ok){
+  if(!ok)return;
+  var fin=function(){
+   try{if(Drive&&Drive.token&&window.google&&google.accounts.oauth2)google.accounts.oauth2.revoke(Drive.token,function(){})}catch(e){}
+   try{var s=st();if(s&&s.settings){
+    s.settings.account={name:'',override:false,avatar:null,google:{name:'',email:'',picture:''}};
+    if(s.settings.drive){s.settings.drive.lastEmail='';s.settings.drive.connected=false;s.settings.drive.autoLogin=false}
+    if(Drive){Drive.token=null;Drive.expiry=0;Drive.info=null;Drive.tc=null;Drive._silentTried=false}
+   }}catch(e){}
+   Promise.resolve(typeof purgeLocal==='function'?purgeLocal():null).then(function(){
+    try{saveNow()}catch(e){}
+    try{shutdownScreen('off')}catch(e){}},function(){try{shutdownScreen('off')}catch(e){}});
+  };
+  var connected=false;try{connected=cloudOk()}catch(e){}
+  if(connected){var p;try{p=cloudOnly()?cloudShutdownSync():Drive.fullSync(false)}catch(e){p=null}
+   Promise.resolve(p).then(fin,fin)}else fin();
+ });
+};
+if(typeof openMenu==='function'){
+ var _om=openMenu;
+ openMenu=function(items,x,y,lvl){
+  try{
+   if(items&&items.length&&!lvl){
+    var isPower=items.some(function(i){return i&&i.icon==='power'&&/Zamknij/.test(i.label||'')});
+    var has=items.some(function(i){return i&&i.label==='Wyloguj'});
+    if(isPower&&!has){
+     var idx=-1;items.forEach(function(i,j){if(i&&i.icon==='power')idx=j});
+     items.splice(idx<0?items.length:idx,0,{label:'Wyloguj',icon:'lock',
+      action:function(){try{closeStart()}catch(e){}window.doLogout()}});
+    }
+   }
+  }catch(e){}
+  return _om.call(this,items,x,y,lvl);
+ };
+}
+});
+
+/* ═══ 2. USUWANIE DANYCH Z DYSKU GOOGLE ═══ */
+sec('wipe',function(){
+window.wipeDriveData=function(){
+ var connected=false;try{connected=cloudOk()}catch(e){}
+ if(!connected){toast('Najpierw połącz Dysk Google.',{type:'warn'});return}
+ if(typeof Drive==='undefined'||!Drive.req){toast('Moduł Dysku Google nie jest wczytany.',{type:'warn'});return}
+ var body=h('div');
+ body.innerHTML='<div class="hint" style="margin-bottom:10px">Usuwany jest <b>wyłącznie folder PulpitOS</b> na Twoim Dysku Google: kopia C:, pulpitos-config.json, folder Aplikacje, tapeta. Pozostałe pliki na Dysku nie zostaną naruszone.</div>'+
+ '<label class="radio-row"><input type="checkbox" id="fxWipePerm">Usuń trwale (z pominięciem kosza Google)</label>'+
+ '<div class="hint warn" style="margin-top:10px">Tej operacji nie można cofnąć z poziomu PulpitOS. Dane lokalne pozostają.</div>';
+ dlg({title:'Usuń dane z Dysku Google',icon:'trash',body:body,width:520,persistent:true,
+  buttons:[{label:'Anuluj'},{label:'Usuń dane z Drive',danger:true,keep:true,onClick:function(d){
+   var perm=$('#fxWipePerm',body).checked;d.close();
+   toast('Usuwanie folderu PulpitOS z Dysku Google…',{timeout:6000});
+   Drive.ensureMirrorRoot().then(function(root){
+    return perm
+     ?Drive.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'DELETE'})
+     :Drive.req('https://www.googleapis.com/drive/v3/files/'+root,{method:'PATCH',
+       headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});
+   }).then(function(){
+    try{Drive.mirrorRootId=null;Drive.appsFolderId=null;Drive.configFileId=null}catch(e){}
+    var s=st();if(s){s.cfgHash=null;s.cfgPushedAt=0}
+    save();bus.emit('drive');
+    toast(perm?'Folder PulpitOS usunięty trwale.':'Folder PulpitOS przeniesiony do kosza Google.',{type:'success',timeout:7000});
+   }).catch(function(e){toast('Nie usunięto danych z Drive: '+e.message,{type:'error',timeout:9000})});
+  }}]});
+};
+});
+
+/* ═══ 3. SORTOWANIE MENU START ═══ */
+sec('sort',function(){
+function U(){var s=st();if(!s)return{};if(!s.appUsage)s.appUsage={};return s.appUsage}
+function keyOf(d){return d.custom?('custom:'+d.appId):d.id}
+function markUse(k){try{var u=U(),e=u[k]||{n:0,last:0,ms:0};e.n=(e.n||0)+1;e.last=Date.now();u[k]=e;save()}catch(e){}}
+function addTime(k,ms){try{var u=U(),e=u[k]||{n:0,last:0,ms:0};e.ms=(e.ms||0)+Math.max(0,ms|0);u[k]=e;save()}catch(e){}}
+window.__fxSort=function(list){
+ try{
+  var s=st();if(!s||!list||!list.slice)return list;
+  var mode=s.settings.startSort||'recent',u=s.appUsage||{},a=list.slice();
+  var nm=function(x,y){return x.name.localeCompare(y.name,'pl')};
+  if(mode==='alpha')a.sort(nm);
+  else if(mode==='frequent')a.sort(function(x,y){
+   var p=u[keyOf(x)]||{},q=u[keyOf(y)]||{};
+   var d=(q.ms||0)-(p.ms||0);if(d)return d;
+   d=(q.n||0)-(p.n||0);if(d)return d;return nm(x,y)});
+  else a.sort(function(x,y){
+   var p=u[keyOf(x)]||{},q=u[keyOf(y)]||{};
+   var d=(q.last||0)-(p.last||0);if(d)return d;
+   d=(q.n||0)-(p.n||0);if(d)return d;return nm(x,y)});
+  return a;
+ }catch(e){return list}
+};
+if(typeof appDesc==='function'){
+ var _ad=appDesc;
+ appDesc=function(id){
+  var d=_ad(id);
+  try{if(d&&typeof d.run==='function'&&!d.__fxRun){
+   var r=d.run,k=keyOf(d);
+   d.run=function(){markUse(k);return r.apply(this,arguments)};d.__fxRun=1}}catch(e){}
+  return d;
+ };
+}
+if(typeof createWindow==='function'&&!window.__fxCwSort){
+ window.__fxCwSort=1;var _cw=createWindow;
+ createWindow=function(o){
+  var t0=Date.now(),w=_cw(o);
+  try{
+   var k=null,kind=String(o&&o.kind||'');
+   if(kind.indexOf('custom:')===0)k=kind;
+   else if(o&&o.appId)k=String(o.appId);
+   if(k&&w&&w.cleanup&&!w.__fxT){w.__fxT=1;w.cleanup.push(function(){addTime(k,Date.now()-t0)})}
+  }catch(e){}
+  try{if(window.__fxSnapAttach)window.__fxSnapAttach(w)}catch(e){}
+  return w;
+ };
+}
+try{
+ var D=Drive;
+ if(D&&typeof D.buildConfig==='function'&&!D.__fxBc){
+  D.__fxBc=1;var _b=D.buildConfig;
+  D.buildConfig=function(){return Promise.resolve(_b.apply(D,arguments)).then(function(str){
+   try{var o=JSON.parse(str);o.appUsage=st().appUsage||{};return JSON.stringify(o)}catch(e){return str}})};
+ }
+ if(D&&typeof D.applyConfig==='function'&&!D.__fxAc){
+  D.__fxAc=1;var _a=D.applyConfig;
+  D.applyConfig=function(d){
+   try{if(d&&d.appUsage){var s=st();s.appUsage=s.appUsage||{};
+    for(var k in d.appUsage){var x=s.appUsage[k]||{n:0,last:0,ms:0},y=d.appUsage[k]||{};
+     s.appUsage[k]={n:Math.max(x.n||0,y.n||0),last:Math.max(x.last||0,y.last||0),ms:Math.max(x.ms||0,y.ms||0)}}}}catch(e){}
+   return _a.apply(D,arguments)};
+ }
+}catch(e){}
+});
+
+/* ═══ 4. PRZYCIĄGANIE DO ĆWIARTEK ═══ */
+sec('quarters',function(){
+function tbH(){try{var v=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tb'));
+ return isFinite(v)&&v>0?v:50}catch(e){return 50}}
+var pv=document.createElement('div');
+pv.style.cssText='position:fixed;display:none;z-index:8990;pointer-events:none;border-radius:12px;'+
+ 'border:2px solid rgba(76,194,255,.75);background:rgba(76,194,255,.14);backdrop-filter:blur(3px);'+
+ 'transition:left .1s,top .1s,width .1s,height .1s';
+document.body.appendChild(pv);
+function zone(x,y){
+ var W=innerWidth,H=innerHeight-tbH(),C=76;
+ if(y<0||y>H)return null;
+ var nearL=x<C,nearR=x>W-C,nearT=y<C,nearB=y>H-C;
+ if(nearL&&nearT)return 'TL'; if(nearR&&nearT)return 'TR';
+ if(nearL&&nearB)return 'BL'; if(nearR&&nearB)return 'BR';
+ return null;
+}
+function rect(z){
+ var W=innerWidth,H=innerHeight-tbH(),hW=Math.round(W/2),hH=Math.round(H/2);
+ return {TL:[0,0,hW,hH],TR:[hW,0,hW,hH],BL:[0,hH,hW,hH],BR:[hW,hH,hW,hH]}[z];
+}
+window.__fxSnapAttach=function(w){
+ try{
+  if(!w||!w.el||w.__fxSnap)return;
+  var bar=w.el.querySelector('.titlebar,.tbar');if(!bar)return;
+  w.__fxSnap=1;
+  var drag=false,cur=null;
+  bar.addEventListener('pointerdown',function(e){
+   if(e.button!==0)return;
+   if(e.target.closest('button'))return;
+   drag=true;cur=null;
+  });
+  document.addEventListener('pointermove',function(e){
+   if(!drag)return;
+   cur=zone(e.clientX,e.clientY);
+   if(cur){var r=rect(cur);
+    pv.style.display='block';pv.style.left=(r[0]+5)+'px';pv.style.top=(r[1]+5)+'px';
+    pv.style.width=(r[2]-10)+'px';pv.style.height=(r[3]-10)+'px';
+   }else pv.style.display='none';
+  },{passive:true});
+  document.addEventListener('pointerup',function(e){
+   if(!drag)return;drag=false;pv.style.display='none';
+   if(!cur)return;
+   var z=cur;cur=null;
+   if(w.resizable===false)return;
+   setTimeout(function(){
+    try{
+     if(w.isMax&&w.toggleMax)w.toggleMax();
+     var r=rect(z);if(!r)return;
+     w.el.style.left=r[0]+'px';w.el.style.top=r[1]+'px';
+     w.el.style.width=r[2]+'px';w.el.style.height=r[3]+'px';
+     if(w.saveGeom)w.saveGeom();
+    }catch(err){}
+   },0);
+  });
+ }catch(e){}
+};
+try{windows.forEach(function(w){window.__fxSnapAttach(w)})}catch(e){}
+});
+
+/* ═══ 5. WYJŚCIE Z PEŁNEGO EKRANU ═══ */
+sec('fullscreen',function(){
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||null}
+function exitFs(){
+ try{
+  if(cfg().exitFs===false)return;
+  if(!fsEl())return;
+  var f=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen;
+  if(f){var r=f.call(document);if(r&&r.catch)r.catch(function(){})}
+ }catch(e){}
+}
+window.__fxExitFs=exitFs;
+var _o=window.open.bind(window);
+window.open=function(u,t,f){exitFs();return _o(u,t||'_blank',f||'noopener')};
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('.ext,[data-ext-open],#brExt,#vExt'):null;
+ if(b)exitFs();
+},true);
+});
+
+/* ═══ 7. LISTA STRON BLOKOWANYCH W RAMCE ═══ */
+sec('blocklist',function(){
+var BLOCK=['google.','accounts.google','mail.google','drive.google','docs.google','calendar.google',
+'meet.google','photos.google','maps.google','youtube.','youtu.be','gmail.com','facebook.','messenger.',
+'instagram.','whatsapp.','twitter.','x.com','linkedin.','tiktok.','reddit.','pinterest.','snapchat.',
+'amazon.','allegro.','ebay.','aliexpress.','paypal.','stripe.','revolut.','wise.','netflix.','hbo',
+'max.com','disneyplus.','primevideo.','spotify.','apple.com','icloud.','microsoft.','live.com',
+'outlook.','office.com','login.microsoftonline','github.com','gitlab.','bitbucket.','stackoverflow.',
+'chatgpt.','openai.','claude.ai','anthropic.','gemini.google','copilot.microsoft','notion.so','figma.',
+'canva.','dropbox.','onedrive.','booking.','airbnb.','uber.','bolt.eu','bank','pekao','mbank','ing.pl',
+'santander','pko','millennium','alior','credit-agricole','bnpparibas'];
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return''}}
+window.__fxBlocked=function(u){var h=hostOf(u);if(!h)return false;
+ return BLOCK.some(function(d){var b=d.replace(/\.$/,'');return h===b||h.indexOf(d)===0||h.indexOf('.'+b)>=0})};
+function watch(fr){
+ try{
+  if(!fr||fr.__fxW)return;
+  var url=fr.getAttribute('src')||'';
+  if(!url||/^(blob:|data:|about:)/.test(url))return;
+  if(fr.closest('.win')&&fr.closest('.win').querySelector('.p1206lb,.ph-view'))return;
+  fr.__fxW=1;
+  if(window.__fxBlocked(url)){
+   fr.removeAttribute('src');window.open(url,'_blank','noopener');
+   toast('Ta witryna nie pozwala na osadzanie — otwarto w nowej karcie.',{type:'info',timeout:5000});
+   return;
+  }
+  var loaded=false;
+  fr.addEventListener('load',function(){
+   loaded=true;var href=null;
+   try{href=fr.contentWindow.location.href}catch(e){href='x-origin'}
+   if(href==='about:blank'||href===''){
+    fr.removeAttribute('src');window.open(url,'_blank','noopener');
+    toast('Host odrzucił połączenie w ramce — otwarto w nowej karcie.',{type:'warn',timeout:6000});
+   }
+  });
+  setTimeout(function(){
+   if(loaded||!fr.isConnected)return;
+   fr.removeAttribute('src');window.open(url,'_blank','noopener');
+   toast('Strona nie odpowiedziała w ramce — otwarto w nowej karcie.',{type:'warn',timeout:6000});
+  },6500);
+ }catch(e){}
+}
+var raf=0;
+new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;
+ try{$$('iframe').forEach(watch)}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
+try{$$('iframe').forEach(watch)}catch(e){}
+});
+
+/* ═══ 8. ZDJĘCIA — OTWARCIE KONKRETNEGO OBRAZU ═══ */
+sec('photos',function(){
+function tiles(){return document.querySelectorAll('.phc,.p1206c,.p121c,.ph-cell,.p1206grid [data-i],.ph-grid [data-i]')}
+function cap(t){var c=t.querySelector('.cap')||t.querySelector('span:last-child');
+ return ((c||t).textContent||'').trim()}
+function clickTile(name){
+ var ts=tiles();
+ for(var i=0;i<ts.length;i++){
+  var c=cap(ts[i]);
+  if(c===name||c.indexOf(name)===0){ts[i].click();return true}
+ }
+ return false;
+}
+function openAt(w,file){
+ if(!file)return;
+ var tries=0;
+ (function attempt(){
+  try{if(w&&w.api&&typeof w.api.show==='function'){w.api.show(file);return}}catch(e){}
+  if(clickTile(file.name))return;
+  if(tries++<30)setTimeout(attempt,70);
+ })();
+}
+if(typeof openPhotos==='function'){
+ var _op=openPhotos;
+ openPhotos=function(file,dir){
+  var w=_op(file,dir);
+  openAt(w,file);
+  return w;
+ };
+}
+if(typeof openFileDefault==='function'){
+ var _ofd=openFileDefault;
+ openFileDefault=function(n){
+  try{
+   var m=(n&&(n.mime||mimeOf(n.name)))||'';
+   if(/^image\//.test(m)&&typeof openPhotos==='function'){return openPhotos(n)}
+  }catch(e){}
+  return _ofd.apply(this,arguments);
+ };
+}
+});
+
+/* ═══ DEKORACJE USTAWIEŃ ═══ */
+sec('settings',function(){
+function deco(){
+ try{
+  var pane=document.querySelector('.set-pane');if(!pane)return;
+  var h2=pane.querySelector('h2');if(!h2)return;
+  var title=h2.textContent||'';
+
+  if(/System/.test(title)&&!pane.__fxSys){
+   pane.__fxSys=1;
+   var rb=pane.querySelector('#sysReset');
+   if(rb&&!pane.querySelector('#fxWipe')){
+    var b=h('button','btn danger',gl('trash',13)+' Usuń dane z Dysku Google…');
+    b.id='fxWipe';b.style.marginLeft='8px';b.onclick=function(){window.wipeDriveData()};
+    rb.parentElement.appendChild(b);
+   }
+  }
+
+  if(/Personalizacja/.test(title)&&!pane.__fxPers){
+   pane.__fxPers=1;
+   var s=st();cfg();
+   var card=h('div','set-card','<h3>'+gl('grid',15)+'Menu Start i pełny ekran</h3>'+
+    '<div class="set-row"><span class="lbl">Kolejność aplikacji</span><select class="inp" id="fxSort" style="width:260px">'+
+    '<option value="recent">Ostatnio używanych</option>'+
+    '<option value="frequent">Najdłużej / najczęściej używanych</option>'+
+    '<option value="alpha">Alfabetycznie</option></select></div>'+
+    '<div class="hint">Kolejność dotyczy widoku głównego menu Start. Ustawienie i statystyka użycia są synchronizowane z Dyskiem Google.</div>'+
+    '<label class="radio-row"><input type="checkbox" id="fxFs">Wyjdź z pełnego ekranu przy otwieraniu strony na zewnątrz</label>'+
+    '<div class="set-row"><button class="btn" id="fxReset">Wyzeruj statystykę użycia</button></div>');
+   pane.appendChild(card);
+   var sel=$('#fxSort',card);sel.value=s.settings.startSort||'recent';
+   sel.onchange=function(){s.settings.startSort=this.value;save();
+    try{if(startOpen)renderStart()}catch(e){}
+    toast('Kolejność aplikacji zmieniona.',{type:'success',timeout:2200})};
+   var fs=$('#fxFs',card);fs.checked=cfg().exitFs!==false;
+   fs.onchange=function(){cfg().exitFs=this.checked;save();
+    toast(this.checked?'Wyjście z pełnego ekranu włączone.':'Wyjście z pełnego ekranu wyłączone.',{type:'info',timeout:2500})};
+   $('#fxReset',card).onclick=function(){
+    confirmDlg('Wyzerować licznik uruchomień i czas używania aplikacji?',{okLabel:'Wyzeruj'}).then(function(ok){
+     if(!ok)return;st().appUsage={};save();
+     try{if(startOpen)renderStart()}catch(e){}
+     toast('Statystyka wyzerowana.',{type:'success'})})};
+  }
+ }catch(e){}
+}
+var raf=0;
+new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;deco()})})
+ .observe(document.body,{childList:true,subtree:true});
+deco();
+});
+
+function ready(f){var t=0;(function w(){
+ try{if(st()&&st().nodes)return f()}catch(e){}
+ if(t++>400)return;setTimeout(w,60)})()}
+ready(function(){cfg();try{windows.forEach(function(w){window.__fxSnapAttach(w)})}catch(e){}});
+window.__fix1212report=function(){return Object.keys(R).map(function(k){return k+': '+R[k]}).join('\n')};
+})();
+/* === /FIX1212 === */
+/* === FIX1213 === */
+(function(){
+'use strict';
+var R={};window.__fix1213=R;
+function sec(k,f){try{f();R[k]='ok'}catch(e){R[k]='BŁĄD: '+(e&&e.message||e);console.warn('FIX1213 '+k,e)}}
+function st(){try{return state}catch(e){return null}}
+
+/* ═════════ 1. JEDEN PROSTOKĄT PODGLĄDU ═════════ */
+sec('preview',function(){
+function tbH(){try{var v=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tb'));
+ return isFinite(v)&&v>0?v:50}catch(e){return 50}}
+var C=76;
+window.__fxCorner=function(ev){
+ try{
+  var W=innerWidth,H=innerHeight-tbH(),x=ev.clientX,y=ev.clientY;
+  if(y<0||y>H)return null;
+  var L=x<C,Rr=x>W-C,T=y<C,B=y>H-C;
+  if(L&&T)return 'TL'; if(Rr&&T)return 'TR';
+  if(L&&B)return 'BL'; if(Rr&&B)return 'BR';
+  return null;
+ }catch(e){return null}
+};
+function geom(z){
+ var W=innerWidth,H=innerHeight-tbH(),hW=Math.round(W/2),hH=Math.round(H/2);
+ return {TL:[0,0,hW,hH],TR:[hW,0,hW,hH],BL:[0,hH,hW,hH],BR:[hW,hH,hW,hH]}[z];
+}
+/* użyj prostokąta systemowego, jeśli istnieje — jeden element, zero nakładania */
+function sysSnap(){
+ return document.querySelector('#snapPreview,.snap-preview,#snap,.snap,#snapHint');
+}
+var own=null;
+function previewEl(){
+ var s=sysSnap(); if(s)return s;
+ if(!own){
+  own=document.createElement('div');
+  own.style.cssText='position:fixed;display:none;z-index:8990;pointer-events:none;border-radius:12px;'+
+   'border:2px solid rgba(76,194,255,.75);background:rgba(76,194,255,.14);backdrop-filter:blur(3px)';
+  document.body.appendChild(own);
+ }
+ return own;
+}
+function hideOthers(active){
+ try{
+  var list=document.querySelectorAll('#snapPreview,.snap-preview,#snap,.snap,#snapHint');
+  Array.prototype.forEach.call(list,function(e){if(e!==active)e.style.display='none'});
+  if(own&&own!==active)own.style.display='none';
+ }catch(e){}
+}
+window.__fxAttach=function(w){
+ try{
+  if(!w||!w.el||w.__fx13)return;
+  var bar=w.el.querySelector('.titlebar,.tbar'); if(!bar)return;
+  w.__fx13=1;
+  var drag=false,cur=null;
+  bar.addEventListener('pointerdown',function(e){
+   if(e.button!==0||e.target.closest('button'))return;
+   drag=true;cur=null;
+  });
+  document.addEventListener('pointermove',function(e){
+   if(!drag)return;
+   cur=window.__fxCorner(e);
+   var pv=previewEl();
+   if(cur){
+    var r=geom(cur);
+    hideOthers(pv);
+    pv.style.display='block';
+    pv.style.left=(r[0]+6)+'px';pv.style.top=(r[1]+6)+'px';
+    pv.style.width=(r[2]-12)+'px';pv.style.height=(r[3]-12)+'px';
+   }else if(pv===own){pv.style.display='none'}
+  },{passive:true});
+  document.addEventListener('pointerup',function(){
+   if(!drag)return; drag=false;
+   if(own)own.style.display='none';
+   if(!cur)return;
+   var z=cur;cur=null;
+   if(w.resizable===false)return;
+   setTimeout(function(){
+    try{
+     if(w.isMax&&w.toggleMax)w.toggleMax();
+     var r=geom(z);if(!r)return;
+     w.el.style.left=r[0]+'px';w.el.style.top=r[1]+'px';
+     w.el.style.width=r[2]+'px';w.el.style.height=r[3]+'px';
+     if(typeof w.saveGeom==='function')w.saveGeom();
+     var s=sysSnap(); if(s)s.style.display='none';
+    }catch(err){}
+   },0);
+  });
+ }catch(e){}
+};
+try{windows.forEach(function(w){window.__fxAttach(w)})}catch(e){}
+if(typeof createWindow==='function'&&!window.__fx13cw){
+ window.__fx13cw=1;var _cw=createWindow;
+ createWindow=function(o){var w=_cw(o);try{window.__fxAttach(w)}catch(e){}return w};
+}
+});
+
+/* ═════════ 2. ZDJĘCIA — POKAŻ OTWIERANY PLIK ═════════ */
+sec('photos',function(){
+if(typeof openPhotos!=='function')return;
+var busy=false;
+function lbOf(w){
+ try{return w&&w.body?w.body.querySelector('.p1206lb,.p121lb,.ph-view,.phv,.p1206lb.on'):null}catch(e){return null}
+}
+function imgOf(w){
+ try{return w&&w.body?w.body.querySelector('.p1206stage img,.p121stage img,.ph-view img,.phv img'):null}catch(e){return null}
+}
+function nameOf(w){
+ try{return w&&w.body?w.body.querySelector('.p1206nm,.p121nm,.ph-name'):null}catch(e){return null}
+}
+function showDirect(w,file){
+ var lb=lbOf(w),im=imgOf(w);
+ if(!lb||!im)return false;
+ try{
+  nodeBlob(file).then(function(b){
+   if(!b)return;
+   var u=mkURL(b);
+   im.src=u;im.style.transform='scale(1) rotate(0deg)';
+   var nm=nameOf(w); if(nm)nm.textContent=file.name;
+   lb.classList.add('on');
+   try{if(w.setTitle)w.setTitle(file.name+' — Zdjęcia')}catch(e){}
+   try{if(w.cleanup)w.cleanup.push(function(){rmURL(u)})}catch(e){}
+  });
+  return true;
+ }catch(e){return false}
+}
+var _op=openPhotos;
+openPhotos=function(file,dir){
+ var w=_op(file,dir);
+ if(!file||busy)return w;
+ busy=true;
+ var tries=0;
+ (function attempt(){
+  try{
+   if(w&&w.api&&typeof w.api.show==='function'){w.api.show(file);busy=false;return}
+  }catch(e){}
+  if(showDirect(w,file)){busy=false;return}
+  if(tries++<28){setTimeout(attempt,70);return}
+  busy=false;
+  try{if(typeof openFileDefault==='function')openFileDefault(file)}catch(e){}
+ })();
+ return w;
+};
+});
+
+/* ═════════ 3. MENU START — LISTA OSTATNIO OTWIERANYCH ═════════ */
+sec('startorder',function(){
+function s(){var s=st();if(!s)return null;
+ if(!s.settings.startOrder)s.settings.startOrder=[];
+ if(!s.settings.startSort)s.settings.startSort='recent';
+ if(!s.appUsage)s.appUsage={};
+ return s}
+function keyOf(d){return d.custom?('custom:'+d.appId):d.id}
+function bump(key){
+ try{
+  var o=s();if(!o||!key)return;
+  var L=o.settings.startOrder.filter(function(k){return k!==key});
+  L.unshift(key);
+  o.settings.startOrder=L.slice(0,60);
+  var u=o.appUsage,e=u[key]||{n:0,last:0,ms:0};
+  e.n=(e.n||0)+1;e.last=Date.now();u[key]=e;
+  save();
+ }catch(e){}
+}
+window.__fxBump=bump;
+window.__fxOrder=function(list){
+ try{
+  var o=s();if(!o||!list||!list.slice)return list;
+  var mode=o.settings.startSort,L=o.settings.startOrder,u=o.appUsage,a=list.slice();
+  var nm=function(x,y){return x.name.localeCompare(y.name,'pl')};
+  var rank=function(d){var i=L.indexOf(keyOf(d));return i<0?9999:i};
+  if(mode==='alpha')a.sort(nm);
+  else if(mode==='frequent')a.sort(function(x,y){
+   var p=u[keyOf(x)]||{},q=u[keyOf(y)]||{};
+   var d=(q.ms||0)-(p.ms||0);if(d)return d;
+   d=(q.n||0)-(p.n||0);if(d)return d;return nm(x,y)});
+  else a.sort(function(x,y){var d=rank(x)-rank(y);return d||nm(x,y)});
+  return a;
+ }catch(e){return list}
+};
+/* każdy start aplikacji dopisuje ją na początek listy */
+if(typeof appDesc==='function'&&!window.__fx13ad){
+ window.__fx13ad=1;var _ad=appDesc;
+ appDesc=function(id){
+  var d=_ad(id);
+  try{if(d&&typeof d.run==='function'&&!d.__fx13run){
+   var r=d.run,k=keyOf(d);
+   d.run=function(){bump(k);return r.apply(this,arguments)};d.__fx13run=1}}catch(e){}
+  return d;
+ };
+}
+if(typeof launchApp==='function'&&!window.__fx13la){
+ window.__fx13la=1;var _la=launchApp;
+ launchApp=function(cid,f){try{bump(String(cid).indexOf('custom:')===0?String(cid):'custom:'+cid)}catch(e){}
+  return _la.apply(this,arguments)};
+}
+/* czas używania */
+if(typeof createWindow==='function'&&!window.__fx13time){
+ window.__fx13time=1;var _cw2=createWindow;
+ createWindow=function(o){
+  var t0=Date.now(),w=_cw2(o);
+  try{
+   var k=null,kind=String(o&&o.kind||'');
+   if(kind.indexOf('custom:')===0)k=kind; else if(o&&o.appId)k=String(o.appId);
+   if(k&&w&&w.cleanup&&!w.__fx13t){w.__fx13t=1;w.cleanup.push(function(){
+    try{var o2=s();if(!o2)return;var e=o2.appUsage[k]||{n:0,last:0,ms:0};
+     e.ms=(e.ms||0)+Math.max(0,(Date.now()-t0)|0);o2.appUsage[k]=e;save()}catch(e){}})}
+  }catch(e){}
+  return w;
+ };
+}
+/* porządek kafelków po renderze — działa nawet gdy kotwica źródłowa zawiedzie */
+function reorder(){
+ try{
+  var sc=document.querySelector('#stScroll');if(!sc)return;
+  var grid=sc.querySelector('.start-grid,.stg');if(!grid)return;
+  var o=s();if(!o)return;
+  var tiles=Array.prototype.slice.call(grid.children);
+  if(tiles.length<2)return;
+  var byName={};
+  try{allApps().forEach(function(d){byName[d.name]=d})}catch(e){}
+  var order=o.settings.startOrder,u=o.appUsage,mode=o.settings.startSort;
+  function label(t){var sp=t.querySelector('span:last-child');return (sp?sp.textContent:t.textContent||'').trim()}
+  function score(t){
+   var d=byName[label(t)];
+   if(!d)return mode==='alpha'?label(t):9999;
+   var k=keyOf(d);
+   if(mode==='alpha')return label(t);
+   if(mode==='frequent'){var e=u[k]||{};return -((e.ms||0)*1000+(e.n||0))}
+   var i=order.indexOf(k);return i<0?9999:i;
+  }
+  var sorted=tiles.slice().sort(function(a,b){
+   var x=score(a),y=score(b);
+   if(typeof x==='string')return x.localeCompare(y,'pl');
+   return x-y;
+  });
+  var same=sorted.every(function(t,i){return t===tiles[i]});
+  if(same)return;
+  sorted.forEach(function(t){grid.appendChild(t)});
+ }catch(e){}
+}
+var raf=0;
+new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;reorder();deco()})})
+ .observe(document.body,{childList:true,subtree:true});
+/* synchronizacja listy i statystyki */
+try{
+ var D=Drive;
+ if(D&&typeof D.buildConfig==='function'&&!D.__fx13bc){
+  D.__fx13bc=1;var _b=D.buildConfig;
+  D.buildConfig=function(){return Promise.resolve(_b.apply(D,arguments)).then(function(str){
+   try{var o=JSON.parse(str),s=st();
+    o.appUsage=s.appUsage||{};o.startOrder=(s.settings&&s.settings.startOrder)||[];
+    return JSON.stringify(o)}catch(e){return str}})};
+ }
+ if(D&&typeof D.applyConfig==='function'&&!D.__fx13ac){
+  D.__fx13ac=1;var _a=D.applyConfig;
+  D.applyConfig=function(d){
+   try{
+    var s=st();
+    if(d&&d.appUsage){s.appUsage=s.appUsage||{};
+     for(var k in d.appUsage){var x=s.appUsage[k]||{n:0,last:0,ms:0},y=d.appUsage[k]||{};
+      s.appUsage[k]={n:Math.max(x.n||0,y.n||0),last:Math.max(x.last||0,y.last||0),ms:Math.max(x.ms||0,y.ms||0)}}}
+    if(d&&d.startOrder&&Array.isArray(d.startOrder)){
+     var cur=(s.settings.startOrder)||[],merged=d.startOrder.slice();
+     cur.forEach(function(k){if(merged.indexOf(k)<0)merged.push(k)});
+     s.settings.startOrder=merged.slice(0,60);
+    }
+   }catch(e){}
+   return _a.apply(D,arguments)};
+ }
+}catch(e){}
+});
+
+/* ═════════ 4. PRZENOSZENIE MIĘDZY C: I Z: ═════════ */
+sec('crossdrive',function(){
+var GNATIVE=['gdoc','gsheet','gslides','gform','gdraw','gvids','gsite'];
+function isG(n){return n&&GNATIVE.indexOf(n.type)>=0}
+function root(n){try{return rootOf(n.id)}catch(e){return 'C'}}
+async function transfer(nodes,dest){
+ var ok=0,skipped=[],failed=[];
+ for(var i=0;i<nodes.length;i++){
+  var n=nodes[i];
+  try{
+   var blob=await nodeBlob(n);
+   if(!blob){failed.push(n.name+' — brak danych');continue}
+   var file=new File([blob],n.name,{type:n.mime||mimeOf(n.name)||'application/octet-stream'});
+   var made=await importSingle(file,dest);
+   if(!made){failed.push(n.name+' — zapis nieudany');continue}
+   try{trashNodes([n.id])}catch(e){}
+   ok++;
+  }catch(e){failed.push(n.name+' — '+(e&&e.message||e))}
+ }
+ return {ok:ok,skipped:skipped,failed:failed};
+}
+if(typeof moveNodes==='function'&&!window.__fx13mv){
+ window.__fx13mv=1;
+ var _mv=moveNodes;
+ moveNodes=function(ids,parent){
+  var list=(ids||[]).map(function(id){return N(id)}).filter(Boolean);
+  var destRoot;try{destRoot=rootOf(parent)}catch(e){destRoot='C'}
+  var cross=list.filter(function(n){return root(n)!==destRoot});
+  if(!cross.length)return _mv.apply(this,arguments);
+  var google=cross.filter(isG);
+  var movable=cross.filter(function(n){return !isG(n)&&n.type!=='folder'});
+  var folders=cross.filter(function(n){return n.type==='folder'&&!isG(n)});
+  var local=list.filter(function(n){return root(n)===destRoot});
+  var destName=(N(parent)&&N(parent).name)||(destRoot==='Z'?'Dysk Google':'Dysk C:');
+  if(!movable.length&&!folders.length){
+   if(google.length){
+    google.forEach(function(n){try{makeShortcut({nodeId:n.id,driveId:n.driveId},n.name)}catch(e){}});
+    toast('Narzędzia Google nie mogą być przenoszone — utworzono skróty ('+google.length+').',{type:'info',timeout:6000});
+   }else toast('Brak elementów do przeniesienia między dyskami.',{type:'warn'});
+   if(local.length)return _mv(local.map(function(n){return n.id}),parent);
+   return Promise.resolve();
+  }
+  var msg='Przenieść '+movable.length+' plik(ów) do „'+destName+'”?\n\n'+
+   'Pliki zostaną zapisane na dysku docelowym, a oryginały przeniesione do kosza.'+
+   (folders.length?'\n\nFoldery ('+folders.length+') nie są przenoszone między dyskami — pominięte.':'')+
+   (google.length?'\n\nNarzędzia Google ('+google.length+') — zamiast przeniesienia powstaną skróty.':'');
+  return confirmDlg(msg,{title:'Przenoszenie między dyskami',okLabel:'Przenieś',icon:'drive'}).then(function(ok){
+   if(!ok)return;
+   var tip=toast('Przenoszenie '+movable.length+' plik(ów)…',{timeout:120000});
+   return transfer(movable,parent).then(function(res){
+    if(tip&&tip.close)tip.close();
+    google.forEach(function(n){try{makeShortcut({nodeId:n.id,driveId:n.driveId},n.name)}catch(e){}});
+    if(local.length){try{_mv(local.map(function(n){return n.id}),parent)}catch(e){}}
+    var parts=['Przeniesiono: '+res.ok];
+    if(google.length)parts.push('skróty: '+google.length);
+    if(folders.length)parts.push('pominięte foldery: '+folders.length);
+    if(res.failed.length)parts.push('błędy: '+res.failed.length);
+    toast(parts.join(' • '),{type:res.failed.length?'warn':'success',timeout:8000});
+    if(res.failed.length)console.warn('Przenoszenie — błędy:',res.failed);
+    try{bus.emit('fs')}catch(e){}
+   });
+  });
+ };
+}
+});
+
+/* ═════════ USTAWIENIA ═════════ */
+function deco(){
+ try{
+  var pane=document.querySelector('.set-pane');if(!pane||pane.__fx13)return;
+  var h2=pane.querySelector('h2');if(!h2||!/Personalizacja/.test(h2.textContent||''))return;
+  var old=pane.querySelector('#fxSort');
+  var s=st();if(!s)return;
+  if(!s.settings.startSort)s.settings.startSort='recent';
+  if(old){old.value=s.settings.startSort;return}
+  pane.__fx13=1;
+  var card=h('div','set-card','<h3>'+gl('grid',15)+'Kolejność aplikacji w menu Start</h3>'+
+   '<div class="set-row"><span class="lbl">Sortuj według</span><select class="inp" id="fxSort" style="width:260px">'+
+   '<option value="recent">Ostatnio otwieranych</option>'+
+   '<option value="frequent">Najdłużej / najczęściej używanych</option>'+
+   '<option value="alpha">Alfabetycznie</option></select></div>'+
+   '<div class="hint">Otwarcie aplikacji dopisuje ją na początek listy. Lista i statystyka są synchronizowane z Dyskiem Google.</div>'+
+   '<div class="set-row"><button class="btn" id="fxClr">Wyczyść listę ostatnio otwieranych</button></div>');
+  pane.appendChild(card);
+  var sel=$('#fxSort',card);sel.value=s.settings.startSort;
+  sel.onchange=function(){s.settings.startSort=this.value;save();
+   try{if(startOpen)renderStart()}catch(e){}
+   toast('Kolejność aplikacji zmieniona.',{type:'success',timeout:2200})};
+  $('#fxClr',card).onclick=function(){
+   confirmDlg('Wyczyścić listę ostatnio otwieranych aplikacji i statystykę użycia?',{okLabel:'Wyczyść'}).then(function(ok){
+    if(!ok)return;s.settings.startOrder=[];s.appUsage={};save();
+    try{if(startOpen)renderStart()}catch(e){}
+    toast('Lista wyczyszczona.',{type:'success'})})};
+ }catch(e){}
+}
+window.__fx13deco=deco;
+function ready(f){var t=0;(function w(){try{if(st()&&st().nodes)return f()}catch(e){}
+ if(t++>400)return;setTimeout(w,60)})()}
+ready(function(){
+ try{windows.forEach(function(w){window.__fxAttach(w)})}catch(e){}
+ deco();reorderSafe();
+});
+function reorderSafe(){try{var sc=document.querySelector('#stScroll');if(sc)deco()}catch(e){}}
+window.__fix1213report=function(){return Object.keys(R).map(function(k){return k+': '+R[k]}).join('\n')};
+})();
+/* === /FIX1213 === */
 })();
 </script>
 <script>

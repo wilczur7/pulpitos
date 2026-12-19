@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.21.5 — Web Desktop</title>
+<title>PulpitOS 1.21.6 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -878,7 +878,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.21.5';
+const VER = '1.21.6';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -11722,6 +11722,274 @@ ready(function(){fxLog('info','boot','stan gotowy • węzłów: '+Object.keys(s
 window.__fix1215report=function(){return Object.keys(R).map(function(k){return k+': '+R[k]}).join('\n')};
 })();
 /* === /FIX1215 === */
+/* === FIX1216 === */
+(function(){
+'use strict';
+var R={};window.__fix1216=R;
+function sec(k,f){try{f();R[k]='ok'}catch(e){R[k]='BŁĄD: '+(e&&e.message||e);console.warn('FIX1216 '+k,e)}}
+function st(){try{return state}catch(e){return null}}
+function has(n){try{return typeof eval(n)==='function'}catch(e){return false}}
+function log(l,c,m,d){try{if(typeof window.fxLog==='function')window.fxLog(l,c,m,d)}catch(e){}}
+
+/* ── narzędzia ── */
+function newId(){try{return uid()}catch(e){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}}
+function mimeFor(name,blob,explicit){
+ if(explicit&&explicit!=='application/octet-stream')return explicit;
+ if(blob&&blob.type&&blob.type!=='application/octet-stream')return blob.type;
+ try{if(has('mimeOf'))return mimeOf(name)||'application/octet-stream'}catch(e){}
+ return 'application/octet-stream';
+}
+function safeName(parent,name){
+ var n=String(name||'plik').replace(/[\\/:*?"<>|]+/g,'_').trim()||'plik';
+ try{if(has('uniqueName'))return uniqueName(parent,n)}catch(e){}
+ return n;
+}
+function limit(){try{return has('limitBytes')?(limitBytes('blob')||33554432):33554432}catch(e){return 33554432}}
+function root(id){try{return rootOf(id)}catch(e){return 'C'}}
+function info(n){try{return has('nodeInfo')?nodeInfo(n):n}catch(e){return n}}
+
+function b64ToBlob(b64,mime){
+ var clean=String(b64).replace(/^data:[^,]*,/,'').replace(/\s/g,'');
+ var bin=atob(clean),len=bin.length,u=new Uint8Array(len);
+ for(var i=0;i<len;i++)u[i]=bin.charCodeAt(i);
+ return new Blob([u],{type:mime||'application/octet-stream'});
+}
+function toBlob(p){
+ p=p||{};
+ if(p.blob&&typeof Blob!=='undefined'&&p.blob instanceof Blob)return Promise.resolve(p.blob);
+ if(p.dataURL){
+  var d=String(p.dataURL);
+  if(d.indexOf('data:')===0){
+   var m=/^data:([^;,]*)/.exec(d),mm=m&&m[1]?m[1]:(p.mime||'application/octet-stream');
+   if(/;base64/i.test(d.split(',')[0]))return Promise.resolve(b64ToBlob(d,mm));
+   return Promise.resolve(new Blob([decodeURIComponent(d.split(',').slice(1).join(','))],{type:mm}));
+  }
+  return Promise.resolve(b64ToBlob(d,p.mime));
+ }
+ if(p.base64)return Promise.resolve(b64ToBlob(p.base64,p.mime));
+ if(typeof p.content==='string')return Promise.resolve(new Blob([p.content],{type:p.mime||'text/plain'}));
+ return Promise.reject(new Error('Brak danych binarnych: podaj dataURL, blob, base64 albo content.'));
+}
+function blobToDataURL(b){
+ return new Promise(function(res,rej){
+  var fr=new FileReader();
+  fr.onload=function(){res(String(fr.result))};
+  fr.onerror=function(){rej(new Error('Nie udało się odczytać danych binarnych.'))};
+  fr.readAsDataURL(b);
+ });
+}
+async function storeBlob(blob){
+ if(typeof Blobs==='undefined'||!Blobs||typeof Blobs.put!=='function')
+  throw new Error('Magazyn IndexedDB (Blobs.put) niedostępny — brak miejsca na dane binarne.');
+ var key='b-'+newId();
+ await Blobs.put(key,blob);
+ return key;
+}
+async function getBlob(n){
+ if(!n)throw new Error('Nie znaleziono węzła.');
+ if(n.blobKey&&typeof Blobs!=='undefined'&&Blobs&&Blobs.get){
+  try{var b=await Blobs.get(n.blobKey);if(b)return b}catch(e){}
+ }
+ if(has('nodeBlob')){var b2=await nodeBlob(n);if(b2)return b2}
+ if(typeof n.content==='string')return new Blob([n.content],{type:n.mime||'text/plain'});
+ throw new Error('Węzeł nie ma danych binarnych.');
+}
+
+/* ── zapis na Dysku Google ── */
+function token(){
+ try{
+  if(typeof Drive==='undefined'||!Drive)return Promise.reject(new Error('Moduł Drive niedostępny.'));
+  if(Drive.token&&Date.now()<Drive.expiry)return Promise.resolve(Drive.token);
+  if(typeof Drive.ensureToken==='function')return Promise.resolve(Drive.ensureToken()).then(function(){return Drive.token});
+  return Promise.reject(new Error('Brak tokenu Google — połącz konto.'));
+ }catch(e){return Promise.reject(e)}
+}
+async function driveSend(blob,name,mime,parent,existingId){
+ var tk=await token();
+ var url,method,body;
+ if(existingId){
+  url='https://www.googleapis.com/upload/drive/v3/files/'+existingId+
+      '?uploadType=media&fields=id,name,mimeType,size,modifiedTime,parents,md5Checksum,webViewLink';
+  method='PATCH';body=blob;
+  var r0=await fetch(url,{method:method,headers:{Authorization:'Bearer '+tk,'Content-Type':mime},body:body});
+  if(!r0.ok)throw new Error('Drive HTTP '+r0.status+': '+(await r0.text().catch(function(){return ''})).slice(0,200));
+  return r0.json();
+ }
+ var parents=[];
+ try{
+  if(parent&&parent!=='Z'){var d=st().nodes[parent];if(d&&d.driveId)parents=[d.driveId]}
+  else if(Drive.rootId)parents=[Drive.rootId];
+ }catch(e){}
+ var meta={name:name,mimeType:mime};
+ if(parents.length)meta.parents=parents;
+ var fd=new FormData();
+ fd.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));
+ fd.append('file',blob,name);
+ var r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart'+
+  '&fields=id,name,mimeType,size,modifiedTime,createdTime,parents,md5Checksum,webViewLink',
+  {method:'POST',headers:{Authorization:'Bearer '+tk},body:fd});
+ if(!r.ok)throw new Error('Drive HTTP '+r.status+': '+(await r.text().catch(function(){return ''})).slice(0,200));
+ return r.json();
+}
+
+/* ── tworzenie węzła binarnego ── */
+async function makeBinary(parent,opts){
+ opts=opts||{};
+ var s=st();if(!s||!s.nodes)throw new Error('System plików nie jest gotowy.');
+ var par=parent||s.settings&&s.settings.lastDir||(typeof DIRS!=='undefined'?DIRS.downloads:'C');
+ if(par!=='C'&&par!=='Z'&&!s.nodes[par])throw new Error('Folder docelowy nie istnieje: '+par);
+ var blob=await toBlob(opts);
+ var lim=limit();
+ if(blob.size>lim)throw new Error('Plik za duży: '+(blob.size/1048576).toFixed(1)+' MB (limit '+(lim/1048576).toFixed(0)+' MB).');
+ var name=safeName(par,opts.name);
+ var mime=mimeFor(name,blob,opts.mime);
+ if(root(par)==='Z'){
+  var j=await driveSend(blob,name,mime,par,null);
+  var n=null;
+  try{if(Drive&&typeof Drive.nodeFromJson==='function')n=Drive.nodeFromJson(j,'Z')}catch(e){}
+  if(!n)n={id:'gd-'+j.id,driveId:j.id,name:j.name||name,type:'file',parent:par,origin:'google',
+   mime:j.mimeType||mime,size:+(j.size||blob.size),created:Date.now(),modified:Date.now()};
+  n.type='file';n.mime=n.mime||mime;n.size=n.size||blob.size;
+  s.nodes[n.id]=n;
+  if(has('commit'))commit('create',n.id);else if(has('save'))save();
+  log('info','fs','createBlob → Z: „'+name+'” '+blob.size+' B');
+  return n;
+ }
+ var key=await storeBlob(blob);
+ var id=newId();
+ var node={id:id,type:'file',name:name,parent:par,origin:'local',
+  mime:mime,size:blob.size,blobKey:key,driveId:null,
+  created:Date.now(),modified:Date.now()};
+ if(opts.iconPreset)node.iconPreset=opts.iconPreset;
+ if(opts.app)node.app=opts.app;
+ s.nodes[id]=node;
+ if(has('commit'))commit('create',id);else if(has('save'))save();
+ log('info','fs','createBlob → C: „'+name+'” '+blob.size+' B mime='+mime);
+ return node;
+}
+
+/* ── nadpisanie / konwersja węzła ── */
+async function writeBinary(id,opts){
+ var s=st();if(!s||!s.nodes)throw new Error('System plików nie jest gotowy.');
+ var n=s.nodes[id];
+ if(!n)throw new Error('Nie znaleziono węzła: '+id);
+ if(n.type==='folder')throw new Error('Nie można zapisać danych binarnych do folderu.');
+ var blob=await toBlob(opts);
+ var lim=limit();
+ if(blob.size>lim)throw new Error('Plik za duży: '+(blob.size/1048576).toFixed(1)+' MB (limit '+(lim/1048576).toFixed(0)+' MB).');
+ var mime=mimeFor(n.name,blob,opts.mime||n.mime);
+ if(n.driveId){
+  var j=await driveSend(blob,n.name,mime,n.parent,n.driveId);
+  n.size=+(j.size||blob.size);n.mime=j.mimeType||mime;
+ }else{
+  if(n.blobKey&&typeof Blobs!=='undefined'&&Blobs&&Blobs.del){try{await Blobs.del(n.blobKey)}catch(e){}}
+  n.blobKey=await storeBlob(blob);
+  n.size=blob.size;n.mime=mime;
+  delete n.content;delete n.inline;
+  n.type='file';
+ }
+ n.modified=Date.now();
+ if(has('commit'))commit('write',n.id);else if(has('save'))save();
+ log('info','fs','writeBlob „'+n.name+'” '+blob.size+' B mime='+mime);
+ return {ok:true,id:n.id,name:n.name,size:n.size,mime:n.mime,type:n.type};
+}
+
+/* ── publiczne helpery (także dla kodu wewnętrznego) ── */
+window.__fxCreateBlob=function(parent,opts){return makeBinary(parent,opts)};
+window.__fxWriteBlob=function(id,opts){return writeBinary(id,opts)};
+
+/* ══ podmiana createNode — obsługa type:'file' ══ */
+sec('createNode',function(){
+ if(!has('createNode'))throw new Error('createNode niedostępne');
+ var _cn=createNode;
+ createNode=function(type,parent,o){
+  o=o||{};
+  var binary=(type==='file')||o.dataURL||o.blob||o.base64||o.blobKey;
+  if(binary){
+   if(o.blobKey&&!o.dataURL&&!o.blob&&!o.base64){
+    /* węzeł z gotowym kluczem — bez ponownego zapisu */
+    var s=st();var id=newId();
+    var node={id:id,type:'file',name:safeName(parent,o.name),parent:parent,origin:'local',
+     mime:o.mime||mimeFor(o.name,null,null),size:o.size||0,blobKey:o.blobKey,driveId:null,
+     created:Date.now(),modified:Date.now()};
+    s.nodes[id]=node;
+    if(has('commit'))commit('create',id);else if(has('save'))save();
+    return Promise.resolve(node);
+   }
+   return makeBinary(parent,Object.assign({},o,{name:o.name}));
+  }
+  return _cn.apply(this,arguments);
+ };
+});
+
+/* ══ podmiana mostu API ══ */
+sec('bridge',function(){
+ if(!has('bridgeCall'))throw new Error('bridgeCall niedostępne');
+ var _bc=bridgeCall;
+ bridgeCall=function(m,p,ctx){
+  p=p||{};
+  try{
+   if(m==='fs.createBlob'||m==='fs.createFile'){
+    return makeBinary(p.parent,{name:p.name,dataURL:p.dataURL,blob:p.blob,base64:p.base64,
+      mime:p.mime,content:p.content,iconPreset:p.iconPreset,app:p.app}).then(info);
+   }
+   if(m==='fs.writeBlob'){
+    if(!p.id)return Promise.reject(new Error('fs.writeBlob wymaga parametru id.'));
+    return writeBinary(p.id,p);
+   }
+   if(m==='fs.create'){
+    var binary=(p.type==='file')||p.dataURL||p.blob||p.base64||p.blobKey;
+    if(binary){
+     return makeBinary(p.parent,{name:p.name,dataURL:p.dataURL,blob:p.blob,base64:p.base64,
+       mime:p.mime,content:p.content,blobKey:p.blobKey,size:p.size,
+       iconPreset:p.iconPreset,app:p.app}).then(info);
+    }
+   }
+   if(m==='fs.readBlob'){
+    return Promise.resolve(_bc.call(this,m,p,ctx)).catch(function(){
+     var n=st().nodes[p.id];
+     return getBlob(n).then(blobToDataURL).then(function(d){
+      return {dataURL:d,name:n.name,mime:n.mime||'application/octet-stream',size:n.size||0};
+     });
+    });
+   }
+  }catch(e){return Promise.reject(e)}
+  return _bc.call(this,m,p,ctx);
+ };
+});
+
+/* ══ autotest dostępności ścieżek (bez tworzenia plików) ══ */
+sec('probe',function(){
+ var caps={
+  createNode:has('createNode'),bridgeCall:has('bridgeCall'),
+  BlobsPut:(typeof Blobs!=='undefined'&&Blobs&&typeof Blobs.put==='function'),
+  BlobsGet:(typeof Blobs!=='undefined'&&Blobs&&typeof Blobs.get==='function'),
+  nodeBlob:has('nodeBlob'),nodeInfo:has('nodeInfo'),commit:has('commit'),
+  uniqueName:has('uniqueName'),mimeOf:has('mimeOf'),limitBytes:has('limitBytes'),
+  Drive:(typeof Drive!=='undefined'&&!!Drive)
+ };
+ R.probe=Object.keys(caps).filter(function(k){return caps[k]}).join(', ');
+ log('info','fs','FIX1216 gotowy • '+R.probe);
+ if(!caps.BlobsPut)log('warn','fs','Blobs.put niedostępny — zapis binarny na C: będzie niemożliwy');
+});
+
+window.__fix1216report=function(){return Object.keys(R).map(function(k){return k+': '+R[k]}).join('\n')};
+window.__fix1216test=async function(){
+ var out=[];
+ try{
+  var n=await window.__fxCreateBlob((typeof DIRS!=='undefined'?DIRS.downloads:'C'),
+   {name:'test-binarny.txt',dataURL:'data:text/plain;base64,QUJD',mime:'text/plain'});
+  out.push('createBlob: OK id='+n.id+' type='+n.type+' size='+n.size);
+  var w=await window.__fxWriteBlob(n.id,{dataURL:'data:text/plain;base64,QUJDREVG'});
+  out.push('writeBlob: OK size='+w.size);
+  if(has('nodeBlob')){var b=await nodeBlob(n);out.push('nodeBlob: OK '+(b?b.size+' B':'null'))}
+  if(has('trashNodes'))trashNodes([n.id]);
+  out.push('cleanup: OK');
+ }catch(e){out.push('BŁĄD: '+(e&&e.message||e))}
+ return out.join('\n');
+};
+})();
+/* === /FIX1216 === */
 })();
 </script>
 <script>

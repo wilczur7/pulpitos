@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#667eea">
+<title>PulpitP2P Web</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body { height: 100%; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(160deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        min-height: 100dvh;
+        color: #333;
+        display: flex;
+        flex-direction: column;
+        touch-action: manipulation;
+    }
+
+    .app {
+        flex: 1;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+
+    header {
+        text-align: center;
+        color: white;
+        padding: 10px 0 14px;
+    }
+    header h1 { font-size: 24px; letter-spacing: 0.5px; }
+    header p { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+    /* Segmented tabs */
+    .tabs {
+        display: flex;
+        background: rgba(255,255,255,0.18);
+        border-radius: 14px;
+        padding: 4px;
+        margin-bottom: 14px;
+        backdrop-filter: blur(6px);
+    }
+    .tab {
+        flex: 1;
+        padding: 14px 10px;
+        border: none;
+        border-radius: 11px;
+        background: transparent;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        min-height: 48px;
+    }
+    .tab.active { background: white; color: #5a67d8; }
+
+    .card {
+        background: white;
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .view { display: none; flex: 1; flex-direction: column; }
+    .view.active { display: flex; }
+
+    .dropzone {
+        border: 3px dashed #cbd5e0;
+        border-radius: 14px;
+        padding: 28px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 12px;
+    }
+    .dropzone.dragover { border-color: #667eea; background: #eef2ff; }
+    .dropzone .icon { font-size: 40px; }
+    .dropzone .main { font-weight: 600; margin-top: 8px; color: #2d3748; }
+    .dropzone .sub { font-size: 12px; color: #718096; margin-top: 4px; }
+
+    .pick-row { display: flex; gap: 10px; margin-bottom: 12px; }
+
+    .btn {
+        border: none;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 48px;
+        transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.green { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); }
+    .btn.red { background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%); }
+    .btn.ghost { background: #e2e8f0; color: #2d3748; }
+    .btn.block { width: 100%; }
+    .btn.small { padding: 8px 12px; font-size: 13px; min-height: 36px; border-radius: 9px; }
+
+    .list {
+        flex: 1;
+        overflow-y: auto;
+        background: #f7fafc;
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 12px;
+        min-height: 90px;
+    }
+    .list .empty {
+        text-align: center; color: #a0aec0; padding: 26px 10px; font-size: 14px;
+    }
+    .row {
+        display: flex; align-items: center; gap: 10px;
+        padding: 9px 8px; border-bottom: 1px solid #e2e8f0;
+    }
+    .row:last-child { border-bottom: none; }
+    .row .nm { flex: 1; font-size: 14px; font-weight: 500; color: #2d3748; word-break: break-all; }
+    .row .sz { font-size: 12px; color: #718096; white-space: nowrap; }
+    .row .x {
+        border: none; background: #fed7d7; color: #742a2a; border-radius: 8px;
+        width: 28px; height: 28px; font-size: 16px; cursor: pointer; flex-shrink: 0;
+    }
+
+    .sticky-bar {
+        position: sticky;
+        bottom: 0;
+        padding-top: 10px;
+        background: white;
+    }
+
+    input[type=text] {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 26px;
+        letter-spacing: 10px;
+        text-align: center;
+        min-height: 56px;
+    }
+    input[type=text]:focus { outline: none; border-color: #667eea; }
+    label.lbl { display: block; font-weight: 600; margin: 6px 0 8px; color: #2d3748; font-size: 14px; }
+
+    .status {
+        padding: 12px; border-radius: 10px; margin-top: 12px;
+        text-align: center; font-weight: 500; font-size: 14px;
+    }
+    .status.info { background: #bee3f8; color: #2c5282; }
+    .status.ok { background: #c6f6d5; color: #22543d; }
+    .status.err { background: #fed7d7; color: #742a2a; }
+    .status.warn { background: #fef5e7; color: #744210; }
+
+    .pbar {
+        width: 100%; height: 20px; background: #e2e8f0; border-radius: 10px;
+        overflow: hidden; margin: 8px 0;
+    }
+    .pfill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        color: white; font-size: 11px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+        transition: width 0.25s;
+    }
+
+    .preview {
+        border: 2px solid #667eea; border-radius: 14px;
+        padding: 14px; margin-top: 12px; background: #eef2ff;
+    }
+    .preview h3 { font-size: 15px; margin-bottom: 8px; color: #2d3748; }
+    .preview .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .preview .actions .btn { flex: 1; }
+
+    /* Modal / bottom sheet */
+    .overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+        display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+        background: white; width: 100%; max-width: 480px;
+        border-radius: 22px 22px 0 0; padding: 26px 22px calc(26px + env(safe-area-inset-bottom));
+        text-align: center; position: relative;
+        animation: up 0.25s ease;
+    }
+    @keyframes up { from { transform: translateY(60px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+    .sheet .x {
+        position: absolute; top: 14px; right: 16px; border: none; background: none;
+        font-size: 30px; color: #718096; cursor: pointer; line-height: 1;
+    }
+    .sheet .code {
+        font-size: 54px; font-weight: 800; letter-spacing: 12px; color: #5a67d8;
+        font-family: 'Courier New', monospace; margin: 14px 0;
+    }
+    .sheet .hint { color: #718096; font-size: 14px; }
+    .sheet .st { margin-top: 12px; font-size: 14px; color: #4a5568; min-height: 20px; }
+
+    /* Toasts */
+    #toasts {
+        position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%;
+        transform: translateX(-50%); z-index: 99; display: flex;
+        flex-direction: column; gap: 8px; width: min(92%, 420px); pointer-events: none;
+    }
+    .toast {
+        padding: 12px 16px; border-radius: 12px; color: white; font-size: 14px;
+        font-weight: 500; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        animation: tin 0.25s ease; text-align: center;
+    }
+    @keyframes tin { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .toast.info { background: #4a5568; }
+    .toast.ok { background: #38a169; }
+    .toast.err { background: #c53030; }
+
+    .note {
+        font-size: 11px; color: #718096; text-align: center; margin-top: 10px; line-height: 1.5;
+    }
+
+    @media (min-width: 700px) {
+        .app { padding: 24px; }
+        .overlay { align-items: center; }
+        .sheet { border-radius: 22px; margin-bottom: 0; }
+        header h1 { font-size: 30px; }
+    }
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+
+<div class="app">
+    <header>
+        <h1>🚀 PulpitP2P Web</h1>
+        <p>Transfer plików P2P • kompatybilny z aplikacją PulpitP2P w PulpitOS</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab active" id="tabSend" onclick="switchTab('send')">📤 Wyślij</button>
+        <button class="tab" id="tabRecv" onclick="switchTab('recv')">📥 Odbierz</button>
+    </div>
+
+    <div class="card">
+        <!-- WYSYŁANIE -->
+        <div class="view active" id="viewSend">
+            <div class="dropzone" id="dropzone">
+                <div class="icon">📁</div>
+                <div class="main">Dotknij, aby wybrać pliki</div>
+                <div class="sub">lub przeciągnij i upuść (komputer)</div>
+            </div>
+            <input type="file" id="fileInput" multiple hidden>
+            <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+
+            <div class="pick-row">
+                <button class="btn ghost" style="flex:1" onclick="document.getElementById('fileInput').click()">📄 Pliki</button>
+                <button class="btn ghost" style="flex:1" id="folderBtn" onclick="document.getElementById('folderInput').click()">📂 Folder</button>
+            </div>
+
+            <div class="list" id="sendList"><div class="empty">Brak wybranych plików</div></div>
+
+            <div class="sticky-bar">
+                <button class="btn block" id="sendBtn" disabled onclick="startSend()">🚀 Rozpocznij wysyłanie</button>
+            </div>
+        </div>
+
+        <!-- ODBIERANIE -->
+        <div class="view" id="viewRecv">
+            <label class="lbl" for="codeInput">Wpisz kod od nadawcy (min. 4 cyfry):</label>
+            <input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code"
+                   placeholder="1234" maxlength="8">
+
+            <button class="btn green block" style="margin-top:12px" onclick="startReceive()">🔌 Połącz i odbierz</button>
+
+            <div id="recvArea"></div>
+
+            <div class="note">
+                Odbierane pliki zapiszą się w pobranych Twojej przeglądarki<br>
+                (lub wskażesz folder na komputerze z Chrome/Edge).
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom sheet z kodem -->
+<div class="overlay" id="codeOverlay">
+    <div class="sheet">
+        <button class="x" onclick="cancelSend()" title="Anuluj">×</button>
+        <div style="font-size:16px; font-weight:600;">📤 Kod transferu</div>
+        <div class="hint">Podaj ten kod odbiorcy:</div>
+        <div class="code" id="sheetCode"></div>
+        <button class="btn small ghost" onclick="copyCode()">📋 Skopiuj kod</button>
+        <div class="pbar" id="sheetPbarWrap" style="display:none"><div class="pfill" id="sheetPfill">0%</div></div>
+        <div class="st" id="sheetStatus">Łączenie...</div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+'use strict';
+
+// ====== KONFIGURACJA PROTOKOŁU (IDENTYCZNA JAK W WERSJI PULPITOS) ======
+const PEERJS_CONFIG = { host: '0.peerjs.com', port: 443, secure: true, path: '/' };
+const CHUNK_SIZE = 16 * 1024;
+const peerIdFor = code => 'pulpitos-p2p-' + code;
+
+let peer = null, conn = null;
+let sendFiles = [];           // {file, name, size}
+let transferAccepted = false;
+let received = [];            // {name, blob}
+let dirHandle = null;         // File System Access (desktop)
+
+// ====== UI HELPERS ======
+function toast(msg, type = 'info') {
+    const box = document.getElementById('toasts');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+function fmtSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB';
+    return (b / 1073741824).toFixed(2) + ' GB';
+}
+
+function switchTab(which) {
+    document.getElementById('tabSend').classList.toggle('active', which === 'send');
+    document.getElementById('tabRecv').classList.toggle('active', which === 'recv');
+    document.getElementById('viewSend').classList.toggle('active', which === 'send');
+    document.getElementById('viewRecv').classList.toggle('active', which === 'recv');
+}
+
+// Nazwa bezpieczna dla systemu plików (PulpitOS zapisuje płasko)
+function safeName(f) {
+    const base = (f.webkitRelativePath || f.name || 'plik').split(/[\\/]/).pop();
+    return base.replace(/[\\/:"*?<>|]/g, '_');
+}
+
+// ====== WYBÓR PLIKÓW ======
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const folderInput = document.getElementById('folderInput');
+
+if (!('webkitdirectory' in folderInput)) {
+    document.getElementById('folderBtn').style.display = 'none';
+}
+
+dropzone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => { addFiles(Array.from(e.target.files)); e.target.value = ''; });
+folderInput.addEventListener('change', e => { addFiles(Array.from(e.target.files)); e.target.value = ''; });
+
+['dragover','dragenter'].forEach(ev => dropzone.addEventListener(ev, e => {
+    e.preventDefault(); dropzone.classList.add('dragover');
+}));
+['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => {
+    e.preventDefault(); dropzone.classList.remove('dragover');
+}));
+dropzone.addEventListener('drop', async e => {
+    const items = e.dataTransfer.items;
+    const out = [];
+    if (items && items[0] && items[0].webkitGetAsEntry) {
+        for (const it of items) {
+            const entry = it.webkitGetAsEntry();
+            if (entry) await walkEntry(entry, out);
+        }
+    } else {
+        out.push(...Array.from(e.dataTransfer.files));
+    }
+    addFiles(out);
+});
+
+function walkEntry(entry, out, depth = 0) {
+    return new Promise(res => {
+        if (entry.isFile) entry.file(f => { out.push(f); res(); }, () => res());
+        else if (entry.isDirectory && depth < 5) {
+            const reader = entry.createReader();
+            reader.readEntries(async ents => {
+                for (const en of ents) await walkEntry(en, out, depth + 1);
+                res();
+            }, () => res());
+        } else res();
+    });
+}
+
+function addFiles(files) {
+    for (const f of files) {
+        sendFiles.push({ file: f, name: safeName(f), size: f.size });
+    }
+    renderSendList();
+}
+
+function renderSendList() {
+    const list = document.getElementById('sendList');
+    const btn = document.getElementById('sendBtn');
+    if (sendFiles.length === 0) {
+        list.innerHTML = '<div class="empty">Brak wybranych plików</div>';
+        btn.disabled = true;
+        return;
+    }
+    btn.disabled = false;
+    list.innerHTML = sendFiles.map((f, i) => `
+        <div class="row">
+            <span class="nm">${escapeHtml(f.name)}</span>
+            <span class="sz">${fmtSize(f.size)}</span>
+            <button class="x" onclick="removeSend(${i})">×</button>
+        </div>`).join('');
+}
+
+function removeSend(i) { sendFiles.splice(i, 1); renderSendList(); }
+
+function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ====== KONTROLA PRZEPŁYWU (ochrona przed zalaniem DataChannel) ======
+function waitBuffer(c) {
+    return new Promise(res => {
+        const dc = c.dataChannel;
+        if (!dc || typeof dc.bufferedAmount !== 'number') return res();
+        const check = () => {
+            if (dc.bufferedAmount < 4 * 1024 * 1024) res();
+            else setTimeout(check, 40);
+        };
+        check();
+    });
+}
+
+// ====== WYSYŁANIE ======
+function setSheetStatus(t) { document.getElementById('sheetStatus').textContent = t; }
+function setSheetProgress(p) {
+    document.getElementById('sheetPbarWrap').style.display = '';
+    const f = document.getElementById('sheetPfill');
+    f.style.width = p + '%';
+    f.textContent = Math.round(p) + '%';
+}
+
+async function copyCode() {
+    const code = document.getElementById('sheetCode').textContent;
+    try {
+        await navigator.clipboard.writeText(code);
+        toast('Kod skopiowany: ' + code, 'ok');
+    } catch (e) {
+        toast('Skopiuj ręcznie: ' + code, 'info');
+    }
+}
+
+function destroyPeer() {
+    if (conn) { try { conn.close(); } catch(e) {} conn = null; }
+    if (peer) { try { peer.destroy(); } catch(e) {} peer = null; }
+}
+
+function cancelSend() {
+    destroyPeer();
+    document.getElementById('codeOverlay').classList.remove('open');
+    document.getElementById('sendBtn').disabled = sendFiles.length === 0;
+    toast('Transfer anulowany', 'info');
+}
+
+async function startSend() {
+    if (sendFiles.length === 0) return;
+    document.getElementById('sendBtn').disabled = true;
+
+    const code = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+    document.getElementById('sheetCode').textContent = code;
+    document.getElementById('sheetPbarWrap').style.display = 'none';
+    setSheetStatus('Łączenie z serwerem sygnalizacyjnym...');
+    document.getElementById('codeOverlay').classList.add('open');
+
+    try {
+        peer = new Peer(peerIdFor(code), PEERJS_CONFIG);
+        await new Promise((res, rej) => {
+            peer.on('open', res);
+            peer.on('error', err => rej(new Error(err.type === 'unavailable-id' ? 'Kod zajęty - spróbuj ponownie' : err.type || err.message || 'Błąd peer')));
+        });
+
+        setSheetStatus('Oczekiwanie na odbiorcę...');
+        toast('Kod: ' + code + ' - podaj go odbiorcy', 'ok');
+
+        peer.on('connection', c => {
+            conn = c;
+            setSheetStatus('Połączono! Wysyłam listę plików...');
+            c.on('open', () => {
+                c.send({ type: 'metadata', files: sendFiles.map(f => ({ name: f.name, size: f.size })) });
+                setSheetStatus('Czekam na akceptację odbiorcy...');
+            });
+            c.on('data', async d => {
+                if (!d || !d.type) return;
+                if (d.type === 'accept') {
+                    setSheetStatus('Transfer trwa...');
+                    try {
+                        for (let i = 0; i < sendFiles.length; i++) await streamFile(sendFiles[i], i);
+                        c.send({ type: 'complete' });
+                        setSheetStatus('✅ Transfer zakończony!');
+                        toast('Wszystkie pliki wysłane!', 'ok');
+                        setTimeout(() => {
+                            document.getElementById('codeOverlay').classList.remove('open');
+                            destroyPeer();
+                            sendFiles = [];
+                            renderSendList();
+                        }, 1800);
+                    } catch (e) {
+                        setSheetStatus('❌ Błąd: ' + e.message);
+                        toast('Błąd wysyłania: ' + e.message, 'err');
+                    }
+                } else if (d.type === 'reject') {
+                    setSheetStatus('❌ Odbiorca odrzucił transfer');
+                    toast('Odbiorca odrzucił transfer', 'err');
+                }
+            });
+            c.on('close', () => setSheetStatus('Połączenie zamknięte'));
+        });
+
+        peer.on('disconnected', () => setSheetStatus('Utracono połączenie z serwerem...'));
+
+    } catch (e) {
+        document.getElementById('codeOverlay').classList.remove('open');
+        document.getElementById('sendBtn').disabled = false;
+        toast('Błąd: ' + e.message, 'err');
+        destroyPeer();
+    }
+}
+
+async function streamFile(item, index) {
+    const file = item.file;
+    const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE));
+
+    conn.send({ type: 'file-start', index, name: item.name, size: file.size, totalChunks });
+
+    for (let i = 0; i < totalChunks; i++) {
+        await waitBuffer(conn);
+        const buf = await file.slice(i * CHUNK_SIZE, Math.min((i + 1) * CHUNK_SIZE, file.size)).arrayBuffer();
+        conn.send({ type: 'file-chunk', index, chunkIndex: i, data: buf });
+        const overall = ((index + (i + 1) / totalChunks) / sendFiles.length) * 100;
+        setSheetProgress(overall);
+        setSheetStatus(`Wysyłanie ${index + 1}/${sendFiles.length}: ${item.name}`);
+    }
+
+    conn.send({ type: 'file-end', index });
+}
+
+// ====== ODBIERANIE ======
+document.getElementById('codeInput').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
+});
+
+async function startReceive() {
+    const code = document.getElementById('codeInput').value.trim();
+    const area = document.getElementById('recvArea');
+    if (code.length < 4) { toast('Podaj min. 4 cyfry kodu', 'err'); return; }
+
+    received = [];
+    transferAccepted = false;
+    area.innerHTML = '<div class="status info">Łączenie z nadawcą...</div>';
+
+    try {
+        peer = new Peer(PEERJS_CONFIG);
+        await new Promise((res, rej) => {
+            peer.on('open', res);
+            peer.on('error', err => rej(new Error(err.type || err.message || 'Błąd peer')));
+        });
+
+        conn = peer.connect(peerIdFor(code), { reliable: true });
+        await new Promise((res, rej) => {
+            conn.on('open', res);
+            conn.on('error', rej);
+            setTimeout(() => rej(new Error('Timeout - nadawca offline?')), 30000);
+        });
+
+        area.innerHTML = '<div class="status ok">Połączono! Czekam na listę plików...</div>';
+
+        let current = null;
+        let chunks = [];
+
+        conn.on('data', async data => {
+            let m = data;
+            if (data instanceof ArrayBuffer || data instanceof Uint8Array) {
+                try { m = JSON.parse(new TextDecoder().decode(data)); } catch (e) { return; }
+            } else if (data instanceof Blob) {
+                try { m = JSON.parse(await data.text()); } catch (e) { return; }
+            }
+            if (!m || !m.type) return;
+
+            if (m.type === 'metadata') {
+                area.innerHTML = `
+                    <div class="preview">
+                        <h3>📋 Nadawca chce wysłać ${m.files.length} plik(ów):</h3>
+                        <div class="list" style="max-height:180px; margin-bottom:0;">
+                            ${m.files.map(f => `<div class="row"><span class="nm">${escapeHtml(f.name)}</span><span class="sz">${fmtSize(f.size)}</span></div>`).join('')}
+                        </div>
+                        <div class="actions">
+                            <button class="btn green" onclick="acceptTransfer()">✅ Akceptuj</button>
+                            <button class="btn red" onclick="rejectTransfer()">❌ Odrzuć</button>
+                        </div>
+                    </div>`;
+            }
+            else if (m.type === 'file-start') {
+                if (!transferAccepted) return;
+                current = m; chunks = [];
+                area.innerHTML = `
+                    <div class="status info">Odbieram: ${escapeHtml(m.name)}</div>
+                    <div class="pbar"><div class="pfill" id="rp">0%</div></div>`;
+            }
+            else if (m.type === 'file-chunk') {
+                if (!transferAccepted) return;
+                let u8 = null;
+                if (m.data instanceof Uint8Array) u8 = m.data;
+                else if (m.data instanceof ArrayBuffer) u8 = new Uint8Array(m.data);
+                else if (typeof m.data === 'string') {
+                    try { const b = atob(m.data); u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); } catch (e) {}
+                }
+                if (u8) chunks.push(u8);
+                const p = Math.round(((m.chunkIndex + 1) / current.totalChunks) * 100);
+                const el = document.getElementById('rp');
+                if (el) { el.style.width = p + '%'; el.textContent = p + '%'; }
+            }
+            else if (m.type === 'file-end') {
+                if (!transferAccepted) return;
+                const blob = new Blob(chunks);
+                received.push({ name: current.name, blob });
+                renderReceived(`✅ Odebrano: ${escapeHtml(current.name)} (${fmtSize(blob.size)})`);
+            }
+            else if (m.type === 'complete') {
+                renderReceived('🎉 Zakończono! Wszystkie pliki odebrane.', true);
+                toast('Wszystkie pliki odebrane!', 'ok');
+            }
+        });
+
+        conn.on('close', () => {
+            if (transferAccepted) renderReceived('Połączenie zamknięte.', true);
+        });
+
+    } catch (e) {
+        area.innerHTML = `<div class="status err">Błąd: ${escapeHtml(e.message)}</div>`;
+        toast('Błąd połączenia: ' + e.message, 'err');
+        destroyPeer();
+    }
+}
+
+function acceptTransfer() {
+    transferAccepted = true;
+    conn.send({ type: 'accept' });
+    document.getElementById('recvArea').innerHTML = '<div class="status info">Pobieranie...</div>';
+}
+
+function rejectTransfer() {
+    conn.send({ type: 'reject' });
+    document.getElementById('recvArea').innerHTML = '<div class="status warn">Transfer odrzucony.</div>';
+    destroyPeer();
+}
+
+function renderReceived(lastMsg, done) {
+    const area = document.getElementById('recvArea');
+    const canFS = ('showDirectoryPicker' in window);
+    area.innerHTML = `
+        <div class="status ${done ? 'ok' : 'info'}">${lastMsg}</div>
+        <div class="list" style="max-height:220px;">
+            ${received.map((r, i) => `
+                <div class="row">
+                    <span class="nm">${escapeHtml(r.name)}</span>
+                    <span class="sz">${fmtSize(r.blob.size)}</span>
+                    <button class="btn small" onclick="saveOne(${i})">💾</button>
+                    ${canShareFiles() ? `<button class="btn small ghost" onclick="shareOne(${i})">📤</button>` : ''}
+                </div>`).join('')}
+        </div>
+        <div class="pick-row">
+            <button class="btn green" style="flex:1" onclick="saveAll()">💾 Zapisz wszystko</button>
+            ${canFS ? `<button class="btn ghost" style="flex:1" onclick="saveToFolder()">📂 Wybierz folder</button>` : ''}
+        </div>`;
+}
+
+function canShareFiles() {
+    return typeof navigator.canShare === 'function' &&
+           navigator.canShare({ files: [new File(['x'], 't.txt')] });
+}
+
+function saveOne(i) {
+    const r = received[i];
+    const url = URL.createObjectURL(r.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = r.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function saveAll() {
+    for (let i = 0; i < received.length; i++) {
+        saveOne(i);
+        await new Promise(r => setTimeout(r, 400));
+    }
+    toast('Zapisywanie uruchomione - sprawdź pobrane', 'ok');
+}
+
+async function saveToFolder() {
+    try {
+        if (!dirHandle) dirHandle = await window.showDirectoryPicker();
+        for (const r of received) {
+            const fh = await dirHandle.getFileHandle(r.name, { create: true });
+            const w = await fh.createWritable();
+            await w.write(r.blob);
+            await w.close();
+        }
+        toast('Zapisano do wybranego folderu!', 'ok');
+    } catch (e) {
+        if (e.name !== 'AbortError') toast('Błąd zapisu: ' + e.message, 'err');
+    }
+}
+
+async function shareOne(i) {
+    const r = received[i];
+    try {
+        const file = new File([r.blob], r.name);
+        await navigator.share({ files: [file], title: r.name });
+    } catch (e) {
+        if (e.name !== 'AbortError') toast('Nie udało się udostępnić', 'err');
+    }
+}
+
+// Blokada przypadkowego zamknięcia strony podczas transferu
+window.addEventListener('beforeunload', e => {
+    if (conn || peer) { e.preventDefault(); e.returnValue = ''; }
+});
+</script>
+</body>
+</html>

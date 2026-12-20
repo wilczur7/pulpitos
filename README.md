@@ -11,7 +11,6 @@ aplikacyjnego ani bazy danych.
 |---|---|
 | **Demo** | https://wilczur7.github.io/pulpitos/ |
 | **Repozytorium** | https://github.com/wilczur7/pulpitos |
-| **Autor** | Paweł Wilczewski · wilczewski.pw@gmail.com |
 | **Licencja** | nieodpłatna, osobista, niekomercyjna |
 
 ---

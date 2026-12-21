@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.21.6 — Web Desktop</title>
+<title>PulpitOS 1.21.7 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -878,7 +878,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.21.6';
+const VER = '1.21.7';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -11990,6 +11990,253 @@ window.__fix1216test=async function(){
 };
 })();
 /* === /FIX1216 === */
+/* === FIX1217 === */
+(function(){
+'use strict';
+var R={};window.__fix1217=R;
+function sec(k,f){try{f();R[k]='ok'}catch(e){R[k]='BŁĄD: '+(e&&e.message||e);console.warn('FIX1217 '+k,e)}}
+function S(){try{return state}catch(e){return null}}
+function has(n){try{return typeof eval(n)==='function'}catch(e){return false}}
+function D(){try{return Drive}catch(e){return null}}
+function log(l,c,m,d){try{if(typeof window.fxLog==='function')window.fxLog(l,c,m,d)}catch(e){}}
+
+/* ── stan gubernatora ── */
+var G={
+ applying:false, pushing:false, dirty:0, lastEdit:0,
+ lastSync:0, lastFull:0, lastPush:0, lastPull:0,
+ pending:null, deferred:0, skipped:0, restored:0, killed:0,
+ renders:0, dropped:0, pointer:false, lastFrameCall:0
+};
+window.__fxGov=G;
+var EDIT_HOLD=3000, DECAY=15000, MIN_SYNC=8000, MIN_FULL=20000, MIN_PULL_GAP=2500;
+
+document.addEventListener('pointerdown',function(){G.pointer=true},true);
+document.addEventListener('pointerup',function(){G.pointer=false},true);
+document.addEventListener('pointercancel',function(){G.pointer=false},true);
+
+function busy(){
+ if(G.applying||G.pushing||G.pointer)return true;
+ if(G.dirty>0){
+  if(Date.now()-G.lastEdit>DECAY){G.dirty=0;log('warn','sync','dirty wygasło — odblokowano pull')}
+  else return true;
+ }
+ if(Date.now()-G.lastEdit<EDIT_HOLD)return true;
+ return false;
+}
+function markEdit(){
+ if(G.applying)return;
+ G.dirty++;G.lastEdit=Date.now();
+}
+
+/* ── 1. lokalna zmiana ma pierwszeństwo ── */
+sec('commit',function(){
+ if(!has('commit'))return;
+ var _c=commit;
+ commit=function(op,id){
+  var r=_c.apply(this,arguments);
+  if(!G.applying&&op!=='sync'&&op!=='config')markEdit();
+  return r;
+ };
+});
+
+/* ── 4. koniec migotania pulpitu ── */
+sec('render',function(){
+ if(!has('renderDesktop'))return;
+ var _rd=renderDesktop,gate=false;
+ renderDesktop=function(){
+  if(gate){G.dropped++;return}
+  gate=true;G.renders++;
+  requestAnimationFrame(function(){gate=false});
+  return _rd.apply(this,arguments);
+ };
+});
+
+/* ── 5. rate-limit ramki chmury i zdarzeń drive ── */
+sec('pulse',function(){
+ if(has('updateCloudFrame')){
+  var _u=updateCloudFrame,t=null,last=0;
+  updateCloudFrame=function(){
+   var now=Date.now(),gap=1200-(now-last);
+   if(gap<=0){last=now;return _u.apply(this,arguments)}
+   if(t)return;
+   t=setTimeout(function(){t=null;last=Date.now();try{_u()}catch(e){}},gap);
+  };
+ }
+ try{
+  if(typeof bus!=='undefined'&&bus&&typeof bus.emit==='function'){
+   var _e=bus.emit,pend=false;
+   bus.emit=function(ev,payload){
+    if(ev==='drive'){
+     if(pend)return;
+     pend=true;
+     setTimeout(function(){pend=false;try{_e.call(bus,ev,payload)}catch(e){}},400);
+     return;
+    }
+    return _e.call(bus,ev,payload);
+   };
+  }
+ }catch(e){}
+});
+
+/* ── 2. rekoncyliacja po nałożeniu zdalnego snapshotu ── */
+function snapshot(){
+ var s=S();if(!s||!s.nodes)return {};
+ var o={};
+ for(var k in s.nodes){var n=s.nodes[k];if(!n)continue;
+  o[k]={modified:n.modified||0,trashed:!!n.trashed,trashedAt:n.trashedAt||0,
+        parent:n.parent,name:n.name,pos:n.pos?JSON.parse(JSON.stringify(n.pos)):null,
+        driveId:n.driveId||null};
+ }
+ return o;
+}
+function tombstoned(n){
+ var s=S();if(!s||!n)return false;
+ try{
+  if(s.tombstones&&s.tombstones[n.id])return true;
+  if(n.driveId&&s.driveTombstones&&s.driveTombstones[n.driveId])return true;
+  if(n.app&&s.appTombstones&&s.appTombstones[n.app])return true;
+  if(s.appTombNames&&n.name&&s.appTombNames[String(n.name).toLowerCase()])return true;
+ }catch(e){}
+ return false;
+}
+function reconcile(before){
+ var s=S();if(!s||!s.nodes)return;
+ var restored=0,killed=0;
+ for(var id in before){
+  var b=before[id],n=s.nodes[id];
+  if(!n){
+   if(b.trashed)continue;
+   continue;
+  }
+  if(tombstoned(n)){delete s.nodes[id];killed++;continue}
+  var remoteMod=n.modified||0;
+  if(b.modified>remoteMod){
+   n.modified=b.modified;
+   n.parent=b.parent;
+   n.name=b.name;
+   if(b.pos)n.pos=b.pos;
+   if(b.trashed){n.trashed=true;n.trashedAt=b.trashedAt||Date.now()}
+   else if(n.trashed&&!b.trashed){delete n.trashed;delete n.trashedAt}
+   restored++;
+  }else if(b.trashed&&b.trashedAt>=remoteMod&&!n.trashed){
+   n.trashed=true;n.trashedAt=b.trashedAt||Date.now();restored++;
+  }
+ }
+ for(var k in s.nodes){if(tombstoned(s.nodes[k])){delete s.nodes[k];killed++}}
+ G.restored+=restored;G.killed+=killed;
+ if(restored||killed)log('info','sync','rekoncyliacja: przywrócono '+restored+', usunięto wskrzeszone '+killed);
+}
+
+sec('applyConfig',function(){
+ var d=D();if(!d||typeof d.applyConfig!=='function')return;
+ var _ac=d.applyConfig;
+ d.applyConfig=function(remote){
+  if(busy()){
+   G.pending=remote;G.deferred++;
+   log('info','sync','pull odroczony (dirty='+G.dirty+', pushing='+G.pushing+')');
+   setTimeout(flushPending,1500);
+   return Promise.resolve();
+  }
+  var before=snapshot();
+  G.applying=true;
+  return Promise.resolve(_ac.apply(d,arguments)).then(function(r){
+   try{reconcile(before)}catch(e){log('warn','sync','rekoncyliacja: '+(e&&e.message||e))}
+   G.applying=false;G.lastPull=Date.now();
+   try{var s=S();if(s&&remote&&typeof djb2==='function'){s.cfgHash=djb2(JSON.stringify(remote))}}catch(e){}
+   return r;
+  },function(e){G.applying=false;throw e});
+ };
+});
+
+function flushPending(){
+ if(!G.pending)return;
+ if(busy()){setTimeout(flushPending,1500);return}
+ var p=G.pending;G.pending=null;
+ var d=D();if(!d||typeof d.applyConfig!=='function')return;
+ log('info','sync','nakładam odroczony snapshot');
+ try{d.applyConfig(p)}catch(e){log('warn','sync','odroczony pull: '+(e&&e.message||e))}
+}
+
+/* ── 3. gubernator sync / fullSync / mirror ── */
+function govern(name,minGap,stamp){
+ var d=D();if(!d||typeof d[name]!=='function')return;
+ var _f=d[name],queued=false;
+ d[name]=function(force){
+  var now=Date.now();
+  if(!force){
+   if(busy()||now-G[stamp]<minGap||now-G.lastEdit<MIN_PULL_GAP){
+    G.skipped++;
+    if(!queued){queued=true;
+     setTimeout(function(){queued=false;try{d[name](false)}catch(e){}},Math.max(1200,minGap-(now-G[stamp])))}
+    return Promise.resolve();
+   }
+  }
+  G[stamp]=now;
+  return Promise.resolve(_f.apply(d,arguments)).then(function(r){
+   if(name==='configSync'){G.pushing=false;G.dirty=0;G.lastPush=Date.now();flushPending()}
+   return r;
+  },function(e){
+   if(name==='configSync'){G.pushing=false;flushPending()}
+   throw e;
+  });
+ };
+}
+sec('sync',function(){
+ var d=D();if(!d)return;
+ govern('sync',MIN_SYNC,'lastSync');
+ govern('fullSync',MIN_FULL,'lastFull');
+ if(typeof d.configSync==='function'){
+  var _cs=d.configSync;
+  d.configSync=function(){
+   if(G.applying){log('info','sync','push pominięty w trakcie apply');return Promise.resolve()}
+   G.pushing=true;
+   return Promise.resolve(_cs.apply(d,arguments)).then(function(r){
+    G.pushing=false;G.dirty=0;G.lastPush=Date.now();flushPending();return r;
+   },function(e){G.pushing=false;flushPending();throw e});
+  };
+ }
+ if(typeof d.mirrorLocal==='function'){
+  var _ml=d.mirrorLocal;
+  d.mirrorLocal=function(){
+   if(G.applying||G.pushing)return Promise.resolve();
+   return _ml.apply(d,arguments);
+  };
+ }
+ if(typeof d.syncChanged==='function'){
+  var _sc=d.syncChanged,t=null;
+  d.syncChanged=function(){
+   if(G.applying)return Promise.resolve();
+   if(t)clearTimeout(t);
+   return new Promise(function(res){
+    t=setTimeout(function(){t=null;
+     Promise.resolve(_sc.apply(d,arguments)).then(res,res)},1200);
+   });
+  };
+ }
+});
+
+/* ── raport ── */
+window.__fix1217report=function(){
+ var s=S();
+ return [
+  'tryb chmurowy: '+(function(){try{return cloudOnly()}catch(e){return '?'}})(),
+  'dirty (niezapisane zmiany): '+G.dirty,
+  'applying: '+G.applying+'   pushing: '+G.pushing,
+  'pull odroczony: '+G.deferred+'   snapshot w kolejce: '+(G.pending?'tak':'nie'),
+  'sync pominięty/przełożony: '+G.skipped,
+  'rekoncyliacja: przywrócono '+G.restored+', usunięto wskrzeszone '+G.killed,
+  'render pulpitu: '+G.renders+' wykonanych, '+G.dropped+' pominiętych (anty-migotanie)',
+  'ostatni push: '+(G.lastPush?new Date(G.lastPush).toLocaleTimeString('pl-PL'):'—'),
+  'ostatni pull: '+(G.lastPull?new Date(G.lastPull).toLocaleTimeString('pl-PL'):'—'),
+  'węzłów: '+(s&&s.nodes?Object.keys(s.nodes).length:0),
+  'tombstones: '+(s&&s.tombstones?Object.keys(s.tombstones).length:0)+
+   ' / drive: '+(s&&s.driveTombstones?Object.keys(s.driveTombstones).length:0),
+  'sekcje: '+Object.keys(R).map(function(k){return k+'='+R[k]}).join(', ')
+ ].join('\n');
+};
+log('info','sync','FIX1217 aktywny — gubernator synchronizacji chmurowej');
+})();
+/* === /FIX1217 === */
 })();
 </script>
 <script>

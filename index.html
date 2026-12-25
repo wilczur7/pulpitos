@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulpitOS 1.22 — Web Desktop</title>
+<title>PulpitOS 1.22.1 — Web Desktop</title>
 <style>
 /* ============================================================
    PulpitOS — design tokens
@@ -878,7 +878,7 @@ setTimeout(function () {
 /* ============================================================
    1. Stałe i narzędzia
    ============================================================ */
-const VER = '1.22';
+const VER = '1.22.1';
 const LSK = 'pulpitos.v1';
 const LAYOUT_KEY = 'pulpitos.layout.v1';
 const CLOUD_KEY = 'pulpitos.cloudmode';
@@ -12209,7 +12209,7 @@ sec('sync',function(){
    if(t)clearTimeout(t);
    return new Promise(function(res){
     t=setTimeout(function(){t=null;
-     Promise.resolve(_sc.apply(d,arguments)).then(res,res)},1200);
+     Promise.resolve(_sc.apply(d,arguments)).then(res,res)},400);
    });
   };
  }
@@ -12933,7 +12933,7 @@ sec('purge',function(){
   try{
    var ok=false;try{ok=cloudOk()}catch(e){}
    if(!ok)return false;
-   if(typeof cloudShutdownSync==='function'){await cloudShutdownSync();return true}
+   /* FIX-1: pomijam cloudShutdownSync — rekurencja z __p122purge */
    if(typeof d.fullSync==='function'){await d.fullSync(false);return true}
   }catch(e){lg('warn','purge','push: '+(e&&e.message||e))}
   return false;
@@ -12945,7 +12945,7 @@ sec('purge',function(){
     try{google.accounts.oauth2.revoke(d.token,function(){})}catch(e){}
    }
    if(d){d.token=null;d.expiry=0;d.info=null;d.tc=null;d.rootId=null;
-    d.mirrorRootId=null;d.appsFolderId=null;d.configFileId=null;d._silentTried=false;d.grantedScope=''}
+    d.mirrorRootId=null;d.appsFolderId=null;d.configFileId=null;d._silentTried=false;d.grantedScope='';try{d.setSt('demo')}catch(e){try{d.state='demo'}catch(e2){}}}
   }catch(e){}
  }
  function clearIdentity(){
